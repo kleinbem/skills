@@ -114,6 +114,11 @@
       "name": "wimpysworld",
       "source": "./plugins/wimpysworld",
       "description": "Wimpy's World (wimpysworld/*): wimpysworld-org (security reports, repo table), nothing-but-nix-contributing"
+    },
+    {
+      "name": "rust",
+      "source": "./plugins/rust",
+      "description": "Idiomatic Rust skills (adapted from morganlinton/BeautifulRust, MIT): rust-best-practices, rust-review, and rust-port"
     }
   ]
 }

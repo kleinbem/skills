@@ -73,6 +73,9 @@ Agent skills from the kleinbem workspace, as a Claude Code plugin marketplace.
 | `kleinbem-fleet` | `retro` | Post-session or post-PR retrospective: route corrections and CodeRabbit catches into AGENTS.md, ADRs, glossary, skills, or checks |
 | `kleinbem-fleet` | `arch-review` | Strategic architecture and domain-alignment review: glossary/ADRs, hotspot scan for deep modules, boundary tests, merge-danger triage |
 | `matepad-pro` | `matepad-pro` | Operations, diagnostics, headless APK management, and reverse tunnels for Huawei MatePad Pro |
+| `rust` | `rust-best-practices` | Idiomatic, robust, maintainable Rust (ownership, API design, error handling, two-tier Clippy lints; adapted from morganlinton/BeautifulRust) |
+| `rust` | `rust-review` | Prioritized Rust code review (soundness/UB, error handling, API design, idiom) with concrete fixes |
+| `rust` | `rust-port` | Porting C, C++, Python, Go, or JS/TS to idiomatic Rust with matching behavior and ported tests |
 
 Contribution skills have three layers: `upstream-contributing` (always loaded) routes to the
 organization skill (`<org>-org`) and the repository skill (`<repo>-contributing`). Those two are
