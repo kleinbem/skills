@@ -51,14 +51,15 @@ cargo doc --no-deps   # libraries: catches broken doc links and missing docs
   build. Enforce warnings-as-errors in CI instead, with `cargo clippy -- -D warnings`.
 - Configure lints once in `Cargo.toml` (`[lints]` or `[workspace.lints]`), not with
   scattered crate attributes. Use two tiers:
-  - **Baseline (all crates, including binaries/FFI):** `unwrap_used`,
+  - **Baseline (all crates, including binaries/FFI, under `[lints.clippy]`):** `unwrap_used`,
     `undocumented_unsafe_blocks`, `multiple_unsafe_ops_per_block`, `allow_attributes`,
     `allow_attributes_without_reason` (needs Rust 1.81+), `wildcard_imports`,
     `redundant_clone`, `string_add`, `struct_excessive_bools`, `dbg_macro`, `todo`, paired
     with `clippy.toml` (`allow-unwrap-in-tests = true`, `allow-expect-in-tests = true`).
-  - **Strict (public libraries):** add `clippy::pedantic` and `missing_docs` /
-    `missing_errors_doc` / `missing_panics_doc` / `exhaustive_enums`. Keep `pedantic` out
-    of low-level FFI/binary-offset crates where numeric `cast_*` warnings are noise.
+  - **Strict (public libraries):** add `missing_docs` under `[lints.rust]`, and
+    `pedantic` (`{ level = "warn", priority = -1 }`) / `missing_errors_doc` /
+    `missing_panics_doc` / `exhaustive_enums` under `[lints.clippy]`. Keep `pedantic`
+    out of low-level FFI/binary-offset crates where numeric `cast_*` warnings are noise.
 
 ## 3. Ownership and borrowing
 
