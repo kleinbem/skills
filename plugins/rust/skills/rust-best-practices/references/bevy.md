@@ -39,15 +39,14 @@ level, or give a query reused by several systems a `type` alias. Don't split a s
 wrap its queries in a custom `SystemParam` only to silence the lint; derive
 `SystemParam` when a group of parameters is reused and deserves a name.
 
-**Lints.** The BeautifulRust lints in `lints/lints.toml` turn on `rust_2018_idioms` and
-clippy's pedantic group, which flag every idiomatic system signature. In a Bevy crate,
-add these lines to the existing `[lints.rust]` and `[lints.clippy]` tables:
+**Lints.** Strict library lints (`clippy::pedantic`, or `rust_2018_idioms` if enabled) flag every idiomatic system signature. In a Bevy crate, add these lines to your `[lints.rust]` and `[lints.clippy]` tables in `Cargo.toml`:
 
 ```toml
 # under [lints.rust]
 elided_lifetimes_in_paths = "allow"   # write Res<Time>, not Res<'_, Time>
 
 # under [lints.clippy]
+pedantic = { level = "warn", priority = -1 }
 needless_pass_by_value = "allow"      # system parameters are passed by value
 type_complexity = "allow"             # query types; Bevy's own workspace allows this
 too_many_arguments = "allow"          # systems take many parameters; so does Bevy

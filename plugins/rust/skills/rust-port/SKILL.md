@@ -52,12 +52,12 @@ shape. Then implement against the ported tests.
 | Error codes (`-1`, `ERR_*` defines), `errno` | `Result<T, E>` with an error enum, one variant per code, implementing `Display` and `std::error::Error` |
 | Out-parameters (`int *err_line`, `long *out`) | Return values: put the data in the `Ok` value or the error variant |
 | Flag bitmasks (`FLAG_A \| FLAG_B`) | An options struct with named fields and `Default`, or the `bitflags` crate; never a raw `u32` |
-| `char *` plus length, `strcmp`, `strcasecmp` | `&str`/`String`, `==`, `eq_ignore_ascii_case` |
+| `char *` plus length, `strcmp`, `strcasecmp` | `&str`/`String` (or `&[u8]`/`Vec<u8>` if non-UTF-8 bytes are valid), `==`, `eq_ignore_ascii_case` |
 | Pointer plus count, iterator by index | Slices, iterators |
 | Fixed-size buffers and their truncation | Growable types; drop the limit unless the limit is behavior |
 | `#define` constants and macros | `const`, enums, and functions |
 | Global or static mutable state | A struct the caller owns |
-| `strtol` and friends | `str::parse` with the matching integer type; map parse failures to your error enum |
+| `strtol` and friends | `str::parse` (or `from_str_radix` / prefix parsing when bases/prefixes or trailing-char `endptr` matter); map parse failures to your error enum |
 
 Don't write `unsafe` or use raw pointers unless the port must talk to C through FFI, and
 then confine it as the `rust-best-practices` skill describes.
@@ -82,8 +82,7 @@ then confine it as the `rust-best-practices` skill describes.
 - Go `(value, error)` returns become `Result`; `nil` becomes `Option`; interfaces become
   traits; goroutines and channels become threads with `std::sync::mpsc` or async tasks,
   depending on what the original needs.
-- JavaScript `null` and `undefined` become `Option`; thrown errors become `Result`; plain
-  objects become structs; numbers become a sized integer or `f64`, chosen on purpose.
+- JavaScript `null` and `undefined` become `Option` (use a two-field/three-state enum if distinguishing `null` from `undefined` is observable); thrown errors become `Result`; plain objects become structs; numbers become a sized integer or `f64`, chosen on purpose.
 
 ## 4. Keep the port proportionate
 
@@ -95,7 +94,8 @@ Match it on the inputs it actually receives, and use Rust's standard library for
   `strip`, `int()`, or `repr()`, or of C's locale-dependent `isspace` and `strtol`. Where
   Rust's behavior differs only on exotic input, such as Unicode digits, non-ASCII
   whitespace, or unbounded integers, list the difference in the porting notes instead of
-  coding around it. Write a compatibility shim only when the user says those inputs occur.
+  coding around it. Write a compatibility shim only when the user or original tests
+  establish those inputs occur.
 - **Don't grow the API.** Port the public surface the original has, plus the standard
   trait impls Rust callers expect (`Debug`, `Clone`, `Display`, `Error`, `FromStr`,
   `Default`, and `IntoIterator` for collections). Skip builders, `Index` impls,

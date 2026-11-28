@@ -37,15 +37,16 @@ Run these and fix everything they report:
 
 ```bash
 cargo fmt
-cargo clippy --all-targets --all-features -- -D warnings
+cargo clippy --all-targets --all-features -- -D warnings  # or per supported feature set if mutually exclusive
 cargo test
 cargo doc --no-deps   # libraries: catches broken doc links and missing docs
 ```
 
 - Fix a lint rather than silencing it. When a lint is genuinely wrong for one item, use
-  `#[expect(clippy::name, reason = "...")]` on the narrowest item. `expect` warns when
-  the lint stops firing, so stale suppressions get cleaned up. Use `#[allow]` only in
-  generated code or macro output.
+  `#[expect(clippy::name, reason = "...")]` on the narrowest item (requires Rust 1.81+;
+  for older MSRVs, use `#[allow(clippy::name)]` with an inline comment). `expect` warns
+  when the lint stops firing, so stale suppressions get cleaned up. Use `#[allow]` only
+  in generated code, macro output, or pre-1.81 crates.
 - Never put `#![deny(warnings)]` in source: new toolchains add warnings and break the
   build. Enforce warnings-as-errors in CI instead, with `cargo clippy -- -D warnings`.
 - Configure lints once in `Cargo.toml` (`[lints]` or `[workspace.lints]`), not with
@@ -485,7 +486,8 @@ Before returning Rust code, confirm:
 
 - `cargo fmt`, `cargo clippy -- -D warnings`, and `cargo test` are clean.
 - No `unwrap()` outside tests and `main`; every `expect`, `assert`, and `panic` has a
-  message with the relevant values.
+  message with the relevant values (preserve existing documented panic contracts during
+  unrelated refactors unless changing the API).
 - Public functions take `&str`, `&[T]`, `impl AsRef<_>`, or `impl IntoIterator`, not
   `&String` or `&Vec<T>`.
 - Every public type derives `Debug` and the applicable common traits; error types

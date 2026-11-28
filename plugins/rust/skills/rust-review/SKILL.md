@@ -39,7 +39,7 @@ the report. They catch the mechanical issues, which leaves you free for design.
 
 ```bash
 cargo fmt --check
-cargo clippy --all-targets --all-features -- -W clippy::pedantic
+cargo clippy --all-targets --all-features -- -W clippy::pedantic  # or per supported feature set if mutually exclusive
 cargo test
 ```
 
@@ -53,9 +53,10 @@ Work through these in order. The first two categories are where real bugs live.
 
 **Correctness and soundness**
 
-- Undefined behavior: an `unsafe` block without a `// SAFETY:` comment, `transmute` to
-  cast enums or extend lifetimes, `unsafe impl Send`/`Sync` used to silence the compiler,
-  or a safe function that can cause UB through safe calls (unsound).
+- Undefined behavior: `transmute` to cast enums or extend lifetimes, `unsafe impl
+  Send`/`Sync` used to silence the compiler, or a safe function that can cause UB through
+  safe calls (unsound). Flag `unsafe` blocks missing a `// SAFETY:` comment separately as
+  a safety-documentation finding unless actual UB is present.
 - Panics on reachable paths: `unwrap()`, `expect()`, indexing, `as` casts that wrap, or
   integer overflow, wherever input from outside can reach them.
 - Trait contracts: a hand-written `Ord` with a derived `PartialEq`, or `Hash` that
@@ -164,9 +165,9 @@ Rules for each finding:
 - **Show the fix as code**, kept to the lines that change. Don't rewrite whole functions.
 - **Group repeats.** One finding for "eight `unwrap()` calls on parse results", listing
   the lines, rather than eight findings.
-- **Respect intent.** If something looks deliberate, such as a documented quirk or a
-  comment explaining it, mention it under Consider with the trade-off. Don't mark it
-  Must fix.
+- **Respect intent.** If a quirk looks deliberate (such as a documented trade-off), mention
+  it under Consider with the trade-off. However, classify reachable bugs and soundness
+  holes by their impact (Must fix) even if documented or intentional.
 - **Keep it proportionate.** For a short file, five to ten findings is plenty. Don't pad
   the list, and don't hide a real bug among style nits.
 - **"What's already good" is required.** It tells the author what to keep and makes the
@@ -174,8 +175,7 @@ Rules for each finding:
 
 ## 5. Offer the lints
 
-If the project lacks a `[lints]` table, end the report by suggesting the BeautifulRust
-lints config (`lints/lints.toml` and `lints/clippy.toml` in the BeautifulRust repo,
-https://github.com/morganlinton/BeautifulRust). It makes clippy catch most of the
-mechanical findings above automatically. Name two or three findings from this review that
-it would have caught.
+If the project lacks a `[lints]` table, end the report by suggesting the two-tier `[lints]`
+setup from `rust-best-practices` (baseline safety/hygiene lints for applications; adding
+`clippy::pedantic` and doc lints for public libraries). Name two or three findings from
+this review that it would have caught.
