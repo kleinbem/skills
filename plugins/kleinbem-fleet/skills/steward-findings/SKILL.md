@@ -34,15 +34,18 @@ curl -fsS -X PATCH "https://steward.kleinbem.dev/api/v1/findings/<id>" \
   -d '{"status":"fixed"}'
 ```
 
-## Gate: `status=real` for unattended runs
+## Unattended triage & Draft PR gate
 
-- **Scheduled / unattended runs**: only process `status=real` findings (Martin's
-  30-second triage gate in `https://steward.kleinbem.dev/findings`). Never
-  auto-fix raw `status=new` findings unattended.
-- **Interactive / explicitly requested runs** (e.g., *"triage and fix steward
-  findings for `<repo>`"*): read `status=new` findings, verify each against
-  current `main`, mark false positives `false`, ambiguous ones `needs-martin`,
-  and genuine issues `real` before fixing.
+- **Scheduled / unattended runs**: prioritize `status=real` findings first; if
+  none are eligible, fall back to `status=new` findings (at most 1 repo and up
+  to 8 findings per run). The agent verifies every finding against current
+  `main`, marks false positives `false` and design trade-offs `needs-martin`,
+  fixes verified bugs, runs the repo's real test suite, and opens **one Draft
+  PR** (never arm `--auto` merge unattended — the Draft PR is Martin's review
+  gate).
+- **Interactive runs** (e.g., *"triage and fix steward findings for `<repo>`"*):
+  same triage and verification flow; may arm `--auto --squash` when Martin asks
+  to ship directly.
 
 ## Per-repository fix loop
 
