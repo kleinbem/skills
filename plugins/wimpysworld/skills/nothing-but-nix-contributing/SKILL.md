@@ -12,8 +12,9 @@ wins where they differ.
 
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (long and exact: it documents every
 step, input and test job), `SECURITY.md`, `SUPPORT.md`, `.github/ISSUE_TEMPLATE/{bug_report,feature_request,config}.yml`,
-`.github/workflows/{test,debug}.yaml`, `.github/scripts/`, `.tailor.yml`. No PR template, no
-`CODEOWNERS`. Summary as of 2026-11-19.
+`.github/workflows/{test,debug}.yaml` (plus Tailor's `tailor-pages.yml`, `tailor-social.yml`, push to
+`main` only), `.github/scripts/`, `.tailor.yml`. No PR template, no `CODEOWNERS`. `CONTRIBUTING.md`
+is Tailor's shared swatch (see `wimpysworld-org`). Summary as of 2026-12-01.
 
 MIT, about 260 stars, one maintainer (`@flexiondotorg`) who writes most changes himself. Releases
 are major tags (`v11`, `v12`), pinned by SHA in our workflows.
@@ -34,6 +35,16 @@ are major tags (`v11`, `v12`), pinned by SHA in our workflows.
   commits the agent wrote.
 - Commits follow Conventional Commits; merged PRs are squashed with the PR title (`feat: … (#66)`).
 
+`CONTRIBUTING.md`, "Issue and pull request rules" (added 2026-11-28, 78c66ff, Tailor 0.8.1):
+"Maintainers close issues and pull requests that break these rules without review."
+- Every issue and PR uses its template "with every section completed" (no PR template here yet:
+  write Description, `Closes #N`, Additional Context, and the Tailor checklist anyway).
+- A feature or enhancement PR "must resolve an issue that a maintainer accepted before you
+  started work", linked as `Closes #123`; bug fixes and docs changes need no issue. "Maintainers
+  decide whether a change is a feature."
+- One bug fix, one docs change or one feature per PR; no rewrites, restructuring or reformatting
+  of existing code unless a maintainer agreed in an issue.
+
 ## 1. Before starting
 
 - Issues: blank issues are off. Bugs use `bug_report.yml` (required: steps to reproduce,
@@ -41,6 +52,7 @@ are major tags (`v11`, `v12`), pinned by SHA in our workflows.
   requested information"). Features use `feature_request.yml`.
 - Scope is narrow on purpose: one btrfs path, no other filesystems (#55 bcachefs closed: "outside
   the scope"). Keep a proposal to the existing protocols and inputs.
+- A feature waits for the maintainer to accept its issue before any code (section 0).
 - Security bugs go to private reporting, never an issue.
 
 ## 2. Designing the change
@@ -74,6 +86,9 @@ Measured 2026-11-19 (`gh pr list -R wimpysworld/nothing-but-nix --state merged -
 - Outside PRs merged after 3 h to 62 days (#46 3 h, #30 69 h, #34 95 h, #53 541 h, #52 1495 h).
 - Closed unmerged: #55 (out of scope), #54 (withdrawn).
 - Bug issues get a maintainer fix and a closing comment that states what changed (#57).
+- 2026-12-01 (`git log --since=2026-11-19` on `main` plus `refs/pull/*` heads; PR API not
+  checked, rate limit): no outside PRs; only Dependabot #70 and maintainer commits (Tailor 0.8
+  fitting, landing page).
 
 ## 6. Our setup and current threads
 
@@ -90,3 +105,5 @@ Measured 2026-11-19 (`gh pr list -R wimpysworld/nothing-but-nix --state merged -
 - No AI identity in `Co-authored-by`/`Signed-off-by`; `Assisted-by:` only (section 0).
 - Bash 3.2 compatibility in macOS steps; paths quoted; `rmz` for big deletes (section 2).
 - Issue uses the template fields, including version (section 1).
+- Feature PR links an issue the maintainer accepted; one change per PR; no unrequested
+  reformatting (section 0).

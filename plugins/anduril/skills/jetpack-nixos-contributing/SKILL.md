@@ -13,11 +13,12 @@ wins where they differ.
 Sources of truth in the repo: `README.md`, `UPGRADE_CHECKLIST.md`,
 `.github/PULL_REQUEST_TEMPLATE.md`, `.github/workflows/{ci,ci-25.11,ci-unstable}.yaml`,
 `.github/nix-flake-check-ci.sh`, `treefmt.nix`. No `CONTRIBUTING.md`, `AGENTS.md`, `CODEOWNERS`,
-issue templates or `SECURITY.md`. Summary as of 2026-11-07.
+issue templates or `SECURITY.md`. Summary as of 2026-12-01.
 
 Apache-2.0, about 490 stars, default branch `master`. Elliot Berman (`elliotberman`) merged 57 of
-the last 60 PRs; Daniel Fullmer (`danielfullmer`), the original author, still files issues and
-reviews.
+the last 60 PRs (and 14 of the 15 merged 2026-11-07 to 2026-12-01; Josh Hoffer,
+`Princemachiavelli`, merged #598); Daniel Fullmer (`danielfullmer`), the original author, still
+files issues and reviews.
 
 ## 0. Hard rules that decide the agent's role
 
@@ -81,6 +82,11 @@ Measured 2026-11-07 (commands in `contribution-skill-authoring`, section 3):
 - Fork PR merge times, last 40 merged, hours: median about 45, from 0 to 764.
 - Closed unmerged fork PRs: superseded or duplicate (#496 → #521, #509 → #502), or withdrawn by the
   author (#525).
+- 2026-11-07 to 2026-12-01: 15 PRs merged, 10 of them from authors without an `@anduril.com`
+  address (`rlfishback` 6: #588 JP5.1.8 and the r35/firmware fixes #601-#604,
+  #608; `TanelDettenborn` of TII 3, #596, #597, #600; `Muzzy5150` #590).
+  `git log origin/master --since=2026-11-07 --first-parent --format='%an | %s'`; merge times not
+  rerun (GitHub API unavailable).
 - Many reported issues stay open without an answer (#503, #482, #465): an issue alone may sit; a
   PR with the fix moves faster.
 

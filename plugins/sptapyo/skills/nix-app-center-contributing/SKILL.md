@@ -13,10 +13,11 @@ wins where they differ.
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (`CLAUDE.md` loads it), `SECURITY.md`,
 `docs/{README,design,testing,repo-layout,packaging}.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
 `.github/ISSUE_TEMPLATE/*.yml`, `.github/workflows/{ci,flake-lock}.yml`, `justfile`,
-`scripts/check-commit-msg.sh`, `.claude/skills/e2e-step`. Summary as of 2026-11-17.
+`scripts/check-commit-msg.sh`, `.claude/skills/e2e-step`. Summary as of 2026-12-01 (none of these
+files changed since 2026-11-17).
 
 GPL-3.0, created 2026-10-08, at v0.3.0, one maintainer (`@SPTApyo`, sole CODEOWNER) who wrote all
-non-bot commits. The repo name on GitHub is `Nix-App-Center`; URLs in its own files use
+non-bot commits apart from our #37 and #38. The repo name on GitHub is `Nix-App-Center`; URLs in its own files use
 `nix-app-center` and both resolve.
 
 ## 0. Hard rules that decide the agent's role
@@ -26,7 +27,8 @@ non-bot commits. The repo name on GitHub is `Nix-App-Center`; URLs in its own fi
   written that way." and "Large generated pull requests nobody has read get closed without a
   detailed review." So: the agent drafts, Martin reads the whole diff before the PR opens, and
   only then is the first checklist box ("I have read and understand every line of this diff")
-  ticked. No trailer or disclosure line is asked for.
+  ticked. No trailer or disclosure line is asked for; our #37 and #38 kept their
+  `Co-Authored-By: Claude …` trailer in the squash commit without comment.
 - **Size guide:** one topic per PR, under 400 changed lines and 10 files (lockfiles and generated
   files aside). "Bigger than that: open an issue first and agree on the approach." The same holds
   for "anything bigger than a small fix".
@@ -40,7 +42,8 @@ non-bot commits. The repo name on GitHub is `Nix-App-Center`; URLs in its own fi
 
 ## 1. Before starting
 
-- Search issues and PRs; as of 2026-11-17 there are no issues at all and no PR from outside.
+- Search issues and PRs; as of 2026-11-17 there were no issues, and the only outside PRs are
+  ours (#37, #38).
 - A bug fix within the size guide goes straight to a PR (`CONTRIBUTING.md`: an issue first only
   for "anything bigger than a small fix"). A feature gets an issue first.
 - Plans and to-do lists don't go into the repo ("plans live in issues").
@@ -108,14 +111,18 @@ non-bot commits. The repo name on GitHub is `Nix-App-Center`; URLs in its own fi
   `flake-lock.yml` open the bot PRs.
 - A new push cancels the previous CI run of the branch.
 - CI on a fork PR waits for the maintainer's approval (`action_required`, seen on
-  SPTApyo/nix-app-center#37), so run `just check` and `just cov` locally before opening.
+  SPTApyo/nix-app-center#37; whether it still does after #37 and #38 merged is not yet observed),
+  so run `just check` and `just cov` locally before opening.
   `just translations` needs git: in a jj workspace run `./po/update-pot.sh` and check
   `jj diff po/` shows only the `POT-Creation-Date` line, then `jj restore po/`.
 
 ## 7. What the history shows
 
 As of 2026-11-17: 36 PRs, all by the maintainer or bots, none from a fork, no review comments, no
-issues. So there are no merge times or reviewer patterns for outside PRs yet; rerun to see:
+issues. Since then (2026-12-01, from `git log --since=2026-11-17` on `main` and the `refs/pull/*`
+heads; PR API not checked, rate limit): the first two fork PRs, ours (#37, #38), were opened and
+squash-merged the same day, 2026-11-17, a few hours after the last push, with no change to #37's
+content. Too few for reviewer patterns; rerun to see:
 
 ```bash
 gh pr list -R SPTApyo/nix-app-center --state all --limit 60 \
@@ -124,18 +131,21 @@ gh pr list -R SPTApyo/nix-app-center --state all --limit 60 \
 ```
 
 The maintainer's own PRs show the house style: one topic each, a body that lists each fix in one
-sentence with the user-visible effect (SPTApyo/nix-app-center#31).
+sentence with the user-visible effect (SPTApyo/nix-app-center#31). He sometimes lands a stack of
+his own PRs as one squash (#49 "land the features of PRs #40 to #48"). No release since v0.3.0.
 
 ## 8. Our setup and current threads
 
 - Clone: `~/Develop/github.com/SPTApyo/nix-app-center`, remotes `origin` = upstream, `fork` =
   `kleinbem/Nix-App-Center`.
-- First outside PR: SPTApyo/nix-app-center#37 (attach kept out of a flake's own imports list),
-  opened 2026-11-17.
+- SPTApyo/nix-app-center#37 (attach kept out of a flake's own imports list) and #38 (machine name
+  as host for flakes that define `nixosConfigurations` outside `flake.nix`): both merged
+  2026-11-17; not in a release yet (latest tag v0.3.0, 2026-12-01).
 - Downstream angle: the fleet's `nix-config` is a flake-parts flake with `nixosConfigurations`
   defined outside `flake.nix`. Found 2026-11-17 on v0.3.0: host detection needs the `host`
   setting there, and `attach` splices its NixOS modules into the flake-parts `imports` list,
-  after which the flake no longer evaluates (`attribute 'pkgs' missing`).
+  after which the flake no longer evaluates (`attribute 'pkgs' missing`). Fixed on `main` by
+  #38 and #37; v0.3.0 still has both bugs.
 - Not in nixpkgs yet; the repo carries the recipe it plans to submit (`nix/package.nix`,
   `docs/packaging.md`).
 

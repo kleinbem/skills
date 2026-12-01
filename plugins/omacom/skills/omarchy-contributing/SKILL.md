@@ -14,8 +14,8 @@ desktop, shipped by nix-omarchy; it is not about contributing.
 Sources of truth in the repo: `AGENTS.md` (`CLAUDE.md` is `@AGENTS.md`), `agents/skills/*.md`,
 `default/agents/skills/omarchy/contributing.md` (Omarchy's own guide for agents filing for a user),
 `docs/testing.md`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/{bug.yml,config.yml}`,
-`.github/SECURITY.md`, `.github/workflows/{test.yml,visual-evidence.yml,i18n-*.yml}`. There is no
-`CONTRIBUTING.md`. As of 2026-11-14.
+`.github/SECURITY.md`, `.github/workflows/{test.yml,visual-evidence.yml,i18n-*.yml}`,
+`.greptile/config.json`. There is no `CONTRIBUTING.md`. As of 2026-12-01.
 
 Shape: DHH's project, very busy. About 4000 open PRs, 6900 open issues and PRs together;
 `quattro` gets dozens of commits a day. The repo moved from basecamp/omarchy (old links redirect).
@@ -67,12 +67,15 @@ Shape: DHH's project, very busy. About 4000 open PRs, 6900 open issues and PRs t
   (`test.yml`). Run the area's file directly: `bash test/shell.d/<area>-test.sh >/tmp/x.log 2>&1`.
 - Many tests read the live Hyprland/Quickshell session; on NixOS nix-omarchy's session is close
   but not identical. Compare a failing file against unmodified `quattro` before blaming the change.
+- QML under `shell/` must pass qmllint (`test/shell.d/qmllint-test.sh` with `shell/.qmllint.ini`,
+  part of `./test/all` since #20549); it skips when qmllint is missing, so put it on the PATH
+  (`nix shell nixpkgs#qt6.qtdeclarative`).
 - Visual changes need before/after screenshots (`agents/skills/visual-verification.md`).
 
 ## 4. Commits
 
-- Atomic, "succinct and describe the change" (`AGENTS.md`). No prefix convention. Squash merge:
-  the PR title becomes the commit.
+- Atomic, "succinct and describe the change" (`AGENTS.md`). No prefix convention. Mostly squash
+  merge (the PR title becomes the commit); some PRs land as merge commits (#18624, #20513).
 
 ## 5. Pull request
 
@@ -87,7 +90,9 @@ Shape: DHH's project, very busy. About 4000 open PRs, 6900 open issues and PRs t
 - `Tests` (`test.yml`, VM image of the current release; forks run the same way), `i18n-check`,
   `Check visual evidence` (not required; fails when a PR touching shell/config/themes/packages has
   no screenshot or `No visible change:` line; editing the body reruns it).
-- **Greptile Review** comments on every PR; Copilot review appears on some.
+- **Greptile Review** comments on every PR; Copilot review appears on some. `.greptile/config.json`
+  (#21048) gives it omarchy-iso, omarchy-pkgs and omarchy-mac-pkgs as context and tells it to check
+  cross-repo claims there and not flag translations that follow reviewed English text.
 - **omarchybot** is the maintainers' triage agent (Claude Opus 5.5 with Codex Medium as second
   opinion). It reproduces bugs on disposable Omarchy workers, labels, pushes fixes to contributor
   branches, opens its own fix PRs, picks which duplicate goes forward, and closes others "at the
@@ -104,6 +109,10 @@ As of 2026-11-14 (last 100 merged PRs):
   superseded ("Closing in favour of #17340", #17793; #12501 closed for #8055).
 - A verified outside fix can still wait months: #8055 (region share offset) was opened 2026-08-24,
   verified by omarchybot 2026-09-28, still open 2026-11-14 with three duplicates.
+- Since 2026-11-14 (to 2026-12-01): 384 commits on `quattro` (373 squashed PRs); authors dhh 221,
+  omarchybot 95, Emir Beganović 40 (first commit 2026-11-25; also merges PRs, e.g. #18624), all
+  others 28. `git log origin/quattro --since=2026-11-14 --first-parent --format=%an | sort | uniq -c`
+  (the `gh` measurement was not rerun: GitHub API unavailable).
 - dhh rejects per-device divergence: "system has to be consistent across all devices running
   omarchy" (#17931).
 

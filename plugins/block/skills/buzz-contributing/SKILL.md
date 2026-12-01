@@ -10,7 +10,7 @@ Layer 3 of 3: read `upstream-contributing` and `block-org` first (as files, `~/.
 This skill holds only what is specific to block/buzz and wins where they differ.
 
 Source of truth: `CONTRIBUTING.md`, `AGENTS.md` and `.github/PULL_REQUEST_TEMPLATE.md` in the
-repo, summarised here as of 2026-11-15. Read them before acting on a rule from memory; they change. `AGENTS.md` holds the product
+repo, summarised here as of 2026-12-01. Read them before acting on a rule from memory; they change. `AGENTS.md` holds the product
 contract, the ready-for-review checklist and upstream's own "Review-Proven Rules".
 
 ## 0. Before writing code
@@ -24,7 +24,10 @@ contract, the ready-for-review checklist and upstream's own "Review-Proven Rules
 - Changes to `migrations/`, `schema/` or schema-dependent `buzz-db` queries: read
   `docs/database.md` first. No new triggers, functions or foreign keys, no data backfills in
   migrations, update every schema location, and stay compatible with the deployed relay (#8273).
-  Run `./bin/pgschema apply` from the repo root, or a re-apply drops runtime partitions (#8487).
+  CI now fails a migration after `0104` or a `schema/` file that adds a trigger, function, rule
+  or foreign key (#9812). Run `./bin/pgschema apply` from the repo root, or a re-apply drops
+  runtime partitions (#8487). `migrations/`, `schema/`, `crates/buzz-relay/` and `crates/buzz-db/`
+  need approval from one of five relay schema owners in `CODEOWNERS` (#9708, #9728).
 - Apply `AGENTS.md`'s **Review-Proven Rules** before writing code; upstream mined them from its
   own review threads, and authors fix 70–100% of these findings once flagged:
   1. every caught failure leaves a durable retry record or propagates (no catch-log-succeed);
@@ -45,6 +48,9 @@ contract, the ready-for-review checklist and upstream's own "Review-Proven Rules
   configuration through generic settings. Review judges purpose, not only strings.
 - `desktop/` is legacy, being replaced by block/buzz-app: never use it as a reference for
   `mobile/`, but keep mobile's event payloads wire-compatible with the other clients (#8868).
+  Mobile changes, and relay or push-gateway behaviour the app relies on, are also reviewed
+  against `mobile/REVIEWING.md` (#9298): say in the PR why the change is a Pareto improvement
+  (better somewhere, worse nowhere).
 - Architecture conventions (`AGENTS.md`, "Key Patterns"): prefer a new Nostr event kind
   (`buzz-core/src/kind.rs`, handler in `buzz-relay`) over a new HTTP endpoint; channels scope by
   `h` tag; agent-facing operations go into `buzz-cli` first.
@@ -179,8 +185,8 @@ Downstream (nixpkgs) can carry their commits with `fetchpatch2` meanwhile.
   platform (#3700, #5600).
 - Don't ping individuals or teams. If nothing moves for a couple of weeks, open one issue
   that lists the related PRs and asks for triage.
-- Official channel: the **Buzz feedback community** (a Buzz community, not Discord; invite link
-  in `README.md`, section "Community"), for questions and feedback. Block's Discord invite is
+- Official channel: the **Buzz community** (a Buzz community, not Discord; invite link in
+  `README.md`, section "Community"; it replaced the feedback community on 2026-11-20, #9797). Block's Discord invite is
   dead (2026-10-22). One short message there, sent by Martin, after the triage issue.
 - Keep the PR mergeable: rebase when it conflicts with `main` (triagers resolve conflicts
   otherwise, #2255). Before any review, force-pushing is fine; **once a review started, push new

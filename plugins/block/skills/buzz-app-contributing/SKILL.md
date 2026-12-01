@@ -1,22 +1,25 @@
 ---
 name: buzz-app-contributing
-description: Use when preparing, updating, or reviewing a pull request or issue for block/buzz-app (Buzz 1.0, the new Tauri + React desktop/web client) to follow its AGENTS.md engineering standard, DCO and Co-authored-by rules, ready-for-review checklist, hooks and CI, and to know who reviews and how outside PRs fare.
+description: Use when preparing, updating, or reviewing a pull request or issue for block/buzz-app (Buzz 1.0, the new Tauri + React desktop/web client) to follow its AGENTS.md engineering standard, DCO and Co-authored-by rules, CONTRIBUTING.md ready steps, hooks and CI, and to know who reviews and how outside PRs fare.
 disable-model-invocation: true
 ---
 
 # block/buzz-app Contribution & PR Workflow
 
-Summary as of 2026-11-21 (main `352f46e7`); current PR status in section 9.
+Summary as of 2026-12-01 (main `380120f`); current PR status in section 9.
 
 Layer 3 of 3: read `upstream-contributing` and `block-org` first (as files, `~/.agents/skills/<name>/SKILL.md`).
 This skill holds only what is specific to block/buzz-app and wins where they differ.
 
-Sources of truth: `AGENTS.md` (root, the main policy), `docs/contributing.md` (commands, hooks,
-CI, test layers), `src/shared/design-system/AGENTS.md` (UI work), `CODEOWNERS`, `.github/workflows/`,
-the `main` rulesets. There is **no** `CONTRIBUTING.md`, **no** PR template, and `GOVERNANCE.md` only
+Sources of truth: `AGENTS.md` (root, the rules for agents), `CONTRIBUTING.md` (root: setup,
+running, layout, making a change, testing, review), `src/shared/design-system/DESIGN.md` (UI
+work), `CODEOWNERS`, `.github/workflows/`, the `main` rulesets. #4213 (2026-11-22) replaced the
+1,000-line `docs/contributing.md` with that short `CONTRIBUTING.md`, cut `AGENTS.md` from about
+450 lines to about 100 and deleted the design-system `AGENTS.md`: rules this skill cited from them
+before are gone unless restated below. There is **no** PR template, and `GOVERNANCE.md` only
 links Block's org governance. Read them before acting on a rule from memory; they change daily.
 
-Shape: Buzz 1.0 (`v1.0.6` on 2026-11-20; Buzz 0.X stays in `block/buzz`). Created 2026-09-10;
+Shape: Buzz 1.0 (`v1.0.10` on 2026-11-30; Buzz 0.X stays in `block/buzz`). Created 2026-09-10;
 over 4,170 PRs and issues in ten weeks, a dozen Block engineers merging many PRs a day, most PRs
 written and reviewed by agents. The app and Cargo package are named `Buzz` (#789), identifier
 `xyz.block.buzz.desktop` (#1656). It is a client of `block/buzz`'s relay; Shared compute embeds
@@ -28,24 +31,25 @@ different files, rules, toolchain and reviewers.
   The realistic contribution is a small, well-evidenced fix, or a precise issue.
 - **AI use is expected.** `AGENTS.md` addresses agents directly. Agent attribution is a
   **`Co-authored-by` trailer**, not "none needed" as in block/buzz:
-  > Credit the other party with a `Co-authored-by` trailer: an agent committing as its human
-  > credits itself, and an agent committing as itself credits its human.
+  > An agent committing as its human adds a `Co-authored-by` trailer for itself, and an agent
+  > committing as itself credits its human.
 
   So a commit that goes out as Martin carries `Co-authored-by: <agent> <noreply address>` for the
   agent that wrote it (per change, as always).
-- **DCO sign-off on every commit** ("the hosted **DCO Check** fails without one, and hooks do not
-  add it"). `DCO Check` is a required status check. Only after Martin reviewed the change.
-- **`FOUNDATION` files** (source comment `FOUNDATION: <responsibility>`, ~15 of them): "require
-  explicit human guidance before editing". From outside: don't touch them in a PR; raise it in
-  an issue.
-- **Open-source boundary** (`AGENTS.md`, blocking finding): never put Block-internal hosts
-  (`block.builderlab.xyz`, `buzz.block.builderlab.xyz`, `*.communities.block.xyz`), private orgs
-  or repos, internal tickets, `go/` links, Slack channels or private chat paraphrases in code,
-  tests, docs, commits, PRs or comments. Public Builderlab (`app.builderlab.xyz`,
-  `*.communities.builderlab.xyz`) and `example.org` in fixtures are fine; distributor values use
-  `BUZZ_*` build-time env vars (`docs/configuration.md`).
-- **Human testing is Martin's** (ready checklist, section 5). Never mark it done for him. Agents
-  run plain `just desktop`, never `just desktop me` (which signs in with the owner's release key).
+- **DCO sign-off on every commit** (`git commit --signoff`; "The DCO check fails without it",
+  `CONTRIBUTING.md`). `DCO Check` is a required status check. Only after Martin reviewed the change.
+- **`FOUNDATION` files** (source comment `FOUNDATION: <responsibility>`, 16 of them): the
+  "explicit human guidance before editing" rule left `AGENTS.md` in #4213, but the markers
+  remain. From outside: still don't touch them in a PR without a maintainer's agreement.
+- **Open-source boundary** (`AGENTS.md`, "Open source"): "every feature must work for any
+  community or distributor". Nothing that only makes sense for one organization (internal hosts
+  such as `*.communities.block.xyz`, private orgs, tickets, links) in code, tests, docs, and "the
+  same goes for issues, PR text, commit messages and reviews". Company-specific behaviour goes in
+  a private plugin; a host change made for one must be a general extension point. Distributor
+  values use `BUZZ_*` build-time env vars (`docs/configuration.md`).
+- **Human testing is Martin's** (section 5). Never claim it for him. Agents reproduce or record
+  UI behaviour with the headless browser fixture in `tests/browser/` (video on) and "don't launch
+  native desktop builds unless the human asks"; never `just desktop me` (the owner's account).
 - Texts: agent drafts, Martin reviews (repo has no rule against agent-written texts).
   Observed convention: comments an agent writes through a human account start with `🤖`
   (e.g. "🤖 Fixed in <sha>: …", #1325, #1498). Martin decides whether his replies follow it.
@@ -54,30 +58,25 @@ different files, rules, toolchain and reviewers.
 - Search PRs and issues; many internal PRs are open at any time (183 open on 2026-10-28), and
   the area may already be in flight on a staff branch. Don't compete with an open PR.
 - No issue-first rule. Issues are barely used (19 ever; outside issues #1037, #1090, #1569,
-  #1600, #1613 have no reply). For anything beyond a small fix, the PR itself must carry the
-  scope checkpoint below; expect a maintainer to rescope or take it over.
-- `AGENTS.md` "Engineering standard": state outcome and **non-goals** first; for non-trivial work
-  publish a **scope checkpoint** (required behaviour, non-goals, existing owners to reuse,
-  expected files, rough production diff budget). Put it in the PR description.
-- **9/10 bar for minimalness, elegance, correctness.** "No opportunistic refactors, speculative
-  abstractions, or new features disguised as fixes." Reviewers score PRs against it.
+  #1600, #1613 have no reply); `CONTRIBUTING.md` sends bugs to GitHub issues. For anything beyond
+  a small fix, state outcome and non-goals in the PR; expect a maintainer to rescope or take it over.
+- "Keep each PR to one change" (`CONTRIBUTING.md`); "Every PR must leave a functioning main ...
+  make PRs the smallest complete change that solves the task" (`AGENTS.md`). The written scope
+  checkpoint and 9/10 bar were removed in #4213; reviewer agents scored against them before.
 - **Plugins & relay scale** (`AGENTS.md`): new public features that fit the plugin API go to
   `block/buzz-plugins` first (bundling a new plugin needs core-maintainer agreement each time);
-  default-off changes follow `docs/plugin-defaults.md`. Relay connect/reconnect/poll/catch-up
-  changes must state relay reads per client, reconnect from a cursor (#2308), jitter + capped
-  backoff, and prefer event-driven refresh with a long backstop over short polls (#2215).
-- UI changes: read `src/shared/design-system/DESIGN.md` (decision table, whole-surface recipes)
-  first and name the shared component/recipe you reuse. Icons only via
-  `src/shared/design-system/icons` (Tabler); "icon and weight choices belong to the designer".
-- Cross-host changes (browser vs desktop): read `docs/contributing.md`, "Shared logic and host
-  boundaries". Policy goes into its `src/features/*` owner; keys, signing and I/O stay in the Rust
-  host; don't add feature logic to `browser-host/`.
-- Agent selection consumes `session.agentChoices` (`docs/agents.md#shared-agent-selection`).
-- New addressable dialogs and content tabs follow `docs/navigation-history.md`: Back/Forward keeps
-  a return path, explicit Close retires it; menus and popovers create no history (#1767).
-- User-facing behaviour changes update `docs/buzz-help.md`, which the `buzz_help` tool bundles
-  (#2033). Tools in `src/buzz-mcp/` follow its `AGENTS.md`: one small tool per action, no
-  discovery meta tool (#1937).
+  default-off changes follow `docs/plugin-defaults.md`. "Every client reconnects at once after a
+  relay restart, so design relay paths for the whole fleet": reconnect from a cursor (#2308),
+  jitter + capped backoff, event-driven refresh with a long backstop over short polls (#2215).
+- UI changes: read `src/shared/design-system/DESIGN.md` (about 180 lines since #4213: which
+  component fits which job, the rules the design checks enforce) first. Shared components, tokens
+  and Tabler icons from `src/shared/design-system/icons`; "don't restyle shared controls locally".
+  Panels opened from conversations: its "Inline panel sheets" section (#4556).
+- Hosts: "Product logic lives once in `src/features/`. The desktop and browser hosts own only I/O
+  and secrets."
+- Significant product changes update `docs/buzz-help.md` ("Agents answer product questions from
+  it, so keep it short"). Tools in `src/buzz-mcp/` are the reference interface for every Buzz
+  agent: many small tools with real schemas, not one tool with an action argument (#1937).
 
 ## 2. Commits and title
 - **Squash-only** (ruleset), so the PR title is the commit subject. No title validation.
@@ -86,28 +85,31 @@ different files, rules, toolchain and reviewers.
   `type(scope): …` to stay consistent with block-org.
 - Every commit: `Signed-off-by: Martin Kleinberger <email>` plus the agent's `Co-authored-by:`.
   Keep both when rewriting.
-- Force-push: `AGENTS.md` says never rewrite others' commits; authorised rewrites use
-  `--force-with-lease`. No "no force-push during review" rule (unlike block/buzz), but reviewers
-  review exact heads (they cite SHAs), so push complete revisions.
+- Force-push: no written rule since #4213 (it had "never rewrite others' commits" and
+  `--force-with-lease`; keep both). No "no force-push during review" rule (unlike block/buzz), but
+  reviewers review exact heads (they cite SHAs), so push complete revisions.
 
 ## 3. What a mergeable PR contains
-- **Regression coverage at the cheapest layer that observes the failure** (`docs/contributing.md`,
-  "Choosing a test layer"): Vitest in Node for logic; RTL + jsdom for components (real React, no
-  hook mocks); Playwright only for layout/scroll/native editing, in **both** Chromium and WebKit.
-  A new browser journey needs a stated browser-only justification in the PR.
-- **Deterministic tests** (`AGENTS.md`): gates/deferred promises instead of sleeps, no
-  `waitForTimeout` (lint rejects it), no retries or relaxed tolerances, browser tests import
-  `test` from `tests/browser/playwright-test.mjs`.
+- **Tests** (`AGENTS.md`, "Tests", rewritten in #4213): keep a test only if it survives a clean
+  rewrite and its failure means a real break (wire formats, saved data, permissions, data loss,
+  something a user sees). Don't test how the UI looks, which internals ran, source text, or
+  mocks; when fixing a bug, extend an existing test before adding one.
+- **Cheapest layer that can see the failure**: Vitest next to the code, React Testing Library for
+  components, no hook mocks; a browser journey (`tests/browser/`, CI runs Chromium and WebKit)
+  only for what needs a real browser. "Never hide a flake with retries, longer timeouts or looser
+  assertions"; browser tests import `test` from `tests/browser/playwright-test.mjs`.
 - **Fail-then-pass evidence**: reviewers and authors state that the test fails on the old code
   (#844, #1325).
 - **Description** (no template): the merged PRs use free headings (`## Summary`/`## Details`,
   `## Why`/`## What`/`## Testing`, …). Include: problem with a reproduction on `main` (commit),
-  fix, scope checkpoint/non-goals, exact validation with host and mode (see section 4), deferred
-  checks, screenshots for UI in both themes. #1247 is a good outside example.
+  fix, outcome and non-goals, exact validation with host and mode (see section 4), deferred
+  checks; screenshots for visual changes, "and bigger behavioral changes a video"
+  (`CONTRIBUTING.md`). #1247 is a good outside example.
 - UI: checked in both themes, narrow and wide, enlarged text, keyboard and pointer.
 
 ## 4. Pre-push gate
-Upstream's gate is its Lefthook hooks plus CI; `just scan` is explicitly **not** a routine gate.
+`AGENTS.md`: "Run focused tests for what you changed. The git hooks own formatting, lint, type
+checks and related tests, and CI runs everything." No full suite locally unless asked.
 - Pre-commit hook: staged-name check, icon policy, Biome (`--error-on-warnings`), rustfmt.
 - Pre-push hook: `tsc --noEmit` + related Vitest tests, `design:typecheck` + `design:check`,
   `cargo clippy --workspace --locked --all-targets -- -D warnings` (for Rust changes).
@@ -117,12 +119,12 @@ Upstream's gate is its Lefthook hooks plus CI; `just scan` is explicitly **not**
   the clippy line above). Hermit runs on the fleet's NixOS (nix-ld), so the `bin/` commands
   work as written.
 - jj: `jj squash` into a described commit opens an editor; pass `--use-destination-message`.
-- Manual testing of shipped behaviour uses `BUZZ_DEV_VIEWER= just desktop` (native path);
-  broker-backed `just web` runs "do not count as acceptance". Report host and mode exercised.
-- Before delivery, compare against the fetched `main`: "GitHub PR checks run the merged tree".
+- Manual testing: `BUZZ_DEV_VIEWER= just desktop` runs a separate development identity
+  (`CONTRIBUTING.md`); report host and mode exercised.
+- Work from a freshly fetched `main` (`AGENTS.md`, "Worktrees"; never `git stash`).
 
 NixOS notes (as of 2026-11-01):
-- Hermit pins just 1.58.0, Node 24.18.0, pnpm 11.8.0, CMake; Rust 1.98.1 now comes from
+- Hermit pins just 1.58.0, Node 24.22.3 (#3589), pnpm 11.8.0, CMake; Rust 1.98.1 now comes from
   `rust-toolchain.toml` through Hermit's `rustup` (#1871), stock Lefthook 2.2.2
   (the patched `2.2.3-buzz.1` is gone since #1644). **Use Hermit:** it runs here since nix-ld
   (verified 2026-11-09: `bin/cargo` 1.98.1, `bin/lefthook` 2.2.2, which satisfies `min_version`).
@@ -143,24 +145,17 @@ NixOS notes (as of 2026-11-01):
   `workflow_dispatch`) or a pre-flight repo, not the workstation.
 
 ## 5. Ready for review
-`AGENTS.md`, "Before opening a PR": open as **draft**; mark ready only when, scaled to the change
-(docs-only: content, link and diff checks plus human confirmation):
-1. an agent review ran under `AGENTS.md` "Reviewing" and its blockers were fixed or explicitly
-   declined by the human;
-2. an agent exercised the changed behaviour (native app where needed; relay changes against a
-   local relay; CLI/tooling the command);
-3. **the human tested it themselves**; the agent gives exact steps and expected results, waits
-   for explicit confirmation, never ticks this itself;
-4. then `buzz-review-completed` goes into the PR description; remove it and go back to draft if
-   later edits change behaviour. (Rarely seen in practice: 5 of the last 100 merged PRs, but it
-   is the written rule; follow it.)
+`CONTRIBUTING.md`, "Get it reviewed": open as **draft**; "Try the change in the app yourself
+before you ask for review. When CI is green and you're happy with it, mark the PR ready." The
+four-step checklist and the `buzz-review-completed` marker were removed in #4213 (2026-11-22);
+our own review before ready (`upstream-contributing`, section 6) still runs.
 
 Never attest a test the human didn't run. When Martin can't run a change himself (macOS-only
-code, no Mac), mark it ready **without** `buzz-review-completed` and say so in Testing: "I have no
-Mac; the test ran on GitHub's macOS runner (link). On macOS: `<command>`" (#1780). Make step 3
-easy: one script that shows each test failing on `main` and passing with the PR, and for a
-packaging or tooling change the real use too (#1781: the Nix-built goose-acp staged without
-network, answering an ACP `initialize`); pre-run it first so his run has no surprises.
+code, no Mac), say so in Testing: "I have no Mac; the test ran on GitHub's macOS runner (link).
+On macOS: `<command>`" (#1780). Make his test easy: one script that shows each test failing on
+`main` and passing with the PR, and for a packaging or tooling change the real use too (#1781:
+the Nix-built goose-acp staged without network, answering an ACP `initialize`); pre-run it first
+so his run has no surprises.
 
 Marking ready also triggers the Codex review (section 6).
 
@@ -169,7 +164,8 @@ Marking ready also triggers the Codex review (section 6).
   integration, browser measurements, browser-journey shards, native fixture), `DCO Check`,
   **1 approving review from a code owner** (`@block/buzz-oss-team`; Builderlab plugin also
   `@block/buzz-builderlab-oss-team`). `require_extra_approval_for_unattributed_changes` is set
-  (meaning unverified). Stale approvals are not dismissed on push. Unchanged on 2026-11-21.
+  (meaning unverified). Stale approvals are not dismissed on push. Checked 2026-11-21; not
+  rechecked 2026-12-01 (API blocked); `CI required` is still the aggregate job in `ci.yml`.
   `mesh-cross-node.yml` runs `cargo test --locked -p buzz-mesh-compute` plus
   `scripts/ci-mesh-cross-node.sh` when Shared compute paths change.
 - Fork PRs: only `DCO Check`, `Semgrep OSS`, `zizmor` run at first; `CI` sits in
@@ -187,8 +183,8 @@ Marking ready also triggers the Codex review (section 6).
   `chatgpt-codex-connector[bot]` (on open, ready, or `@codex review`; P1–P3 badges; reviews
   outside PRs too), wesbillman's "Star Lord" (Rocket/Mantis/Groot lanes, 9/10 score, cites
   reviewed head and base) and "Carl", kalvinnchau's, salman1993's and morgmart's agents
-  (`🤖 [P2] …`), plus direct human comments (loganj, wesbillman). Per `AGENTS.md` they comment,
-  rarely Request Changes; "recommend blocking" / unresolved P1/P2 is a blocker either way.
+  (`🤖 [P2] …`), plus direct human comments (loganj, wesbillman). They comment, rarely
+  Request Changes; "recommend blocking" / unresolved P1/P2 is a blocker either way.
   Approvers on the last 100 merged (2026-11-21): baxen 24, kalvinnchau 23, wesbillman 18,
   gilgtm 16, jedwards27 12, dr0uleau 4, kazemek21 3, joahg 3. Triage/merge of outside PRs seen
   from wesbillman, ngthuydiem (#1247), loganj (#1528).
@@ -214,7 +210,8 @@ Marking ready also triggers the Codex review (section 6).
 - Closures without merge are mostly self-closures (retargeted, cherry-picked into a bigger PR:
   #946 into #941 with authorship kept, #1063).
 - Releases: Buzz 1.0 ships stable GitHub Releases (`release.yml`, `desktop-stable.yml`,
-  `desktop-stable-feed.yml`) on annotated `vX.Y.Z` tags (`v1.0.5`, `v1.0.6` on 2026-11-20), and
+  `desktop-stable-feed.yml`) on annotated `vX.Y.Z` tags (`v1.0.6` on 2026-11-20, `v1.0.10` on
+  2026-11-30), and
   pre-releases on `vX.Y.Z-preview.N` tags (`v1.0.7-preview.2`). Earlier beta `desktop-v*` tags are
   superseded.
 
@@ -228,7 +225,7 @@ gh pr list -R block/buzz-app --state merged --limit 100 --json reviews --jq '[.[
 
 ## 8. After opening
 - Expect silence until a maintainer approves CI; don't ping. If nothing moves for a week or
-  two, one short message in the Buzz feedback community (invite in `README.md`), sent by Martin.
+  two, one short message in the Buzz community (`README.md`, "Join a community"), sent by Martin.
   The bug template's Discord link is Block's dead invite.
 - Keep the PR rebased on `main`; reviewers check integration with current main.
 - Issues: `.github/ISSUE_TEMPLATE/bug-report.md` (Block boilerplate, title `[Bug] …`; fill
@@ -242,7 +239,8 @@ gh pr list -R block/buzz-app --state merged --limit 100 --json reviews --jq '[.[
 - Open PRs: ready (#1778 wipe refusal per profile, #1779 test tools on `PATH`, #1780 macOS git
   shim fixture, #1781 `BUZZ_GOOSE_ACP_BINARY`, #1961 temp dir parents, #2089 desktop menu category);
   drafts (#2376 `BUZZ_CLI_BINARY`, #2417 `SSH_AUTH_SOCK` without `/usr/bin/printenv`), plus
-  `mesh-llm-0.80` and `cli-link-test-profile` prepared 2026-11-21. The Linux `buzz://`
+  `mesh-llm-0.80` and `cli-link-test-profile` prepared 2026-11-21. None merged as of 2026-12-01
+  (`git log`; review state not rechecked). The Linux `buzz://`
   self-registration and `~/.local/bin/buzz` (#3386) patches stay Nix-only.
 - Packaging facts: [references/packaging.md](references/packaging.md).
 - Downstream: NixOS/nixpkgs#577918 (`buzz-app: init at 1.0.6`, tracking `vX.Y.Z` release tags;
@@ -250,15 +248,15 @@ gh pr list -R block/buzz-app --state merged --limit 100 --json reviews --jq '[.[
   `goose-acp` wraps `goose-cli`; bundled `buzz` uses `buzz-cli`; relay in NixOS/nixpkgs#574877).
 
 ## Review checklist
-For the review before ready (`upstream-contributing`, section 6; `AGENTS.md` "Reviewing"
-requires it, and its findings are step 1 of section 5):
-- Run the review as `AGENTS.md` "Reviewing" describes, on the merged tree against fetched `main`.
+For the review before ready (`upstream-contributing`, section 6):
+- Run the review on the change rebased on freshly fetched `main`; one change per PR, smallest
+  complete one (section 1).
 - Open-source boundary: no Block-internal hosts, orgs, tickets, links or private chat references
   in code, tests, docs, commits or PR text (section 0).
-- Tests at the cheapest layer that observes the failure, deterministic (no sleeps,
-  `waitForTimeout`, retries), fail-then-pass evidence (section 3).
+- Tests per `AGENTS.md` "Tests": real contracts only, cheapest layer, no flake hiding,
+  existing test extended first, fail-then-pass evidence (section 3).
 - The pre-push gate ran by hand, since jj skips Lefthook (section 4), with host and mode stated.
 - UI: both themes, narrow and wide, enlarged text, keyboard and pointer, screenshots.
 - Commits: DCO sign-off only after Martin's review, `Co-authored-by:` for the agent (section 0).
-- Body: problem with a reproduction on `main`, scope checkpoint and non-goals, exact validation;
-  `buzz-review-completed` only after Martin tested it himself.
+- Body: problem with a reproduction on `main`, non-goals, exact validation; ready only after
+  Martin tried it himself (section 5).

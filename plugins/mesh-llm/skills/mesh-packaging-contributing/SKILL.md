@@ -41,10 +41,16 @@ and no `CODEOWNERS`. As of 2026-11-17: 46 PRs, nearly all from `ndizazzo` (agent
 
 ## 1. Before starting
 
-- Search here and in Mesh-LLM/mesh-llm: bundle contents (file modes, duplicate libraries,
-  licenses, the `tools/` binary, glibc floor) are produced by mesh-llm's
-  `skippy/scripts/package-native-runtime.sh` and release workflow, and get fixed there. Only
-  what this repo adds (layout, metadata, dependencies, QA, images, formula) is fixed here.
+- Search here and in Mesh-LLM/mesh-llm and Mesh-LLM/skippy: bundle contents (file modes,
+  duplicate libraries, licenses, the `tools/` binary, glibc floor) are produced upstream and get
+  fixed there: the native runtime by Mesh-LLM/skippy's `scripts/package-native-runtime.sh`
+  (it left mesh-llm in mesh-llm#3193, 2026-11-28), the host archive and product bundle by
+  mesh-llm's release workflow. Only what this repo adds (layout, metadata, dependencies, QA,
+  images, formula) is fixed here.
+- The release handoff from mesh-llm is off (rechecked 2026-12-01): mesh-llm's `release.yml`
+  fails on purpose if `MESH_PACKAGING_DISPATCH` is turned on, and the new contract is a draft,
+  "proposed, not in force" (`mesh/docs/design/PACKAGING_HANDOFF.md`, from mesh-llm#3193). No
+  commit here since 2026-11-13.
 - The product-v2 schema exists twice (`schemas/product-v2.schema.json` here and in mesh-llm)
   and the release plan byte-compares them at the upstream commit. A contract change is a
   coordinated pair of PRs.

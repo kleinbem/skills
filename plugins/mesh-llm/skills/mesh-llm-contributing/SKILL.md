@@ -12,24 +12,28 @@ PR and issue numbers (`#2577`) refer to Mesh-LLM/mesh-llm unless another reposit
 open them as `https://github.com/Mesh-LLM/mesh-llm/issues/<N>` (GitHub redirects a PR number to the
 PR), or with `gh pr view <N> -R Mesh-LLM/mesh-llm` for a PR and `gh issue view <N> -R Mesh-LLM/mesh-llm` for an issue.
 
-Sources of truth in the repo: `AGENTS.md` (root), `skippy/AGENTS.md`, `mesh/AGENTS.md`,
+Sources of truth in the repo: `AGENTS.md` (root), `mesh/AGENTS.md`, `.github/AGENTS.md` (CI),
 `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/instructions/pr.instructions.md`,
 and the repo-local skills in `.agents/skills/` (e.g. `release-notes`, `manage-ci`). Read the ones
-for the touched area before acting; the project moves fast (several merges a day; 42 from
-2026-10-21 to 10-25, 23 of them from forks). Summary as of 2026-11-01; commits, CI parity and
-test environment refreshed 2026-11-18.
+for the touched area before acting; the project moves fast (several merges a day; 304 squash
+merges from 2026-11-01 to 12-01:
+`git log --since=2026-11-01 --first-parent --format=%s origin/main | grep -c '(#[0-9]*)$'`).
+Summary as of 2026-11-01; commits, CI parity and test environment refreshed 2026-11-18; build,
+CI and attribution rechecked 2026-12-01 after Skippy left the repository (#3193).
 
 ## 0. Before the first edit (do these, in order)
-1. Read root `AGENTS.md`, the owning product's `AGENTS.md` (Skippy `skippy/`, MeshLLM `mesh/`;
-   Mesh depends on Skippy, never the reverse; both for integration changes) and
-   `.github/instructions/pr.instructions.md`.
+1. Read root `AGENTS.md`, `mesh/AGENTS.md` and `.github/instructions/pr.instructions.md`.
+   Skippy (runtime, `llama.cpp` patches, Skippy crates and tests) left this repository on
+   2026-11-28 (#3193): changes there go to Mesh-LLM/skippy (`skippy-contributing`). MeshLLM pins
+   exact Skippy crates.io versions in root `Cargo.toml`/`Cargo.lock`, and `scripts/skippy-pin.sh`
+   names the matching source commit; don't add Skippy source, patches or tests here.
 2. Search open/closed issues and PRs for the problem (`gh search issues|prs --repo Mesh-LLM/mesh-llm`).
 3. Check open PRs that touch the same files (`gh pr view <N> --json files`): the project merges
-   several PRs a day and is moving scripts into Rust automation.
+   several PRs a day and reshapes whole areas at once (#3193 removed Skippy and `tools/xtask`).
 4. Branch from current `main`; packaged releases (e.g. in nixpkgs) lag behind, and paths move
-   (e.g. `scripts/` → `skippy/scripts/`). The PR branch lives in Mesh-LLM/mesh-llm itself as
-   `kleinbem/<topic>`, not on the fork: Martin has write access (section 5), so CI runs and can be
-   rerun without a maintainer.
+   (e.g. `scripts/` → `skippy/scripts/`, then out to Mesh-LLM/skippy). The PR branch lives in
+   Mesh-LLM/mesh-llm itself as `kleinbem/<topic>`, not on the fork: Martin has write access
+   (section 5), so CI runs and can be rerun without a maintainer.
 5. Read the design docs for the area (`mesh/docs/design/`: crate ownership, testing, message
    protocol) and the notes in `references/` (e.g. `references/config-lifecycle.md` for anything
    in `MeshConfig`). Trace where a value you add goes (load, snapshot, apply, save) before
@@ -58,8 +62,8 @@ merged PRs; numbers are examples):
   variable as override). Template: `analytics.enabled` (#1993). Touchpoints: the field in
   `MeshConfig` and `RawMeshConfig` (a small type in its own `model/` module), the schema
   declaration (`built_in_schema/declarations.rs`, `setting_schema.rs`), its presentation, the
-  wiring manifest, `mesh/website/src/docs/pages/config-reference.md` (canonical and checked by the
-  docs parity tests) and `mesh/docs/CONFIGURATION_PR8_CLOSEOUT_AUDIT.md`; struct literals of
+  wiring manifest, `mesh/docs-site/content/configuration/config-reference.mdx` (canonical and checked by the
+  docs parity tests; moved from `mesh/website/` in #3238) and `mesh/docs/CONFIGURATION_PR8_CLOSEOUT_AUDIT.md`; struct literals of
   `MeshConfig` in tests need the new field.
   - An environment variable only overrides a setting: apply it in
     `env_overrides.rs::apply_env_overrides` and add it to `CONFIG_OVERRIDE_ENV_NAMES` (two
@@ -86,9 +90,11 @@ merged PRs; numbers are examples):
 - **Protocol and wire changes:** keep them additive (new fields, subprotocol feature strings),
   test a mixed mesh with an older release, and say whether a protocol version bump is needed
   (#2285, #2299, #2316).
-- **Native patches (Skippy):** fold a fix into the patch that owns the code instead of adding a
-  patch (#2258, #2259, #2280, `skippy/AGENTS.md`); bump the ABI in lockstep in the header and
-  `skippy-ffi`, and list the ABI changes in the PR body (#2089, #2252).
+- **Native patches and the Skippy ABI** now live in Mesh-LLM/skippy (`skippy-contributing`). A
+  Mesh change that needs a Skippy change: build against it locally with
+  `scripts/skippy-source.sh <checkout>` or `--ref pull/<N>` (`--pinned` to go back; never commit
+  the `Cargo.toml`/`Cargo.lock` it changes), and test it in the PR with a `Skippy-Ref:` line
+  (section 5); the Mesh PR merges only after the Skippy release and a pin bump (#3224).
 - **Tests:** an extracted test file keeps its env-mutation audit registration (#2291); tests
   pass in the bare Linux lane without extra environment (#2364); every PR of a stack is green at
   its own merge point (#2359, #2374). A gate (a setting that turns something off) needs a test
@@ -121,11 +127,10 @@ merged PRs; numbers are examples):
 - **When a maintainer fixes the same thing differently**, close the own PR and the issue with a
   short comment linking theirs, rather than rebasing on top (#2725 after i386's #2704). Verify
   first where the failure reproduces (the Orin for timing flakes; GitHub runners often don't).
-- **Stack:** test threads have 2 MiB, and #2177 removed `RUST_MIN_STACK` from the Windows unit
-  row on purpose, so growth shows. The Linux test job (`ci-rust-tests-slice.yml`) does set
-  `RUST_MIN_STACK=8388608`, and the macOS/Windows unit rows run current stable: a plain
-  `cargo test` on 1.98.1 without it overflows `peer-ingress-2m` in `mesh-llm-host-runtime`,
-  which upstream never sees (a false #3074, closed). Match upstream's environment before filing. Don't propose raising the limit (or `opt-level` tricks as the
+- **Stack:** test threads have 2 MiB. Since #3193 every `Test` row runs `cargo test --workspace`
+  on current stable with no `RUST_MIN_STACK` (before, the Linux job set 8 MiB, and a plain
+  `cargo test` on 1.98.1 overflowed `peer-ingress-2m` in `mesh-llm-host-runtime` where upstream
+  didn't: a false #3074, closed). Match upstream's environment before filing. Don't propose raising the limit (or `opt-level` tricks as the
   fix); shrink the frame that grew (#1976 boxed route futures, #2690 split the CLI into
   flattened `Args` groups). Measure before and after (section 2).
 - **CLI types (`mesh-llm-cli`):** clap derive defines every option of a struct in one function,
@@ -140,31 +145,38 @@ merged PRs; numbers are examples):
   really does (#2690's review: clap_derive defines fields in declaration order, so "returns
   before the subcommands are defined" was false for most groups).
 - **SDK parity** (`AGENTS.md`, since #2703): a public SDK API change is complete only when the
-  native bridge, Rust, Node.js, Swift and Kotlin, their tests, product docs and the website examples
-  under `mesh/website/src/docs/` change together, and Python through a merged companion PR in
-  `Mesh-LLM/mesh-llm-python-sdk` pinned to the same native revision. Never hand-edit generated bindings.
+  native bridge, Rust, Node.js, Python, Swift and Kotlin, their tests, product docs and the website
+  examples under `mesh/docs-site/content/` change together. Python is back in this repository
+  under `mesh/sdk/python` (2026-11-14, `feat(mesh): move Python SDK into the main repository`),
+  so no companion PR any more; `ci.yml` doesn't run its checks, so run
+  `"$SDK_PYTHON" -I -B mesh/sdk/python/tests/test_client.py` yourself. Never hand-edit generated bindings.
 - **Claims:** title and body claim no more than the code does (#2298: "phase 1" instead of
   enforcement; #2377: "one body claim is false"). Reviewers reproduce stated test counts at the
   head commit, so give exact commands and counts.
 
 ## 2. Building and validating
-- Build with `just` only (`just`, `just skippy`, `just mesh`); `cargo build/check` alone is not a
-  complete product build.
+- Build with `just` only: bare `just` (`just build`) downloads the runtime of the pinned Skippy
+  release into `target/debug/native-runtimes`, then builds the host and console; `just mesh` the
+  host alone, `just build-dev` faster. The runtime is built from source only when the release has
+  no package for the machine and backend, another Skippy source is selected, or with
+  `MESH_LLM_RUNTIME_FROM_SOURCE=1`. `cargo build/check` alone is not a complete product build.
 - Run Cargo commands one at a time (lock conflicts otherwise).
 - Validate by changed surface (root `AGENTS.md`, "Minimum validation by change type"):
   - **Rust:** `cargo check -p <crate>`, `cargo test -p <crate> --lib`,
-    `cargo clippy -p <crate> --all-targets -- -D warnings`, and `just no-console-print`. Code
-    reachable from the `mesh-llm` binary (Skippy crates included) also needs
+    `cargo clippy -p <crate> --all-targets -- -D warnings`, and `just lint` (what CI's Lint job
+    runs: `cargo fmt --all -- --check`, workspace Clippy, ShellCheck and the script tests). Code
+    reachable from the `mesh-llm` binary also needs
     `cargo check -p mesh-llm` and `cargo clippy -p mesh-llm --all-targets -- -D warnings`.
     Format with `cargo fmt -p <crate> -- <file>` (never `cargo fmt --all -- <file>`: it loses the
     crate's edition) and run `cargo fmt --all --check` before committing.
-  - **No Python:** the repository's Python tooling is gone and the generic Python gate is retired.
-    Automation is Rust in `tools/xtask` (`cargo xtool …`) behind thin `just` recipes; don't add
-    Python, not even temporary helpers. Since #2530 the Quality gate enforces it: `just
-    ci-crate-lists` rejects Python sources, shebangs and direct interpreter calls not listed in
-    `ci/python-tooling-policy.json`.
-  - **Shell-only:** a syntax check (`bash -n`) plus the nearest contract test.
-  - **CI:** read `.agents/skills/manage-ci/SKILL.md` completely first, then run `just ci-validate`.
+  - **Automation** (since #3193): `tools/xtask`, `cargo xtool`/`cargo xtask`, the `ci/` directory
+    and the lane planner are gone; don't call or restore them. Automation is plain `just` recipes
+    and scripts under `scripts/`, tests under `scripts/tests/` wired into `just lint`; logic goes
+    in a script that runs locally, not in workflow YAML. The Python ban and its `ci-crate-lists`
+    check went with xtask (CI itself now has `scripts/ci-cpu-host-smoke.py`).
+  - **Shell-only:** a syntax check (`bash -n`) plus the nearest test under `scripts/tests/`.
+  - **CI:** read `.github/AGENTS.md` and `.agents/skills/manage-ci/SKILL.md` (both short), then run
+    `actionlint` and `just lint`; update `references/current-inventory.md` with any workflow change.
 - Script tests call `/bin/bash` and `/usr/bin/true`. On NixOS, run a local copy with the paths
   substituted (`type -P bash`, `type -P true`; `command -v true` returns the shell builtin), and
   compare against unmodified `main` to separate host failures from your own (e.g. some CUDA
@@ -174,21 +186,22 @@ merged PRs; numbers are examples):
   `nixpkgs#protobuf nixpkgs#cmake nixpkgs#pkg-config` for `mesh-llm`). `.cargo/config.toml` routes
   rustc through `sccache`; without it, run with `CARGO_BUILD_RUSTC_WRAPPER=` (empty). `just`
   recipes still require `sccache` on `PATH` (`with-lld` checks it), so add `nixpkgs#sccache
-  nixpkgs#lld`, and `nixpkgs#nodejs nixpkgs#pnpm` for `just mesh` (console UI). "mold is
+  nixpkgs#lld`, `nixpkgs#nodejs nixpkgs#pnpm` for `just mesh` (console UI) and
+  `nixpkgs#shellcheck` for `just lint`. "mold is
   unavailable" linker-probe warnings are harmless.
 - Code rules for new code: no new warnings or `#[allow]`; functions under the Clippy line and
   cognitive-complexity limits; the file-size rule from section 1; no generic `utils`/`common`
   modules.
-- Run locally what the PR's Quality lane runs for the change (`ci-quality-slice.yml`), so the PR
-  doesn't wait for an approval only to fail:
-  - any `std::env::set_var`/`remove_var` added, moved or wrapped:
-    `cargo xtool repository env-mutation-census` (a build script's mutation needs a `SAFETY:`
-    comment that says "build script"; other files have stricter rules);
-  - dependencies changed: `cargo machete`; crates or workspace members changed:
-    `cargo xtool repo-consistency ci-crate-lists`;
-  - `mesh-llm-cli` parser files changed: `just cli-inventory-check` (needs npm).
-- Docs: authored docs live in `mesh/docs/` and `skippy/docs/`; the website copy
-  (`mesh/website/src/docs/pages/`) is synced by the release commits, so edit only the authored file.
+- Run locally what the PR's CI runs (`ci.yml`, since #3193; `just test-all` = `just lint`,
+  `just test-rust`, `just test-ui`), so the PR doesn't fail on something cheap:
+  - `mesh-llm-cli` parser files changed: `just cli-inventory-check` (needs npm);
+  - the Linux smoke needs a runtime and a GGUF: `scripts/fetch-skippy-runtime.sh <dir> cpu`, then
+    `just smoke <dir> <model.gguf>` and `just test-with-runtime <dir>` (Unix only).
+  The env-mutation census, `cargo machete` and `ci-crate-lists` were xtask/Quality checks and no
+  longer run.
+- Docs: internal docs live in `mesh/docs/`; the public site is one Nextra site in
+  `mesh/docs-site/` (#3238, 2026-12-01) with its MDX docs under `content/`; never edit the
+  generated `out/`.
   Some tests read docs (`include_str!`, e.g. `mesh/docs/CLI.md` in the host-runtime plugin config
   tests): grep for the touched file and run those tests.
 - Tests for a fix must fail on the old code: run them once against the code before the fix. Don't
@@ -243,68 +256,47 @@ merged PRs; numbers are examples):
   frame reads as 4 KiB.
 - Pre-flight check on GitHub's runners instead of the workstation, before opening the PR and
   before every push to its branch (so upstream's CI isn't spent on a failing head): push the head
-  to a `preflight-*` branch on the fork, then
-  `gh workflow run check.yml -R kleinbem/mesh-llm-ci -f ref=<full sha>`.
-  It runs upstream's own planner (`xtask ci plan`), so Clippy, tests and platform rows cover what
-  upstream's PR lanes would, plus fmt, `no-console-print`, the env census, `ci-crate-lists`,
-  `cargo machete` and the CI contracts (`just ci-automation-contracts`, `ci-legacy-contracts`);
-  read its job summary. A 503 "Egress is over the account limit" from sccache is GitHub's cache
+  to a `preflight-*` branch on the fork and run upstream's own commands there.
+  **Since #3193 (2026-11-28) `check.yml` in kleinbem/mesh-llm-ci is stale:** it builds upstream's
+  `xtask` planner and checks, which no longer exist on main. Until it is adapted, use `run.yml`
+  per platform with what `ci.yml` runs: `just lint` (Linux), `just test-rust --locked
+  --no-fail-fast` (`-f platform=linux|macos|windows`), `just test-ui` for console changes
+  (`gh workflow run run.yml -R kleinbem/mesh-llm-ci -f repo=kleinbem/mesh-llm -f ref=<full sha>
+  -f platform=<p> -f script='…'`). Upstream's jobs now all run on GitHub-hosted runners
+  (`manage-ci`), so dispatching `ci.yml` itself on the fork (`workflow_dispatch`) may also work;
+  not tried yet. A 503 "Egress is over the account limit" from sccache is GitHub's cache
   service, not the change: rerun the failed job later. Take the full SHA from git or the API
-  (`gh pr view <N> --json headRefOid`), never type or complete it. Keep its `toolchain` input at
-  the Rust version of upstream's runner image (the `cargo` version in a recent Quality Clippy log);
-  `platform_toolchain` (default `stable`) drives the macOS/Windows rows, as upstream's do.
+  (`gh pr view <N> --json headRefOid`), never type or complete it. CI runs current stable
+  (`dtolnay/rust-toolchain` stable) on every row; match it.
   What stays local: behaviour of a built binary and distribution-specific tests.
-  Upstream lints Clippy on Linux only, and main carries 44 Windows findings (2026-11-09, mostly
-  `tools/xtask` and tests; none on macOS). For a change to code that compiles on Windows, also run
+  Upstream lints Clippy on Linux only (`Lint` job), and main carried 44 Windows findings
+  (2026-11-09, mostly the now-removed `tools/xtask` and tests; none on macOS). For a change to code
+  that compiles on Windows, also run
   `gh workflow run clippy-diff.yml -R kleinbem/mesh-llm-ci -f repo=kleinbem/mesh-llm
   -f base=<merge-base SHA> -f head=<head SHA> -f platform=windows -f packages='<changed crates, space-separated>'
   -f features=mesh-llm-system/dynamic-native-runtime,mesh-llm-skippy-adapter/dynamic-native-runtime
-  -f toolchain=1.98.1`: it fails only on findings the change adds (#2969: base 1, head 1, 0 new).
+  -f toolchain=<the stable version in a recent Lint log>`: it fails only on findings the change adds (#2969: base 1, head 1, 0 new).
   Pass each feature only when its crate is selected or a selected package names it as a direct
-  dependency (Cargo's rule); omit both for e.g. `xtask` alone, where Cargo rejects them.
-  The macOS and Windows rows run `--lib` only, as upstream's do; for integration tests
-  (`tests/`) on those platforms add `-f targets=all` (kleinbem/mesh-llm-ci#3, until merged
-  dispatch with `--ref macos-all-targets`). macOS code that spawns `ps` or `sysctl` passes on
+  dependency (Cargo's rule). macOS code that spawns `ps` or `sysctl` passes on
   runners and fails in the Nix darwin sandbox; prefer `libc` calls. For a process's identity use
   what the kernel recorded at exec (`proc_pidinfo` `PROC_PIDT_SHORTBSDINFO` `pbsi_comm`, any
   account; `sysctl` `KERN_PROCARGS2`'s exec path, same account), not `proc_pidpath`, which
   follows the file: a renamed executable reports the new name, a deleted one `ENOENT` (#2673).
-  The automatic plan can leave out the platform a change is for: a change inside
-  `cfg(target_os = "macos")` got no macOS row (#2673). Check the run's job list; if the platform
-  is missing, dispatch again with `packages=<crate>` and `filter=`.
-  The pre-flight's CI contracts job runs upstream's "Test CI, packaging, and SDK contracts"
-  (`just ci-automation-contracts`, `just/ci.just`): the `xtask` test binaries with
-  `--features automation-contracts`, among them `--test migration_lifecycle` (the tests of
-  `skippy/scripts/package-native-runtime.sh`). To repeat one test on `run.yml`, build the
-  fixtures first (`cargo build --locked -p xtask --bins --examples`) and set what the recipes set:
-  `MIGRATION_TEST_GIT` (else the cargo-metadata tests return early and pass vacuously) and, for
-  `--test swift_privacy_adapter`, `SPV_ADAPTER_FIXTURE=$PWD/target/debug/examples/swift_privacy_lint_fixture`
-  (else every test fails). Then:
-  `cargo test --locked -p xtask --features automation-contracts --test migration_lifecycle <filter> -- --test-threads=1`.
-  Its fixture hardcodes `/bin/bash` and `/usr/bin/true`; on NixOS run it under
+  Tests that hardcode `/bin/bash` or `/usr/bin/true`: on NixOS run them under
   `bwrap --dev-bind / / --ro-bind <dir with bash,sh> /bin --ro-bind <dir with true,env> /usr/bin`
   (envfs doesn't satisfy it). The reverse also holds: envfs serves `/usr/bin/<tool>` from `PATH`,
   so a hardcoded path that fails in the Nix sandbox passes on the workstation; reproduce with
   `bwrap --dev-bind / / --tmpfs /usr/bin -- <test binary> <filter>`.
 - Pre-flight details (kleinbem/mesh-llm-ci, local clone `~/Develop/github.com/kleinbem/mesh-llm-ci`):
   - A newer queued run cancels the waiting one (concurrency group).
-  - A `packages=` override sends those crates to the macOS and Windows rows too; crates that build
-    skippy-ffi fail on Windows there because upstream never tests them on Windows. Ignore that
-    row for such manual runs. `filter=` narrows the macOS/Windows test names.
-  - Both workflows take `packages=` space-separated (`'skippy-quantize skippy-correctness'`);
-    `clippy-diff.yml` rejects a comma list at "Validate inputs" (#3134).
-  - A `packages=` run doesn't prepare `.deps/llama.cpp`, so tests that read it fail on Linux
-    there (`skippy-quantize`'s `types::tests`, which read `quantize.cpp`); the planner run
-    passes them (#3134).
-  - The Ubuntu full xtask suite always shows 3 "requires just" failures and one rotating flaky
-    process test: environment, not regressions.
-  - To prove a test fails without the fix, push a no-fix branch and run the pre-flight with
-    `packages=`/`filter=`.
+  - `clippy-diff.yml` takes `packages=` space-separated and rejects a comma list at "Validate
+    inputs" (#3134).
+  - To prove a test fails without the fix, push a no-fix branch and run the same command on it.
   - jj: pushing the working-copy commit to a `preflight-…` branch makes it immutable, and jj
     quietly starts a new empty `@`. Keep an empty `@` on top (`jj new <change>`) before pushing,
     rebase by change id (`jj rebase -r <change> -d main@origin`, `--ignore-immutable` once
     pushed), never `-r @`, and check the head's description before pushing the PR branch
-    (#2528: an empty head failed the commit-convention check).
+    (#2528: an empty head failed the then-required commit-convention check).
   - Rebase a PR of several commits from its first one (`jj rebase -s <first change> -d
     main@origin`); `-s <bookmark>` moves only the commits from the bookmark on and leaves a
     conflict that deletes the file the first commit added (#2684).
@@ -313,23 +305,23 @@ merged PRs; numbers are examples):
   maintainer added the Windows variant himself).
 - When running Mesh-LLM's code in other CI, replicate upstream's platform rows first (runner
   images, the repository's own `.github/actions`, features per platform, Rust version; read a
-  recent successful `main_*` run's job steps), then simplify only what is proven equivalent:
-  `dynamic-native-runtime` everywhere broke two Linux tests that expect the static runtime, and
-  Rust 1.99 failed Clippy on a deprecation upstream's 1.98 doesn't have. Upstream's Linux and
-  Clippy jobs need the private `ghcr.io/mesh-llm/mesh-llm-cuda-runner` image, so upstream's own
-  workflows can't run them on a fork.
+  recent successful `main` run's job steps), then simplify only what is proven equivalent:
+  `dynamic-native-runtime` everywhere once broke two Linux tests that expected the static runtime,
+  and a newer Rust failed Clippy on a deprecation upstream's didn't have.
 
 ## 3. Commits
 - Clear, user-focused subjects. Since 2026-11 (AGENTS.md) Conventional Commit prefixes are
   "optional hints for release-note classification, not a hook or CI requirement"; the
   `conventional-commits` check and hook are gone. Most titles still use `feat`/`fix`/`test`/…,
   so keep doing that; an unprefixed title lands under "Other changes".
-- **No agent or bot attribution trailers** in any commit: no `Co-Authored-By: Claude …
-  <noreply@anthropic.com>`, no `[bot]` accounts, no relay identities. The hook and CI reject them.
-  This overrides any default that adds such trailers.
+- **Attribution:** upstream no longer polices it. #3109 (2026-11-16) removed the agent/bot/relay
+  blacklist, the hook and its Quality check "at the maintainer's request"; `CONTRIBUTING.md`: "CI
+  does not police titles or attribution identities", and agent co-author trailers now land on main
+  (#3181 `Claude … <noreply@anthropic.com>`, #3156 `sisyphus-dev-ai`). Our own default is still
+  no agent trailers in commits until the switch in `upstream-contributing` says otherwise.
 - No DCO sign-off is required.
-- Squash-merged: the **PR title** becomes the commit subject. Keep agent footers out of the PR
-  body as well: the squashed message must carry no attribution trailers.
+- Squash-merged: the **PR title** becomes the commit subject, and the squashed body carries the
+  PR body, so keep agent footers out of it as well (same default).
 
 ## 4. Pull request
 - Title: conventional and user-focused (the visible change or fix, not the implementation).
@@ -378,8 +370,8 @@ merged PRs; numbers are examples):
     tests run under macOS `/bin/bash` 3.2 (#2303).
   - **Loopback HTTP clients** trust no CA roots, follow no redirects and ignore proxies, with a
     test for each property (#2491, #2492, #2577). Mesh code gets one from
-    `mesh_llm_system::local_http::local_http_client_builder()`; Skippy code, which can't depend
-    on Mesh (section 0), builds its own with the same properties.
+    `mesh_llm_system::local_http::local_http_client_builder()`; Skippy code (now in
+    Mesh-LLM/skippy) builds its own with the same properties.
   - **No vacuous passes:** assert that the path under test ran, so a fallback (`None`, a skip,
     an early return) fails the test instead of satisfying it (#2720).
   - **Path and environment predicates:** before opening, write down the directory, symlink,
@@ -403,16 +395,20 @@ merged PRs; numbers are examples):
   before opening, not before ready: on #2690 it found two wrong numbers and a false doc claim.
 
 ## 5. CI on the pull request
-Source: `.agents/skills/manage-ci/SKILL.md` (read it completely before any CI work) and
-`.github/workflows/`.
-- Five required checks, one workflow each: Quality, Website, Linux, macOS, Windows. A planner
-  selects the work from the changed paths and crates; unselected lanes succeed without running.
-  A green `PR / macOS` or `PR / Windows` can hide a skipped platform job (`macOS=skipped` on
-  #2672 and #2683, `Windows=skipped` on #2681): a platform-specific change needs its own run on
-  that platform, named in Validation.
-  Quality runs `cargo fmt`, Clippy over the affected crates and their reverse
-  dependencies, CI contracts and consistency (incl. `no-console-print`, the env-mutation census) and
-  `cargo machete`; Linux runs the Rust tests of the affected crates and their reverse dependencies.
+Source: `.github/AGENTS.md`, `.agents/skills/manage-ci/SKILL.md` (both short since #3193) and
+`.github/workflows/ci.yml`.
+- Since #3193 (2026-11-28) one plain workflow, `ci.yml`, runs everything on every PR, with no
+  planner: `Lint` (`just lint`, Linux), `Test (<os>)` (`just test-rust --locked --no-fail-fast` on
+  Linux, macOS, Windows), `Console` (`just test-ui`), `Public website`, `Inference smoke (CPU)`
+  (Linux, real completion and a two-node mesh) and `CPU host smoke` (macOS, Windows x64 and
+  ARM64), all on GitHub-hosted runners. The five required checks keep their names
+  (`PR / Quality|Linux|macOS|Windows|Website`) and aggregate these jobs. The old planner's
+  skipped platform rows (`macOS=skipped` on #2672) can't happen any more.
+- **`Skippy-Ref:`** (#3224): a standalone line `Skippy-Ref: pull/<N>` (or branch, tag, full SHA)
+  in the PR body runs all Rust checks against that Skippy revision. It is test-only: the five
+  required checks fail while it is there, even with every job green. Before merge the Skippy
+  change lands, the pin moves, the line goes, and a fresh full run passes. After a new Skippy push
+  start a fresh full run; a failed-jobs rerun keeps the old selection.
 - **Write access since 2026-11-01** (i386 gave Martin write access to Mesh-LLM/mesh-llm, so CI runs
   without approval; #2751):
   - New PR branches go to the upstream repository, named `kleinbem/<topic>` (others use their own
@@ -436,9 +432,10 @@ Source: `.agents/skills/manage-ci/SKILL.md` (read it completely before any CI wo
   review rather than holding them locally where they get lost when sessions close. Still group
   fixes by cause (one PR for a class of sandbox failures) rather than one PR per test
   (`nixpkgs-packaging` Phase 2).
-- The first failing job cancels the other lanes of the same revision; a cancelled lane is not a
-  failure of its own.
-- The `ci:canary` label is only for PRs that change CI.
+- A newer push cancels the running PR run (`cancel-in-progress` for `pull_request`); a
+  cancelled run is not a failure of its own. The matrices don't fail fast.
+- `stale-prs.yml` closes a non-draft PR after 7 days without an update (warning, `stale` label,
+  after 5); drafts are exempt.
 - CodeRabbit reviews every PR within minutes. Read its comments: fix what is sound, or reply with
   the reason; don't leave them unanswered. It tends to ask for backward compatibility with
   features that were never released; a maintainer said to take that with a grain of salt (#2132).
@@ -462,27 +459,20 @@ Source: `.agents/skills/manage-ci/SKILL.md` (read it completely before any CI wo
   ask for a cherry-pick because it was off.
 - `main` moves several times a day, so the rebase before every push (`upstream-contributing`)
   matters here more than anywhere.
-- The planner (`.github/actions/plan-ci`) requires a PR head's `ci/slices.yml` and
-  `ci/ownership.yml` to be byte-identical to main's. Every catalog change on main (e.g. #2449,
-  #2474) makes Plan fail on all older PRs ("source slice catalog differs from the protected planner
-  catalog"), even on approved ones, and only a rebase fixes it; check with
-  `git diff <head> origin/main -- ci/slices.yml ci/ownership.yml` before expecting CI to pass.
-  On fork PRs each push needs CI approval again, so rebase all affected PRs in one go, pre-flight
-  first.
+- A PR opened before 2026-11-28 runs the old planner CI from its own head until rebased; rebase
+  it onto main (which has no `ci/` catalog any more) before expecting a green run. On fork PRs
+  each push needs CI approval again, so rebase all affected PRs in one go, pre-flight first.
 - Maintainers push commits to PR branches (#2444). Fetch the branch's remote (`origin` for an
   upstream branch, `fork` for an old fork PR) before any further push and build on its head;
   pushing a stale local bookmark would overwrite their work.
 
 ## Review checklist
 For the review before ready (`upstream-contributing`, section 6):
-- **No agent attribution anywhere**: no trailers in commits, no agent footer in the PR body
-  (section 3).
+- **No agent attribution** in commits or the PR body, per our default (section 3; upstream
+  stopped enforcing it in #3109).
 - Title and commits are clear and user-focused; a conventional prefix is optional (AGENTS.md).
-- No new platform `cfg` in a crate missing from
-  `tools/xtask/tests/ci_runner_cache_contract/windows_composition/cfg_census.rs` (the contracts
-  reject it; #3134's executable check had to go for `skippy-correctness`).
 - The repository's patterns (section 1): settings vs env overrides and their tripwires, file size
-  rule, atomic persisted state, additive protocol changes, Skippy patch ownership and ABI,
+  rule, atomic persisted state, additive protocol changes, Skippy changes in Mesh-LLM/skippy,
   gate tests that prove the gated work doesn't happen, docs following code.
 - Claims: test counts and behaviour in the body reproduce at the head commit.
 - Template sections filled (Original problem, Diagnostics naming the introducing PR, Fix,
@@ -491,5 +481,5 @@ For the review before ready (`upstream-contributing`, section 6):
 - The independent reviewer's brief asks about sibling sites, `cfg` gating per platform, the
   code's invariants, the repo's own rules and the rules of any program a value is passed on to,
   not only whether the change works.
-- `ci/slices.yml` and `ci/ownership.yml` identical to main's (section 5).
+- No `Skippy-Ref:` line left in the body when the PR is meant to merge (section 5).
 - New or changed tests pass the clean-build-environment list (section 1).

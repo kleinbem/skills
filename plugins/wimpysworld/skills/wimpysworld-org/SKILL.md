@@ -9,13 +9,19 @@ disable-model-invocation: true
 
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. `wimpysworld` is a GitHub organization run by one maintainer
-(`@flexiondotorg`). Its `.github` repo holds only a README, a licence and `dependabot.yml`: no
-org-wide `CONTRIBUTING.md`, templates or workflows. Sources: each repo's own files. As of 2026-11-19.
+(`@flexiondotorg`). Its `.github` repo holds a README, a licence, `dependabot.yml` and, since
+2026-11-24 (78dd928), a `profile/README.md` mirrored daily by `sync-profile.yml`: no org-wide
+`CONTRIBUTING.md` or templates. Sources: each repo's own files and `wimpysworld/tailor`'s
+`swatches/`. As of 2026-12-01.
 
 ## 0. Org-wide hard rules
 
-- No org-wide CLA, DCO or check. Policies live per repo; nothing-but-nix's `CONTRIBUTING.md`
-  holds the AI rules (see its skill).
+- No org-wide CLA, DCO or check. The policies come from Tailor's `swatches/CONTRIBUTING.md`,
+  copied verbatim into each fitted repo (identical in nothing-but-nix, deb-get and tailor as of
+  2026-12-01): the AI rules (no AI identity in trailers, optional `Assisted-by:`, answer reviews
+  yourself) and, since Tailor 0.8.1, the "Issue and pull request rules": complete template,
+  maintainer-accepted issue before a feature PR, one change per PR, no unsolicited rewrites;
+  breaking them gets the issue or PR closed without review. Details in the repo skills.
 - Repo settings come from the maintainer's own tool `wimpysworld/tailor` (`.tailor.yml` in each
   repo): rulesets named `Tailor`, required checks set there.
 
@@ -23,7 +29,8 @@ org-wide `CONTRIBUTING.md`, templates or workflows. Sources: each repo's own fil
 
 - **Security:** private vulnerability reporting (Security tab, "Report a vulnerability"), per
   each repo's `SECURITY.md`. Martin files security reports.
-- **Channels:** GitHub issues. Discussions are off on nothing-but-nix.
+- **Channels:** GitHub issues. Discussions are off on nothing-but-nix. The org profile links a
+  Wimpy's World Discord (`wimpysworld.io/discord`).
 - One maintainer writes and merges almost everything (nothing-but-nix: 35 of the last 46 merged
   PRs); outside PRs get reviewed in detail and can take days to weeks.
 

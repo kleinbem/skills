@@ -12,7 +12,7 @@ This skill holds only what is specific to goose and wins where they differ.
 
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (also `CLAUDE.md`), `.github/pull_request_template.md`,
 `.github/ISSUE_TEMPLATE/` (bug report, feature request) and `.github/workflows/ci.yml`. Read them before acting; this
-skill summarises them as of 2026-10-25 and adds what applies to our setup.
+skill summarises them as of 2026-12-01 and adds what applies to our setup.
 
 Local setup (kleinbem): clone `~/Develop/github.com/aaif-goose/goose` (jj, colocated), remotes `origin` = upstream and
 `fork` = `kleinbem/goose`. Branches go to `fork`; PRs go from the fork to `aaif-goose/goose:main`.
@@ -44,12 +44,12 @@ Follow `AGENTS.md`; reviewers and the AI reviewer check against it:
 - Providers implement the `Provider` trait (`providers/base.rs`); MCP extensions live in `crates/goose-mcp/`.
 - Desktop UI (`ui/desktop`): use ACP SDK types or local `src/types/*`, never the generated OpenAPI client in
   `ui/desktop/src/api`. `ui/text` is deprecated.
-- GDK crates (the `release = true`, `version_group = "gdk"` set in `release-plz.toml`) are published APIs; `goose` and
-  `goose-cli` have no stable public API.
+- oi-kit crates (the GDK until #13447: the `release = true`, `version_group = "oi-kit"` set in `release-plz.toml`) are
+  published APIs; `goose` and `goose-cli` have no stable public API.
 - Don't add third-party servers to `documentation/static/servers.json` (retired in favour of the MCP Registry).
   LLM services publish a custom-provider JSON file instead of a built-in provider.
-- Tests go into `tests/` folders (e.g. `crates/goose/tests/`). New features also update `goose-self-test.yaml` and run
-  `goose run --recipe goose-self-test.yaml`.
+- Tests go into `tests/` folders (e.g. `crates/goose/tests/`). `goose-self-test.yaml` and the rule to update it were
+  removed (#13337, 2026-11-05).
 - Watch for the agent failure modes CONTRIBUTING lists: trivial tests, widened or optional types, swallowed errors,
   bloat, redundant logging.
 
@@ -68,7 +68,7 @@ Either way, Hermit pins tools, not system libraries or test settings:
   nixpkgs' `goose-cli` `checkFlags` lists tests that need a keyring, the network or race on process-global state;
   compare against unmodified `main` before blaming a change.
 - Checks CI runs (`ci.yml`): `cargo fmt --check`, build and tests, `cargo clippy --all-targets -- -D warnings`, a lean
-  ACP binary size budget, the GDK crates on `wasm32`, and the ACP npm packages. Run per changed crate:
+  ACP binary size budget, the oi-kit crates on `wasm32`, and the ACP npm packages. Run per changed crate:
   `cargo fmt`, `cargo clippy -p <crate> --all-targets -- -D warnings`, `GOOSE_DISABLE_KEYRING=1 cargo test -p <crate>`.
 - UI: `cd ui/desktop && pnpm run typecheck && pnpm test` (nixpkgs' `nodejs` and `pnpm`).
 
@@ -117,7 +117,7 @@ From the last 80 closed or merged pull requests from forks (2026-10, 37 merged, 
   in tests, missing `goose-self-test.yaml` coverage for a feature, and regressions in behaviour that has to survive a
   change (vision support across provider updates, cancel through the submission path). It commented on only 4 of the
   37 merged PRs then, but on 13 of the 37 merged 2026-10-18 to 10-25 (3 of 12 from forks: #12619, #12914, #13024,
-  11 findings on #13024), again citing `goose-self-test.yaml` (#12946). Expect findings and plan time to
+  11 findings on #13024), again citing `goose-self-test.yaml` (#12946; the file is gone since #13337). Expect findings and plan time to
   answer them.
 - **Maintainers push fixes to contributors' branches** (#12236) and help with signing or platform builds (#12869);
   keep "Allow edits by maintainers" on and fetch the fork before every push.
@@ -130,7 +130,7 @@ For the review before ready (`upstream-contributing`, section 6):
 - `AGENTS.md` rules (section 1): `anyhow::Result`, no restating comments, nothing optional that
   needn't be, no overly defensive code; and CONTRIBUTING's agent failure modes (trivial tests,
   widened types, swallowed errors, bloat, redundant logging).
-- Tests in `tests/` folders; new features update `goose-self-test.yaml`.
+- Tests in `tests/` folders.
 - CI's checks ran per changed crate (section 2): fmt, clippy `-D warnings`, tests with
   `GOOSE_DISABLE_KEYRING=1`; UI typecheck and tests if touched.
 - Body: `Fixes: #<Ready issue>`, Summary, Testing that follows the issue's verification plan,

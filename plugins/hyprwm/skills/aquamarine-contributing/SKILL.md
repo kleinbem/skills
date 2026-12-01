@@ -10,8 +10,9 @@ Layer 3 of 3: read `upstream-contributing` and `hyprwm-org` first (as files,
 `~/.agents/skills/<name>/SKILL.md`). This skill holds only what is specific to `aquamarine` and wins
 where they differ.
 
-Sources of truth: `README.md`, `.github/workflows/{nix.yml,vouch-prs.yml}`, issues #426, #440, #477, #478.
-As of 2026-11-13.
+Sources of truth: `README.md`, `AGENTS.md` (since 2026-11-18, same text as Hyprland's),
+`.github/workflows/{nix.yml,vouch-prs.yml,nix-update-inputs.yml}`, issues #426, #440, #477, #478.
+As of 2026-12-01.
 
 ## 0. Hard rules that decide the agent's role
 
@@ -19,11 +20,13 @@ As of 2026-11-13.
   every PR description, issue comment, and review response in his own voice, and commits/pushes from his own
   environment. Detailed AI disclosure required in PR description.
 - **Vouch requirement:** Do NOT open PRs without author being on `hyprwm/.github/vouch/VOUCHED.td`, or the
-  PR is closed immediately by bot. Discuss patches on related GitHub issues first (e.g., #426) or request
-  vouching before opening PR.
+  PR is closed immediately by bot. `kleinbem` is vouched since 2026-11-15 (`hyprwm-org`); still discuss
+  patches on related GitHub issues first (e.g., #426).
 - **PR Titles & Commits:** `<component>: <imperative summary>` (e.g. `drm: re-read possible CRTCs when rescanning connectors`).
-  Squash merge is default.
-- **Code style:** Modern C++23, strict formatting matching existing backend code (`clang-format`), no tabs.
+  PRs are rebased, not squashed: all 15 commits 2026-11-12 to 12-01 landed without `(#N)`, contributors'
+  commits committed by Vaxry, so each commit title must stand on its own (`drm/atomic: ...`, `renderer/sync: ...`).
+- **Code style:** Modern C++23, strict formatting matching existing backend code (`clang-format`), no tabs;
+  `AGENTS.md` "Style guidelines" and "Core code guidelines" (the list is in `hyprland-contributing`).
 
 ## 1. Before starting
 

@@ -10,7 +10,7 @@ Layer 3 of 3: read `upstream-contributing` and `nixos-org` first (as files, `~/.
 This skill holds only what is specific to Nixpkgs and wins where they differ.
 
 Sources of truth, in the Nixpkgs checkout: `CONTRIBUTING.md`, `pkgs/README.md`,
-`pkgs/by-name/README.md`, `maintainers/README.md` (summarised here as of 2026-10-21, rechecked 2026-11-14). Read the
+`pkgs/by-name/README.md`, `maintainers/README.md` (summarised here as of 2026-10-21, rechecked 2026-12-01). Read the
 relevant section before acting on a rule from memory.
 
 ## 0. Before starting
@@ -127,7 +127,8 @@ relevant section before acting on a rule from memory.
 7. A new NixOS module gets an entry under "New Modules" in
    `nixos/doc/manual/release-notes/rl-<YYMM>.section.md`. A major or breaking package change
    gets a Nixpkgs release note in `doc/release-notes`; a package removal gets a throwing alias
-   instead of a note (`CONTRIBUTING.md`, "Release notes").
+   instead of a note (`CONTRIBUTING.md`, "Release notes"), with the name quoted:
+   `foo = throw "'foo' was …"; # added YYYY-MM-DD` (`pkgs/README.md`, 927ea0853, 2026-11-25).
 8. Fill in the PR template checkboxes honestly (`.github/PULL_REQUEST_TEMPLATE.md`, including the `[Nixpkgs Release Notes]` / `[NixOS Release Notes]` links).
    Keep the section headings and the template in place (#585559 allows omitting inapplicable checkboxes or adding short change-specific ones, though keeping the standard entries satisfies `nix-check-nixpkgs-pr`). Tick a box only once it is true for the exact commits being pushed, and always include the mandatory automation/AI policy disclosure.
 
@@ -223,7 +224,8 @@ the exact head) and the rule below.
 
 ### Who writes it under the current rule
 - Upstream policy (#581542, merged 2026-11-15, reverted by #588631 and restored by #588642 the same
-  day; #589256 on 2026-11-21 allowed AI feedback on prose; the new Steering Committee may revisit
+  day; #589256 on 2026-11-21 allowed AI feedback on prose; unchanged through 2026-12-01 apart from
+  calling the commit's first line "subject" (be9ad5588); the new Steering Committee may revisit
   it): `CONTRIBUTING.md` ("Use of LLM output in prose")
   bans LLM output (including LLM English polishing) in PR descriptions, comments, reviews, and commit
   bodies; machine translation of the author's own text and picked quotes are allowed. Reread that

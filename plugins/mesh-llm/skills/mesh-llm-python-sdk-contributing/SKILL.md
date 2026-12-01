@@ -17,6 +17,15 @@ sections), `tools/xtask/src/automation/python_sdk_source.rs` and
 preparation"). As of 2026-11-03: repo created 2026-10-08, 5 PRs, all from org members
 (`i386`, `ndizazzo`), no outside PR yet.
 
+**Moved back into mesh-llm (rechecked 2026-12-01):** on 2026-11-14 mesh-llm took the SDK in-tree
+under `mesh/sdk/python` (`feat(mesh): move Python SDK into the main repository`, d25f70f3) and
+dropped its pin on this repo (`ci/required-sdk-python/sdk-source.json`). Mesh-LLM/mesh-llm's root
+`AGENTS.md`: "The Python SDK source, tests, locked client environments and generated bindings
+are maintained under `mesh/sdk/python`"; SDK work there already landed (mesh-llm#3102). This
+repo has had no commit since 2026-11-01 (#5). New Python SDK changes go to Mesh-LLM/mesh-llm
+(`mesh-llm-contributing`, "SDK parity"); the rules below still describe the in-tree copy where
+noted.
+
 ## 0. Hard rules
 
 - **Every other tracked file is pinned in `sdk-inputs.json`** (`files`: path → plain SHA-256 of
@@ -24,10 +33,12 @@ preparation"). As of 2026-11-03: repo created 2026-10-08, 5 PRs, all from org me
   file updates its entry in the same commit; #3 and #5 did. mesh-llm's admission
   (`python_sdk_source.rs`) refuses changed bytes, unexpected tracked files and symlinks, so a
   stale manifest breaks mesh-llm CI the day it bumps its pin. Check: `sha256sum <file>` against
-  the entry, for every other touched file.
-- The manifest itself is pinned on the mesh-llm side (`manifest_sha256` in
-  `ci/required-sdk-python/sdk-source.json`, with the revision). Moving that pin is a separate
-  mesh-llm PR, not part of an SDK PR.
+  the entry, for every other touched file. In-tree, `mesh/sdk/python/sdk-inputs.json` stays,
+  but the `cargo xtool` check that verified it went with `tools/xtask` (mesh-llm#3193); "nothing
+  replaces it yet" (`mesh/docs-site/content/sdks/sdk-python.mdx`), so the hashes are checked
+  only by hand.
+- The manifest pin on the mesh-llm side (`ci/required-sdk-python/sdk-source.json`) was removed
+  on 2026-11-14.
 - `mesh_source` and `generator` in `sdk-inputs.json` record which mesh-llm commit the generated
   bindings came from. Don't touch them unless you regenerate bindings; never hand-edit
   `sdk/src/meshllm/_generated/` (mesh-llm `AGENTS.md`: generate from the exact native library
@@ -43,8 +54,9 @@ preparation"). As of 2026-11-03: repo created 2026-10-08, 5 PRs, all from org me
   touches `client.py`, `types.py`, `test_client.py` and `sdk-inputs.json`, so any PR here will
   conflict with it on `sdk-inputs.json`. Rebase and rehash whichever lands second.
 - A public API change starts in mesh-llm: its `AGENTS.md` wants all five SDK surfaces to pass
-  against the same native revision, with Python as a companion PR here (mesh-llm#2703 and #1
-  here). Fixes inside the Python layer (asyncio glue, wrappers, docs, tests) stand alone.
+  against the same native revision. Python was a companion PR here (mesh-llm#2703 and #1 here);
+  since 2026-11-14 it is part of the same mesh-llm PR, and so are Python-layer fixes (asyncio
+  glue, wrappers, docs, tests).
 
 ## 2. Designing the change
 
@@ -67,7 +79,9 @@ preparation"). As of 2026-11-03: repo created 2026-10-08, 5 PRs, all from org me
 - `sdk/tests/test_binding.py` needs the real native bridge built from a matching mesh-llm
   revision; on an older bridge it fails on schema drift, which isn't ours to fix here.
 - There is no CI in this repo. CodeRabbit is the only automated check; the local runs are the
-  evidence, so put them in the PR body.
+  evidence, so put them in the PR body. In mesh-llm, `ci.yml` doesn't run the Python SDK checks
+  either (root `AGENTS.md`): run `"$SDK_PYTHON" -I -B mesh/sdk/python/tests/test_client.py`
+  yourself.
 
 ## 4. Commits
 
@@ -94,9 +108,11 @@ gh pr list -R Mesh-LLM/mesh-llm-python-sdk --state all --limit 40 \
 
 - 2026-11-03: #1, #3, #5 merged within hours by their authors; #2 open; no fork PR yet, so
   there is no merge-time data for outside PRs.
-- mesh-llm consumes a fixed SDK commit (`ci/required-sdk-python/sdk-source.json`, the
-  `prepare-python-sdk-source` action and `ci/python-tooling-policy.json`, updated together). A
-  merge here reaches mesh-llm only when they bump that pin.
+- Until 2026-11-14 mesh-llm consumed a fixed SDK commit (`ci/required-sdk-python/sdk-source.json`,
+  the `prepare-python-sdk-source` action); both are gone, so a merge here no longer reaches
+  mesh-llm at all.
+- 2026-12-01: no commit since #5 (`git log --since=2026-11-03 origin/main` is empty); the state
+  of #2 not rechecked (API rate limit).
 
 ## 8. Our setup
 

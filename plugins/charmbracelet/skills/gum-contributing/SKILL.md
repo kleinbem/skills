@@ -14,11 +14,11 @@ Sources of truth: the org's charmbracelet/.github (`CONTRIBUTING.md`, issue form
 `CONTRIBUTING.md`, `AGENTS.md` or issue templates of its own, and the README's "Contributing"
 links to `/contribute`), gum's `.github/pull_request_template.md`, `.github/workflows/`
 (`build`, `lint`, `nightly`, `goreleaser`, `lint-sync`, `dependabot-sync`, all calling
-charmbracelet/meta), `.golangci.yml`, `go.mod`. Summary as of 2026-11-14.
+charmbracelet/meta), `.golangci.yml`, `go.mod`. Summary as of 2026-12-01.
 
 MIT, about 24.6k stars, 147 open issues and 82 open PRs. Module `charm.land/gum/v2`; v2.0.0
-(2026-08-20, bubbletea v2) to v2.0.2 (2026-09-24, latest; `main` was still at the tag on
-2026-11-14). `andrinoff` did the v2 work; `andreynering`, `aymanbagabas` and `caarlos0` merge
+(2026-08-20, bubbletea v2) to v2.0.2 (2026-09-24, latest; `main` has two commits past the tag
+on 2026-12-01). `andrinoff` did the v2 work; `andreynering`, `aymanbagabas` and `caarlos0` merge
 outside PRs.
 
 ## 0. Hard rules that decide the agent's role
@@ -86,7 +86,11 @@ As of 2026-11-14 (`gh pr list -R charmbracelet/gum --state merged --limit 60` an
 commands of `contribution-skill-authoring`):
 - Outside PRs merged in 2026: five, all docs or typos (charmbracelet/gum#1007, #1026, #1030,
   #1032, #1068), in 7 to 378 hours. The last outside code fixes merged in 2025
-  (charmbracelet/gum#918, #922, merged within hours by `caarlos0`).
+  (charmbracelet/gum#918, #922, merged within hours by `caarlos0`). Since then one outside feature
+  merged: charmbracelet/gum#1151 (`--quiet-empty` for `choose` and `filter`, squashed 2026-11-20
+  with a maintainer's "patch ups" and lint fix, `Co-authored-by: Drew Smirnoff`); the only other
+  commit on `main` since 2026-11-14 is a nightly CI fix
+  (`git log origin/main --since=2026-11-14`; PR timings not rerun, GitHub API unavailable).
 - Most outside code PRs sit unreviewed until their authors close them (charmbracelet/gum#1089,
   #1077, #1060, #1128); charmbracelet/gum#1065 (a one-line table fix) waited four months.
   Expect no quick answer; an issue with a clear repro is the useful first step.
