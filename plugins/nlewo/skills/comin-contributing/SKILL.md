@@ -13,7 +13,7 @@ where they differ.
 Sources of truth in the repo: `readme.md`, `docs/contribute.md` (only how to run comin locally),
 `docs/{design,howtos,features,release-notes}.md`, `.github/workflows/{go,nix}.yml`, `flake.nix`,
 `nix/{package,go-test,lint}.nix`. No `CONTRIBUTING.md`, no `AGENTS.md`, no PR or issue
-templates, no `CODEOWNERS`, no Dependabot or Renovate. As of 2026-11-24 (main `ccce0c58`, latest
+templates, no `CODEOWNERS`, no Dependabot or Renovate. As of 2026-12-01 (main `d4b8e02`, latest
 release v0.14.0).
 
 MIT, about 1200 stars, one maintainer (`@nlewo`, Antoine Eiche) who reviews and merges
@@ -69,7 +69,8 @@ when he can't review (#216).
 
 ## 4. Commits and 5. Pull request
 
-- Merge commits ("Merge pull request #N from ..."), so each commit lands as written.
+- Mostly merge commits ("Merge pull request #N from ..."), so each commit lands as written; an
+  occasional PR is squashed (#242, 2026-11-28).
 - Subject: `<component>: <lowercase imperative>` (`builder: report failed builds as failed to
   the post-build command`, `nix: write ...`, `repository: fix ...`); plain sentences also appear
   (`Add default NixOS module`). No Conventional Commits types needed.
@@ -89,8 +90,9 @@ when he can't review (#216).
 - Closed unmerged fork PRs are rare: #221 (backlog cleanup, reopen offered), #147 (agent PR).
 - Review comments are few and concrete: races, shared helpers, "could be moved out of this PR to
   not block it" (#199).
-- Dependency bumps are rare and manual (go.mod history: Go 1.24 in 2025-11, go-git unchanged at
-  v5.11.0 since 2023).
+- Dependency bumps are rare and manual (go.mod history: Go 1.24 in 2025-11, go-git at v5.11.0
+  from 2023 until our #241 moved it to v5.18.0, merged 2026-11-29 about four days after it was
+  ready; `git log origin/main --since=2026-11-24 --first-parent`).
 
 ## 8. Our setup and current threads
 
@@ -99,8 +101,10 @@ when he can't review (#216).
 - Known bug (2026-11-24): comin rejects commits made by jj, because go-git v5.11.0 drops the
   `change-id` header when re-encoding the commit for verification. go-git v5.16+ keeps extra
   headers (go-git/go-git#1578). Affects our `testing-<host>` canaries; production commits are
-  GitHub squashes without `change-id`. Open fix in comin's own code: #216 (stalled, see section 0). Ours: #241 (go-git v5.18.0,
-  ready since 2026-11-25), which fixes it without new signature code.
+  GitHub squashes without `change-id`. Fixed on `main` by ours, #241 (go-git v5.18.0, merged
+  2026-11-29 as `d57893d`), without new signature code; not in a release yet (v0.14.0 is the
+  latest), so the fleet needs a `comin` input at or past `d57893d`. The competing fix in comin's
+  own code, #216, was stalled (see section 0; its state not rechecked 2026-12-01).
 - Clone at `~/Develop/github.com/nlewo/comin` with jj, remotes `origin` and `fork`
   (`kleinbem/comin`); one workspace per PR branch in `comin.ws/`.
 

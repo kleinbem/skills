@@ -10,13 +10,15 @@ Layer 3 of 3: read `upstream-contributing` and `alsa-project-org` first (as file
 `~/.agents/skills/<name>/SKILL.md`). This skill holds only what is specific to `alsa-ucm-conf` and wins
 where they differ.
 
-Sources of truth: `README.md`, `ucm2/README.md`, recent PRs #900, #905, #906. As of 2026-11-13.
+Sources of truth: `README.md`, `ucm2/README.md`, `DCO.txt`, `.github/workflows/{validate.yml,pr-validation.yml,label-automation.yml}`,
+recent PRs #900, #905, #906. As of 2026-12-01.
 
 ## 0. Hard rules that decide the agent's role
 
 - **AI Policy:** Standard workflow. Agent drafts, Martin reviews and approves. No disclosure (not required).
 - **Commits:** One logical machine/profile per commit: `ucm2: Qualcomm: x1e80100: add <Model> profile`.
-  Sign-off (`Signed-off-by: Martin Kleinberger <martin.kleinberger@gmail.com>`) included.
+  Sign-off (`Signed-off-by: Martin Kleinberger <martin.kleinberger@gmail.com>`) included; `pr-validation.yml`
+  runs the org's `sob-validator` on every commit of the PR (`DCO.txt` in the repo root).
 - **PR Titles:** Clear imperative summary: `ucm2: Qualcomm: x1e80100: add Acer Aspire 16 AI, ASUS ProArt PZ13 and Surface Laptop 13 profiles`.
 
 ## 1. Before starting
@@ -31,6 +33,9 @@ Sources of truth: `README.md`, `ucm2/README.md`, recent PRs #900, #905, #906. As
   - Includes top-level device config: `True.Include.<device>.File "/Qualcomm/x1e80100/<Device>.conf"`.
 - Top-level device conf (`<Device>.conf`):
   - Defines SectionUseCase `HiFi` and includes `<Device>-HiFi.conf`.
+  - Verb comment is plain `Comment "HiFi (default)"`, not "HiFi quality Music." (perexg changed every
+    profile on 2026-11-30, e.g. f3f6d45 for `Dell-Xps-9345.conf`: sound servers consume UCM, so the comment
+    doesn't describe direction or purpose).
 - HiFi conf (`<Device>-HiFi.conf`):
   - Defines `SectionVerb` (boot/shutdown sequence, mixer controls).
   - Defines `SectionDevice` for Speaker, Mic, Headset, DisplayPort.

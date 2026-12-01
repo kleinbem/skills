@@ -17,10 +17,11 @@ Sources of truth in the repo: `CONTRIBUTING.md` (with the "Automation/AI policy"
 `.coderabbit.yaml`, `HACKING.md`, `maintainers/{README,backporting,release-process,security-reports}.md`,
 and the manual's `doc/manual/source/development/{contributing,testing,cxx,cli-guideline}.md`.
 Rulesets: `gh api repos/NixOS/nix/rulesets`. No `AGENTS.md`, no issue-template `config.yml`
-(blank issues allowed), no own `SECURITY.md` (the org's applies). Summary as of 2026-11-16.
+(blank issues allowed), no own `SECURITY.md` (the org's applies). Summary as of 2026-11-16, rechecked 2026-12-01.
 
-LGPL-2.1, about 18,000 stars, about 3,000 open issues, default branch `master` (version 2.36 in
-development; latest release 2.35.6, branch `2.35-maintenance`). The Nix team
+LGPL-2.1, about 18,000 stars, about 3,000 open issues, default branch `master` (version 2.37 in
+development; latest release 2.36.0, branch `2.36-maintenance`; `2.35-maintenance` still gets
+backports). The Nix team
 (`@NixOS/nix-team`, nixos.org/community/teams/nix) triages on a project board in two weekly
 meetings. Sergei Zimmerman (`xokdvium`) answers most issues and reviews or merges most PRs; John
 Ericson (`Ericson2314`, libstore) and Eelco Dolstra (`edolstra`, default code owner) merge too;
@@ -109,8 +110,9 @@ What that means for us:
 
 ## 3. Building and validating on NixOS
 
-- Versions without building: `nix shell nixpkgs#nixVersions.latest` (release),
-  `nixpkgs#nixVersions.git` (a master snapshot, `2.36pre20261109_16fa212a` as of this date),
+- Versions without building: `nix shell nixpkgs#nixVersions.latest` (release,
+  2.36.0; `nixVersions.stable` is still 2.35.6 as of 2026-12-01),
+  `nixpkgs#nixVersions.git` (a master snapshot, `2.37pre20261124_…` as of 2026-12-01),
   `nixpkgs#nixVersions.nix_2_34` etc. for older series. Current master exactly:
   `nix shell github:NixOS/nix` (builds from source when Hydra's `nix:master` output isn't
   substitutable; heavy, so a GitHub runner or the Orin, not the PC).
@@ -165,7 +167,7 @@ What that means for us:
   on push.
 - `labels.yml` (actions/labeler) adds area labels from paths (`store`, `fetching`, `repl`,
   `new-cli`, `with-tests`, `documentation`, `c api`). Issue templates add `bug`, `feature`,
-  `installer` or `documentation`. Other labels (`regression`, `idea approved`, `backport 2.35-maintenance`)
+  `installer` or `documentation`. Other labels (`regression`, `idea approved`, `backport 2.36-maintenance`)
   are maintainers' to set: say "regression since 2.35" in the text instead.
 - Backports: maintainers add `backport <branch>`; `backport.yml` opens the PR.
 - Stale bot: `stale` after 180 days, never closes; a new comment removes it.
@@ -177,7 +179,10 @@ Measured 2026-11-16 (commands in `contribution-skill-authoring`, section 3):
 - Merged PRs are mostly from team branches: 10 of the last 40 came from forks. Fork PRs in the
   last 200 merged (77, back to 2026-08-31): median about 16 hours, 0 to 1284.
   `gh pr list -R NixOS/nix --state merged --limit 200 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
-- Mergers of the last 40: xokdvium 25, Ericson2314 9, the merge queue app 5, edolstra 1.
+- Mergers of the last 40 (2026-11-16): xokdvium 25, Ericson2314 9, the merge queue app 5,
+  edolstra 1. From git on 2026-12-01 (authors of the 39 first-parent merges on `master` since
+  2026-11-16): xokdvium 17, Ericson2314 13, roberth 7, Mic92 2.
+  `git log --since=<date> --merges --first-parent --format=%an origin/master | sort | uniq -c`
 - Closed fork PRs: superseded by a maintainer's own fix (#16617 → #16619, #16625), moved to a
   team branch (#16771), fixed upstream instead (#16614: boost). Search open PRs before starting.
 - Bug issues get a maintainer answer within a day or two, usually xokdvium: a workaround
@@ -187,7 +192,9 @@ Measured 2026-11-16 (commands in `contribution-skill-authoring`, section 3):
 - Review style: short questions and GitHub suggestions ("Can you reuse isTTY …?", "This seems
   unnecessary"); authors answer each point in one line and push (#16744, #16711).
 - `Assisted-by:` trailers are common in merged commits, from team members too (64ee1277a5,
-  f566910ee8, 9c7f0b8469).
+  f566910ee8, 9c7f0b8469): 56 of the 99 non-merge commits on `master` from 2026-11-16 to
+  2026-11-30, mostly roberth and Ericson2314 (`git log --since=<date> --no-merges
+  --format='%an %(trailers:key=Assisted-by,valueonly)'`).
 
 ## 8. Our setup and current threads
 

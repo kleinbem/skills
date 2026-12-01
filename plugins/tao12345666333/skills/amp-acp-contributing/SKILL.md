@@ -12,8 +12,8 @@ where they differ.
 
 Sources of truth in the repo: `AGENTS.md` (commands, architecture, code style, "Update Protocol"),
 `README.md`, `docs/`, `.github/workflows/{ci,release}.yml`, `.github/dependabot.yml`, `.agents/setup`.
-No `CONTRIBUTING.md`, no PR or issue templates, no `CODEOWNERS`, no `SECURITY.md`. As of 2026-11-11
-(main `f84bddf`, release v0.12.0); latest release v0.13.0 on 2026-11-15.
+No `CONTRIBUTING.md`, no PR or issue templates, no `CODEOWNERS`, no `SECURITY.md`. As of 2026-12-01
+(main `6d5b506`, release v0.13.0 of 2026-11-15; no rule files changed since 2026-11-11).
 
 Apache-2.0, about 100 stars, one maintainer (`@tao12345666333`, Jintao Zhang) who merges
 everything; much of main comes from Amp agent sessions (`ampagent` commits) and Dependabot.
@@ -68,6 +68,10 @@ Merge times of fork PRs (last 40 merged, 2026-11-11): 2, 2, 3, 8, 8, 8 h for a r
 contributor's fixes, 183–1086 h for older one-off PRs. Our #105 (a test fix) took 38 h.
 `gh pr list -R tao12345666333/amp-acp --state merged --limit 40 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
 Closed unmerged outside PRs are rare (#72, #103, both superseded by maintainer work).
+Since 2026-11-11 (`git log --since=2026-11-11` on `main`; PR API not checked, rate limit): two
+outside PRs merged, our #105 and #106 (a feature; it updated `AGENTS.md`'s architecture list and
+README per the Update Protocol), plus Dependabot #101, #104; main has been quiet since v0.13.0 (Dependabot #110–#112 and an
+outside test PR #113 from 2026-11-26/27 not merged as of 2026-12-01).
 
 ## 8. Our setup and current threads
 

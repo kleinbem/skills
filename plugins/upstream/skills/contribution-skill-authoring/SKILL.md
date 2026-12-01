@@ -73,8 +73,8 @@ rule, so the next reader doesn't search again.
 1. **What the agent may do.** AI policy: allowed, disclosed, restricted or forbidden; the exact
    disclosure form (PR line, commit trailer such as `Assisted-by:`, none); forbidden actions
    (`gh pr create`, comments, commit messages); attribution trailers accepted or rejected
-   (Mesh-LLM rejects `Co-Authored-By: Claude`; nixpkgs requires `Assisted-by:`; llama.cpp forbids
-   AI-written texts entirely). This decides whether Martin writes texts himself or reviews drafts.
+   (Mesh-LLM dropped its trailer ban in 2026-11; nixpkgs requires `Assisted-by:`; quickshell forbids
+   AI-written change descriptions). This decides whether Martin writes texts himself or reviews drafts.
 2. **Issues first?** Whether features or fixes need an issue, who writes it, which template, what
    state it must reach (goose: "Ready"), and what closes a PR without review.
 3. **Scope rules.** One change per PR, first PR limits, backend-at-a-time rules, size limits, what

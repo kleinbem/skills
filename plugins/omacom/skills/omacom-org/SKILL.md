@@ -11,7 +11,7 @@ Layer 2 of 3: read after `upstream-contributing`, before the repository skill; t
 skill wins where they differ. omacom is the organization for Omarchy Linux (Quattro generation):
 the distribution (omacom/omarchy), its package repo, ISO, Apple Silicon port and a few dozen
 Omarchy apps. Omarchy moved here from basecamp/omarchy; old basecamp URLs redirect.
-No org `.github` repo. Sources: each repo's files and recent PRs via `gh api`. As of 2026-11-14.
+No org `.github` repo. Sources: each repo's files and recent PRs via `gh api`. As of 2026-12-01.
 
 ## 0. Org-wide hard rules
 
@@ -30,7 +30,9 @@ No org `.github` repo. Sources: each repo's files and recent PRs via `gh api`. A
   omacom/omarchy takes verified bugs only and sends ideas to its Discussions; check each repo's
   own templates and docs before filing.
 - **Governance:** DHH decides and merges most of omacom/omarchy; regular contributors own areas
-  (birkskyum: ARM hardware). Packages build on `pkgs.omarchy.org` from omacom/omarchy-pkgs.
+  (birkskyum: ARM hardware). Since late November 2026 Emir Beganović also authors and merges on
+  omarchy (11 merge commits from 2026-11-25, such as #18624, #20513) and omarchy-pkgs, and maintains the Greptile configs
+  (omacom/omarchy#21048). Packages build on `pkgs.omarchy.org` from omacom/omarchy-pkgs.
 
 ## 2. Repositories
 

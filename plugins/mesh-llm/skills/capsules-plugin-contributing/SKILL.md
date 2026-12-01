@@ -12,9 +12,9 @@ This skill holds only what is specific to Mesh-LLM/capsules-plugin and wins wher
 Sources of truth: `CONTRIBUTING.md`, `SECURITY.md`, `INSTALL.md`, `CHANGELOG.md`,
 `.github/CODEOWNERS`, `.github/workflows/` (`ci`, `dco`, `e2e`, `neutrality`, `release`),
 `docs/REAL-HOST-VERIFICATION.md`. No PR or issue templates, no `AGENTS.md`. The repo was
-`Mesh-LLM/capsules` (and `capsule-emit-mesh` before 0.1.3); old links redirect. As of 2026-11-18:
+`Mesh-LLM/capsules` (and `capsule-emit-mesh` before 0.1.3); old links redirect. As of 2026-12-01:
 one Rust crate (`crates/evidence-plugin`, binary `capsules`) plus a pnpm web UI (`web-ui/`),
-a release every one to three days (v0.1.12 on 11-01 to v0.1.19 on 11-16).
+a release every one to three days (v0.1.12 on 11-01 to v0.1.25 on 11-28).
 
 ## 0. Hard rules
 
@@ -50,8 +50,8 @@ a release every one to three days (v0.1.12 on 11-01 to v0.1.19 on 11-16).
 - `Cargo.toml` explains each dependency in a comment (why it's here, why that version);
   keep that when you touch one. Dev-dependencies `rmcp` and `prost` must match what
   mesh-llm-plugin pins.
-- mesh-llm-plugin comes from crates.io (`"0.80"`) with a `[patch.crates-io]` git rev on a
-  mesh-llm release commit, because no published crate has `announce_plugin_key` (#52).
+- mesh-llm-plugin comes from crates.io (`"0.78"`) with a `[patch.crates-io]` git rev
+  (`a39211e7`, unchanged since 11-03), because no published crate has `announce_plugin_key` (#52).
   Moving that rev pulls protocol changes: the stand-in hosts in `tests/*_interop.rs` build
   `InitializeRequest`/`RpcRequest`/`InvokeServiceRequest` literally and break on new fields.
 - `plugin.toml` declares `min_host_version` (checked by `scripts/check-plugin-toml.sh`); the
@@ -60,27 +60,35 @@ a release every one to three days (v0.1.12 on 11-01 to v0.1.19 on 11-16).
   `evidence-request >=0.4,<0.8`, and an update dropped its locked 0.6.0 for 0.7.0. Keep the
   lock diff to the packages you meant and verify with `cargo metadata --locked`.
 - Mutants (`gates/mutants.json`, `vectors/parity/referee/mutants.json`): a behaviour change in
-  a checked path must keep each mutant failing its named tests.
+  a checked path must keep each mutant failing its named tests. Since #401 they run once, on
+  Linux, in six parallel shards; every row is in exactly one shard (`scripts/mutant-shards.test.sh`).
+- The ASG libraries (agent-action-capsule, capsule-*, checkpointed-local-log, evidencebook) are
+  pinned by exact version; Dependabot opens one grouped `chore(deps)` PR for them weekly (#439).
 
 ## 3. Building and validating on NixOS
 
-- Toolchain pinned in `ci.yml`/`release.yml` (`RUST_TOOLCHAIN`, 1.97.1 on 11-18); use it
-  (`rustup` via `nix shell nixpkgs#rustup`, `cargo +1.97.1`), not nixpkgs' rustc.
-- The full gate is heavy (mutants rebuild the crate once each; 25-45 min per platform): run it
-  on GitHub, not the PC. `ci.yml` has `workflow_dispatch`, so the fork runs the exact CI:
+- Toolchain pinned in `rust-toolchain.toml` and `ci.yml`/`release.yml` (`RUST_TOOLCHAIN`,
+  1.97.1 on 12-01; `scripts/check.sh repo` fails when they differ, #401); use it (`rustup` via
+  `nix shell nixpkgs#rustup`), not nixpkgs' rustc: a newer compiler adds lints CI doesn't have.
+- Since #401 (11-27) the PR jobs take under ten minutes, and `scripts/check.sh` runs every PR
+  job's steps locally (`CONTRIBUTING.md`: "Before every push"), in parallel, including the
+  two-node e2e (downloads a pinned mesh-llm release and a ~1 GB model; `CHECK_E2E=0` skips it
+  and says so). One step: `scripts/check.sh rust|mutants [K/N]|web-ui|repo|package|e2e`. It
+  needs Node 24, pnpm, python3, jq, GNU tar, zip/unzip. For the exact CI, `ci.yml` has
+  `workflow_dispatch`, so the fork runs it:
   enable Actions on `kleinbem/capsules-plugin`, keep `release` and `neutrality` disabled
   there, push the branch, `gh workflow run ci.yml -R kleinbem/capsules-plugin --ref <branch>`.
   `e2e.yml` (two real nodes on a pinned mesh-llm release) dispatches the same way.
-- `kleinbem/mesh-llm-ci` `run.yml` works here on `linux` only: its macOS and Windows setup
-  calls mesh-llm's own composite actions, which this repo lacks.
-- Local commands, from `CONTRIBUTING.md`: in `crates/evidence-plugin`, `cargo fmt --check`,
-  `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked --
-  --test-threads=1` (interop tests share ports); `web-ui`: `pnpm typecheck && pnpm test &&
-  pnpm build`.
+- `kleinbem/mesh-llm-ci` `run.yml` skips the repository's own setup actions where it has none
+  since kleinbem/mesh-llm-ci#24 (11-26), so its macOS and Windows rows should work here too
+  (shown for buzz-app; not yet tried on this repo).
+- `scripts/check.sh rust` runs fmt, clippy, the unit tests on all threads and the interop tests
+  in `tests/` one at a time (they share ports).
 - Compare a failure with an unmodified `main` run on the fork before blaming the change: on
   11-18 the e2e failed on main too (History page vs `history_card/2`, #303, fix in #304).
-- Another host version for the e2e: a fork-only commit changing `MESH_LLM_VERSION`, `_ASSET`
-  and `_SHA256` (the release asset's `digest`). On 0.78.1 main itself times out at the third
+- Another host version for the e2e: a fork-only commit changing `MESH_LLM_VERSION` and the
+  `_ASSET_*`/`_SHA256_*` pairs (the release asset's `digest`), now in `scripts/e2e-inputs.env`
+  (#401; pinned to 0.79.0). On 0.78.1 main itself times out at the third
   node's corroboration, so run main beside the change.
 
 ## 4. Commits
@@ -96,8 +104,8 @@ a release every one to three days (v0.1.12 on 11-01 to v0.1.19 on 11-16).
   (#290). Martin's text stays in his voice: result first, why it's needed, test runs.
 - Check runs on a PR: `ci` (plugin on linux-x86_64, linux-arm64, macos-arm64, a Windows
   subset; web UI on three; checks; reproducible package), `dco`, `neutrality`, CodeRabbit
-  (skipped on recent PRs). The two-node e2e runs only with the `run-e2e` label (#305 asks to
-  change that).
+  (skipped on recent PRs). The two-node e2e runs nightly, with the `run-e2e` label, and on PRs
+  whose paths `scripts/e2e-scope.sh` selects (#307, #401).
 
 ## 6. CI and bots
 
@@ -117,6 +125,9 @@ gh pr list -R Mesh-LLM/capsules-plugin --state merged --limit 40 --json author,m
 - 2026-11-18: 39 of the last 40 merged PRs are Ethan's (his fork, mostly self-merged within
   2 h); #290 (Virgile-pct) merged by Steven after 14 h. No review comments in the API: the
   discussion happens in issues.
+- 2026-12-01: all 73 squash merges since 11-18 are Ethan's
+  (`git log --since=2026-11-18 --format=%an origin/main | sort | uniq -c`); merge times not
+  rechecked (API rate limit).
 
 ## 8. Our setup and current threads
 
@@ -131,6 +142,7 @@ gh pr list -R Mesh-LLM/capsules-plugin --state merged --limit 40 --json author,m
 - Every commit will carry Martin's `Signed-off-by` before the PR opens (section 0).
 - `CHANGELOG.md` has an `Unreleased` bullet in the repo's style (section 2).
 - Lock diff limited to the intended packages; `cargo metadata --locked` passes (section 2).
-- Fork CI green on all four plugin rows and the web UI; failures compared with `main` (section 3).
+- `scripts/check.sh` passed before the push, and fork CI is green on all four plugin rows and the
+  web UI; failures compared with `main` (section 3).
 - A mesh-llm-plugin move: the e2e's real-host run passes and `min_host_version` is still right.
 - The PR names its issue and doesn't collide with a live "Started:" claim (section 1).

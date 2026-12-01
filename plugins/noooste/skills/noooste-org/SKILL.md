@@ -10,7 +10,7 @@ disable-model-invocation: true
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Noooste is a **personal GitHub account** (owner type `User`), so
 there is no `.github` repo, no org-wide checks and no governance file. Sources: each repo's own
-files and its settings via `gh api`. As of 2026-11-01.
+files and its settings via `gh api`. As of 2026-12-01.
 
 ## 0. Org-wide hard rules
 
@@ -22,8 +22,8 @@ DCO check, no AI policy anywhere.
 - **Security:** use the repo's Security tab → "Report a vulnerability" (private vulnerability
   reporting is on for garage-ui:
   `gh api repos/Noooste/<repo>/private-vulnerability-reporting --jq .enabled`). garage-ui's
-  `CONTRIBUTING.md` says to email security bugs, but its address is blank (template leftover;
-  upstream: Noooste/garage-ui#156 points it to private reporting).
+  `CONTRIBUTING.md` points there too since Noooste/garage-ui#156 (merged 2026-11-18; before, it
+  asked for email to a blank address).
   Martin files security reports.
 - **Channels:** GitHub issues only (no Discussions, no chat).
 

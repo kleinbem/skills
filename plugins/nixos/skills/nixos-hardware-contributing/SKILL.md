@@ -15,7 +15,7 @@ meetings), `raspberry-pi/README.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
 `.github/workflows/test.yml`, `.github/dependabot.yml`, `CODEOWNERS`, `.mergify.yml`, `flake.nix`
 (`checks`, `hydraJobs`), `tests/{run.py,run-tests.nix,nixos-tests.nix,treefmt.nix,flake.nix}`,
 `.editorconfig`, and the `master` rulesets (`gh api repos/NixOS/nixos-hardware/rulesets`). No
-`AGENTS.md`, issue templates or `SECURITY.md` (org rules apply). Summary as of 2026-11-12.
+`AGENTS.md`, issue templates or `SECURITY.md` (org rules apply). Summary as of 2026-11-12, rechecked 2026-12-01.
 
 CC0-1.0, about 3,400 stars, default branch `master`, about 145 open PRs. Per-area owners merge:
 Doron Behar (`doronbehar`, CODEOWNER for `raspberry-pi`) merges every Pi PR; Jörg Thalheim
@@ -66,8 +66,9 @@ most Pi changes and reviews Pi PRs, but can't merge. Slow: outside PRs take days
   get a `README.md` table row and a `flake.nix` `nixosModules` entry; renames and removals get
   deprecation warnings for flake and channel users.
 - Must work on NixOS unstable **and** the current stable (`CONTRIBUTING.md`, "Compatibility"); CI
-  evaluates both (section 3). Gate on attributes newer nixpkgs has, as `kernel.nix` does with
-  `pkgs.kernelPatches ? tools_128bit_types` and a comment saying when to drop it (#2106).
+  evaluates both (section 3). Gate on attributes newer nixpkgs has, as `kernel.nix` did with
+  `pkgs.kernelPatches ? tools_128bit_types` and a comment saying when to drop it (#2106; the
+  gate was dropped again in #2137, 2026-11-28).
 - Pi kernel: `raspberry-pi/common/kernel.nix` builds `linux-rpi` for every board (`rpiVersion`
   1-5) through `buildLinux (args // { ... })`. Things that come in via `args` must be merged, not
   replaced: see `features = { ... } // (args.features or { })`.
@@ -160,7 +161,9 @@ Measured 2026-11-12 (commands in `contribution-skill-authoring`, section 3):
 - Current thread: the #1745 fix (`raspberry-pi/common/kernel: keep kernelPatches passed in via
   override`, appends `args.kernelPatches or [ ]`) prepared in
   `nixos-hardware.ws/kernelpatches`; draft text in `~/.cache/nixos-hardware-kernelpatches-draft.md`.
-  Not pushed, no PR. Open PR #2034 also edits `kernel.nix` (another hunk).
+  Not pushed, no PR. Open PR #2034 also edits `kernel.nix` (another hunk). #2137 (2026-11-28)
+  rewrote the `kernelPatches` list to a plain `with pkgs.kernelPatches; [ … ]`, so rebase the fix
+  onto it; `master` still doesn't append `args.kernelPatches` (checked 2026-12-01).
 
 ## Review checklist
 

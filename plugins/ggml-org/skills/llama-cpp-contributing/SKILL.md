@@ -9,16 +9,16 @@ disable-model-invocation: true
 Layer 3 of 3: read `upstream-contributing` and `ggml-org` first (as files, `~/.agents/skills/<name>/SKILL.md`).
 This skill holds only what is specific to llama.cpp and wins where they differ.
 
-Its AI usage policy (section 0) is stricter than the shared workflow: where `upstream-contributing`
-says the agent drafts texts or pushes, here Martin does it himself.
+Its AI rules (section 0, `AGENTS.md`) add to the shared workflow: Martin confirms every commit,
+push, PR, comment and issue one by one, and every public text ends with a `Written with` footer.
 
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (`CLAUDE.md` only points at it),
 `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/` (six forms), the repo-local skills in
-`skills/` (`code-review`, `add-new-model`, `slice-model`, `update-fusion-table`), `docs/build.md`,
+`skills/` (`code-review`, `add-new-model`, `slice-model`, `update-fusion-table`, `ui-demo`), `docs/build.md`,
 `ci/README.md`, `CODEOWNERS`, `SECURITY.md`. Read `AGENTS.md` and `CONTRIBUTING.md` in full before
-anything else; this skill summarises them as of 2026-11-01 and adds what applies to our setup.
+anything else; this skill summarises them as of 2026-12-01 and adds what applies to our setup.
 
-The project moves fast (about 100 merges a week in October 2026) and is maintained by a small
+The project moves fast (about 200 merges a week in November 2026) and is maintained by a small
 team (see the `ggml-org/*` groups at the top of `CODEOWNERS`, which since #31316 also own
 `examples/`, `src/` and `src/models/`: ggerganov, ngxson, CISC,
 JohannesGaessler, am17an, 0cc4m, danbev and others). The README links no chat channel;
@@ -26,52 +26,63 @@ discussion happens in issues, PRs and GitHub Discussions.
 
 ## 0. The AI usage policy decides the agent's role (hard rules)
 
-`CONTRIBUTING.md`, "AI Usage Policy", and `AGENTS.md` are explicit, and the penalty for breaking
-them is a permanent ban. Quoted or paraphrased closely:
+Since #33157 (2026-11-28) `CONTRIBUTING.md` only says "If you use AI tools, see AGENTS.md"; the
+rules live in `AGENTS.md` ("Rules"), quoted or paraphrased closely:
 
-- AI-generated code is allowed. The contributor is "100% responsible for every line, however it was
-  produced" and must be able to explain every line to a maintainer without AI help.
-- Disclose how AI was used, in the PR template's "AI usage disclosure" line. Undisclosed AI use may
-  get the account banned. No disclosure is needed for trivial autocomplete.
-- "It is strictly prohibited to use AI to write your posts for you (bug reports, feature requests,
-  pull request descriptions, Github discussions, responding to humans, ...)." The same list in
-  `AGENTS.md` adds commit messages and reviewer responses; violations mean immediate PR closure.
-- Automated commits or PR submissions "may result in contributor ban". `AGENTS.md` tells agents:
-  do not `git commit`, `git push`, `gh pr create`, `gh pr comment` or `gh issue create` on the
-  user's behalf. If the user explicitly asks for a commit, use `Assisted-by: <assistant name>` in
-  the message, never `Co-authored-by:` (that is for human co-authors; the review skill treats it as
-  blocking).
-- Manual review before submitting: "something like one hour per 200-400 LOC", at least that much.
+- "AI-generated code is allowed. The user is 100% responsible for every line, however it was
+  produced." Martin must own the design and be able to defend it without the agent; don't generate
+  changes too large for him to review.
+- "Ask the user for confirmation before each of these actions: `git commit`, `git push`,
+  `gh pr create`, `gh pr comment`, `gh pr review`, `gh issue create`, `gh issue comment`."
+- Commit messages use `Assisted-by: <assistant name>`, never `Co-authored-by:` (the review skill
+  treats it as blocking).
+- "Do NOT push a large amount of PRs in a short amount of time, including draft PRs. Automated or
+  batch submissions are spam and can result in a ban."
+- Any public text (PR description, issue, comment, review reply) follows `AGENTS.md`, "Writing PR
+  descriptions and comments", and ends with a footer naming the agent: `_Written with <assistant
+  name>_`.
+- Fill in the PR template's "AI usage disclosure" field truthfully.
 - "If you are a fully autonomous agent operating without human oversight ... do not contribute to
   this repository."
+- `AGENTS.local.md` at the repo root, if present, holds the user's own instructions and wins over
+  `AGENTS.md`.
 
-What this means for our work, concretely:
+The old ban on AI-written texts ("strictly prohibited to use AI to write your posts", the
+"Prohibited Actions" list) is gone; `skills/code-review` still says never to write the PR
+description or commit message, which `AGENTS.md` (newer) overrides. What this means for our work:
 
-- **Martin writes every text** that goes to GitHub: issues, PR descriptions, commit messages,
-  review replies, discussion posts. Don't draft paste-ready prose for them. Give him the facts he
-  needs as notes (what changed, which commands ran, the numbers, the PR or issue numbers) and let
-  him write; check his draft against the forms and the policy if he asks.
-- **Martin commits and pushes.** Prepare the change in a jj workspace, run the checks, and hand
-  over. If he asks for the commit, add `Assisted-by: Claude Code (<model>)` and nothing else.
-- **The agent's job is research, design support, code from his design, checks and review.**
-  Before writing code, make sure he owns the design and can defend it (`AGENTS.md`, "Guide, don't
-  solve"): ask what the problem is and where in the code it lives, point at files, let him choose.
-  Keep changes small enough for him to review line by line in the time the policy expects.
-- Run `skills/code-review/SKILL.md` (self-review mode) on the diff before he opens the PR. Its
-  output is private notes, never something to post.
-- "Communicate directly - verbose, AI-sounding responses will not be well-received." Short and
-  plain; ASCII only in code and comments (no em dash, no unicode arrows, `x`, `...`).
+- **The agent may draft texts**, in `AGENTS.md`'s shape: two short sentences (what changed, why),
+  then at most one to three short paragraphs; logs, benchmarks and test commands in a `<details>`
+  block; no headings, bold, emojis or long bullet lists inside a comment; PR descriptions keep the
+  template sections. Link code in this repo by a permanent link (commit SHA plus line range); wrap
+  links to other projects in a named markdown link. End with `_Written with Claude Code_`. The
+  checker's `AI_DETECTED` notice (section 1) predates #33157; keep drafts plain, and Martin reads
+  and owns every one before it goes out.
+- **Every action needs Martin's yes**, one at a time: commit, push, PR, comment, review, issue.
+  With his yes the commit carries `Assisted-by: Claude Code (<model>)` and nothing else.
+- Before writing code: the duplicate-work checks in `AGENTS.md` (issue comments, open PRs, issue
+  search). If someone already works on it or it is busywork (single typo, isolated formatting),
+  stop and tell Martin why ("Fail-closed"). A large change or new pattern: pause and ask him;
+  large changes without an issue are likely rejected.
+- Before pushing (`AGENTS.md`, "Before pushing"): run `skills/code-review/SKILL.md` on the full
+  diff and fix what it finds, remove stray files (notes, plans, logs), one logical change per PR,
+  and as a new contributor only one open PR (`gh pr list --repo ggml-org/llama.cpp --author @me
+  --state all`), no drafts to get around it.
+- Short and plain; ASCII only in code and comments (no em dash, no unicode arrows, `x`, `...`);
+  comments in simple wording ("ASD-STE100 Simplified Technical English").
 
 ## 1. Before starting
 
 - Search first: `gh search issues --repo ggml-org/llama.cpp <terms>` and `gh search prs ...`.
   Duplicates are closed without questions; a PR that overlaps an open one gets "Overlaps #N"
   (#30748).
-- **Features start as an issue** (enhancement form), not a PR; let interest accumulate. Niche
-  features may only land as an example/tool or stay on a private fork. Large changes need prior
-  discussion (an issue or RFC); the automated PR checker flags them.
-- **Bug-fix PRs need a reproducible issue and a regression test** that fails before the change and
-  passes after. "Fixes without a test may be closed without review."
+- **Features start as an issue** (enhancement form), not a PR; `CONTRIBUTING.md` dropped the line
+  in #33157, but `skills/code-review` still flags a nontrivial feature without one and `AGENTS.md`
+  warns that large changes without an issue are likely rejected; the automated PR checker flags
+  them too.
+- **Bug-fix PRs need a reproducible issue and usually a regression test** that fails before the
+  change (`CONTRIBUTING.md` since #33157; before, "Fixes without a test may be closed without
+  review").
 - Build fixes are the exception in practice: a missing `#include` with a compiler log merged
   the same day without an issue or test (#23857 clang-tidy `<algorithm>`, #29597 `<functional>`
   on Gentoo/libc++, both first-time contributors); #25220 and #22810 linked an issue and took
@@ -79,8 +90,8 @@ What this means for our work, concretely:
   as a unity build (`UNITY_BUILD ON`, batch 16, a target property since #28091, so
   `-DCMAKE_UNITY_BUILD=OFF` doesn't change it); reproduce per-file with
   `set_target_properties(llama PROPERTIES UNITY_BUILD OFF)` or one `g++ -c` call.
-- New CLI flags or public API (`include/llama.h`) carry a higher bar: say why no existing mechanism
-  does the job. Model-specific CLI arguments are not allowed; model behaviour comes from GGUF
+- New CLI flags or public API (`include/llama.h`) carry a higher bar (`skills/code-review`): say
+  why no existing mechanism does the job. Model-specific CLI arguments are not allowed; model behaviour comes from GGUF
   metadata.
 - New contributors (no merged PR yet): at most 1 open PR, no trivial fixes (typos, formatting).
 - One PR per feature or fix. New model or feature support: CPU backend only in the first PR, other
@@ -96,9 +107,12 @@ What this means for our work, concretely:
 ## 2. Designing and writing the change
 
 Follow `AGENTS.md` and `CONTRIBUTING.md`, which `skills/code-review/SKILL.md` turns into
-checklists per area (new model, ggml/backend, public API, server, WebUI, multimodal, tests, and a
-mandatory security pass). Read that skill completely for the touched area. The rules reviewers
-cite most:
+checklists per area (new model, ggml/backend, public API, server, Llama Chat (`ui/apps/chat`),
+multimodal, tests, and a mandatory security pass). Read that skill completely for the touched area;
+for `tools/server/` and `tools/mtmd/` it requires their `README-dev.md` too. Its "Prior review
+context" step (since 2026-11) reads the review comments on recent PRs that touched the same lines
+(`git log -n 20 -- <file>`, `gh pr view <n> --comments`) and checks the diff against them. Its
+output is private notes for Martin. The rules reviewers cite most:
 
 - Keep it simple: "a simpler change that does 90% of the job is often preferable to a complex one
   that does 100%". Basic `for` loops, no fancy STL, avoid templates; no third-party dependencies,
@@ -116,7 +130,10 @@ cite most:
   hard-wrapping to a column, no comments that restate the code or refer to "the task". Copied code
   keeps its original comments and gets none added.
 - Tensors are row-major; `ggml_mul_mat(ctx, A, B)` computes `C = B A^T`. Don't hack RoPE with a
-  custom sin/cos; `ggml_rope_ext` or a discussion.
+  custom sin/cos. In `src/models/` apply RoPE with `build_rope(cur, pos, il)`, per-layer
+  differences in a `get_rope_params` override, not a direct `ggml_rope_ext` call (#31683: the KV
+  shift reads the same params). Don't end a text model graph with `ggml_build_forward_expand` on
+  `t_logits`/`t_embd` (#31375).
 - Tests: into an existing test file, no new test system, nothing time-sensitive, nothing that
   inflates CI time or downloads big models. A changed or new ggml operator gets `test-backend-ops`
   cases and must agree across at least two backends; also update `docs/ops.md` and the backend's
@@ -143,7 +160,7 @@ cite most:
 - Checks CI runs on every PR besides the builds: `editorconfig-checker` (v3.0.3), `flake8` with
   `flake8-no-print` and a Python type check for Python changes, and the model naming check
   (`src/llama-model.cpp` arch, class and `src/models/<name>.cpp` must match). C/C++ and CMake
-  changes also get `Behavior Check` (#31036): `ctest -L behavior -LE 'model|backend'` on a build
+  changes also get `Behavior Check` (#31036, Windows too since #31191): `ctest -L behavior -LE 'model|backend'` on a build
   with `-DLLAMA_FATAL_WARNINGS=ON`. The
   `.pre-commit-config.yaml` covers trailing whitespace, end of file, YAML and large files.
 - Verify perplexity and performance didn't regress (`llama-perplexity`, `llama-bench`) when the
@@ -163,8 +180,9 @@ cite most:
   set_rows use so it can stay on the GPU`, `ggml-cuda : support ssm_conv kernel size 7`,
   `metal : fix memory leaks and cleanup logic in GPU capture path`, `ci : remove superfluous
   webgpu jobs`.
-- Commits inside the PR are Martin's; concise, no verbose summaries (`AGENTS.md` shows a good and
-  a bad example). `Assisted-by:` for AI help, never `Co-authored-by:` for an assistant.
+- Commits inside the PR need Martin's yes each (section 0); concise, no verbose summaries
+  (`AGENTS.md` shows a good and a bad example). `Assisted-by:` for AI help, never
+  `Co-authored-by:` for an assistant.
 - No DCO or sign-off. `[no release]` in the squashed title is the maintainers' choice.
 
 ## 5. The pull request
@@ -172,7 +190,8 @@ cite most:
 - Template: `## Overview` (what and why, concise but complete), `## Additional information`
   (related discussions; delete if empty) and `## Requirements`, which must not be deleted: the
   line agreeing to the contributing guidelines and `AI usage disclosure: YES/NO` with how AI was
-  used. Martin writes it (section 0).
+  used. The agent may draft it in `AGENTS.md`'s shape with the `_Written with ..._` footer;
+  Martin confirms before `gh pr create` (section 0).
 - Keep "Allow edits by maintainers" on; maintainers push to contributor branches.
 - A stale PR gets attention again by rebasing it onto current `master`.
 - Labels: maintainers set `merge ready` (fast merge without two independent reviews), the
@@ -210,6 +229,10 @@ cite most:
   would break builds without a toolchain (#30842). Closed 2026-10-21 to 10-25: four more after
   the checker's notice (#31017, #31122, #31135, #31159), two self-closed to stay within the
   new-contributor limit (#31020, #31024), three superseded by other PRs (#28550, #30226, #30916).
+- 2026-12-01: merge times not rerun (GitHub API rate limit). Of the 25 most recently closed
+  unmerged PRs (2026-11-28 to 12-01), several were closed by their authors after a maintainer
+  landed or pointed to another fix (#33257 for #33314, #33031 redone in #33367 because it
+  hand-edited `vendor/`); the checker's `PR Template not respected` notice still fires (#33031).
 - Merged fork PRs are small and specific: one backend, one model, one op, one server fix.
 
 ## 8. Our setup and current threads
@@ -227,11 +250,10 @@ cite most:
 - Open thread: `src/models/clef.cpp` misses `#include <algorithm>` (hidden by the unity build;
   MeshLLM builds model files per file, llama.rn carries its own patch). Change prepared in the jj
   workspace `llama.cpp.ws/clef-include`; facts and steps in the Obsidian note
-  "llama.cpp clef include facts". The PR is Martin's to open (section 0).
+  "llama.cpp clef include facts". The PR opens only on Martin's yes (section 0).
 
 ## Review checklist
-For the review before ready (`upstream-contributing`, section 6). The review covers the code and
-Martin's notes, never drafts of his texts (section 0); its output stays private.
+For the review before ready (`upstream-contributing`, section 6). Its output stays private.
 - `skills/code-review/SKILL.md` in self-review mode for the touched area, including its
   mandatory security pass (section 2).
 - Simplicity and reuse: no new subsystem, dependency, header or file without discussion.
@@ -241,4 +263,6 @@ Martin's notes, never drafts of his texts (section 0); its output stays private.
   `docs/ops.md` and the CSVs updated, throughput numbers for kernels.
 - Size: Martin can review it line by line in the time the policy expects (an hour per 200-400
   LOC).
-- Martin's PR text keeps `## Requirements` with an honest `AI usage disclosure` line (section 5).
+- The PR text keeps `## Requirements` with an honest `AI usage disclosure` line (section 5),
+  follows `AGENTS.md`'s writing shape and ends with `_Written with Claude Code_` (section 0).
+- Every commit, push, PR and comment had Martin's explicit yes; no batch of PRs (section 0).

@@ -11,16 +11,17 @@ This skill holds only what is specific to Mesh-LLM/openai-endpoint-plugin and wi
 
 Sources of truth: `README.md` (Compatibility, Development checks, Release Archives),
 `.github/workflows/ci.yml` and `release.yml`. No `CONTRIBUTING.md`, `AGENTS.md`, templates,
-CODEOWNERS or DCO. The repo was `Mesh-LLM/openai-endpoint` (#4). As of 2026-11-18: one small
-crate (`src/lib.rs`, `src/main.rs`, `tests/host_protocol.rs`), 5 PRs in total; maintainers
-i386 and michaelneale.
+CODEOWNERS or DCO. The repo was `Mesh-LLM/openai-endpoint` (#4). As of 2026-12-01: one small
+crate (`src/lib.rs`, `src/endpoint_settings.rs`, `src/main.rs`, `tests/host_protocol.rs`),
+PR numbers up to #8; maintainers i386 and michaelneale.
 
 ## 0. Hard rules
 
 - No agent trailers (org rule). No sign-off.
 - The plugin id stays `openai-endpoint`: configs and package lookups use it (README).
-- Plugin protocol must match the host: 0.1.2 was protocol 2 and fails on Mesh 0.76 (#3). A
-  mesh-llm-plugin move that changes `PROTOCOL_VERSION` is a breaking release.
+- Plugin protocol must match the host: 0.1.2 was protocol 2 and fails on Mesh 0.76 (#3); the
+  adapter now speaks protocol 3 (README). A mesh-llm-plugin move that changes
+  `PROTOCOL_VERSION` is a breaking release.
 
 ## 1. Before starting
 
@@ -33,9 +34,17 @@ i386 and michaelneale.
 
 - mesh-llm-plugin is a git dependency on a mesh-llm **release commit** (`rev` of a `vX.Y.Z`
   tag; README: "using the SDK pinned to that Mesh release commit"). crates.io stops at 0.78.1.
+  The maintainers don't hold to it themselves: #8 (i386, 11-29) moved it from v0.76.0's commit
+  to `efd30516`, a main commit of 2026-11-01 that no tag points at
+  (`git ls-remote --tags https://github.com/Mesh-LLM/mesh-llm`).
 - Moving it can need more lock moves than `cargo update -p mesh-llm-plugin` makes: v0.80.0's
   mesh-llm-plugin uses `rmcp::model::ServerConfig` but still says `rmcp = "3"`, and this lock
   had rmcp 3.3.0, which lacks it. Align such crates with mesh-llm's own `Cargo.lock` at that tag.
+  #8 now requires `rmcp = "3.4"` directly in `Cargo.toml`.
+- Endpoints are configured through plugin settings (#8, `src/endpoint_settings.rs`): the host
+  passes them at initialization, and `release.yml` writes `plugin-manifest.json` into each
+  archive with `--print-package-manifest`. A settings change touches both and the README's
+  configuration guide.
 - Docs follow code: README's Compatibility section names the Mesh host version and protocol
   per adapter release; update it when the release that ships the change is prepared.
 
@@ -81,7 +90,9 @@ gh pr list -R Mesh-LLM/openai-endpoint-plugin --state all --limit 40 \
 ```
 
 - 2026-11-18: #3 and #5 merged by their maintainer authors within 5 h; the two outside or
-  draft PRs (#1, #2) have been open since July and August without a review. Expect a slow
+  draft PRs (#1, #2) have been open since July and August without a review.
+- 2026-12-01: #8 (i386) merged by its author on the day of its commit (`git log --merges`);
+  the state of #1 and #2 not rechecked (API rate limit). Expect a slow
   answer to outside PRs; the org's Discord is the channel to ask in.
 
 ## 8. Our setup and current threads

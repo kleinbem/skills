@@ -10,13 +10,26 @@ Layer 3 of 3: read `upstream-contributing` and `outfoxxed-org` first (as files,
 `~/.agents/skills/<name>/SKILL.md`). This skill holds only what is specific to `quickshell` and wins
 where they differ.
 
-Sources of truth: `README.md`, issues #1295, #1104, #941 on `quickshell-mirror/quickshell`. As of 2026-11-13.
+Sources of truth: `README.md`, `CONTRIBUTING.md`, `HACKING.md`, `.github/pull_request_template.md`,
+`.github/workflows/{build.yml,lint.yml}`, issues #1295, #1104, #941 on `quickshell-mirror/quickshell`. As of 2026-12-01
+(no upstream commit since 2026-10-17).
 
 ## 0. Hard rules that decide the agent's role
 
-- **AI Policy:** Standard workflow. Agent drafts, Martin reviews and approves. No disclosure (not required).
-- **Commits:** `<subsystem>: <imperative summary>` (e.g. `interceptor: avoid synchronous directory scan during URL interception`).
-- **Code style:** Modern C++20/C++23 with Qt6, formatted according to project conventions.
+- **AI Policy (`CONTRIBUTING.md`; the earlier "agent drafts" line here was wrong):** "Change descriptions
+  MUST NOT be written by AI. Summarize what you changed in your own words." Changes submitted "without a
+  human in the loop such as automated tooling and AI Agents are **strictly disallowed**. Accounts
+  responsible ... **will be banned**." Martin writes the PR text and submits; the agent gives him facts as
+  notes. AI context may go in a spoiler under his own reasoning (template, "Details and descisions"); no
+  other disclosure line is required. He must understand and be able to explain every change.
+- **PR template:** "Describe your changes" (no AI), "Details and descisions", "Open concerns",
+  "Participation" (say he wants to stay involved). One self-contained change per PR; PRs that depend
+  on unmerged ones are drafts.
+- **Commits:** `scope: commit` (`HACKING.md`), scope as used historically (`core`, `service/mpris`,
+  `launch`), e.g. `core: avoid synchronous directory scan during URL interception`; fold
+  fixups into the commit they fix, or maintainers squash. User-visible changes go into `changelog/next.md`.
+- **Code style:** Modern C++20/C++23 with Qt6; `just fmt` (clang-format) and `just lint-changed` after
+  `just configure debug -DNO_PCH=ON -DBUILD_TESTING=ON` (`HACKING.md`); CI runs `build.yml` and `lint.yml`.
 
 ## 1. Before starting
 
