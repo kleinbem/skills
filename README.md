@@ -67,6 +67,8 @@ Agent skills from the kleinbem workspace, as a Claude Code plugin marketplace.
 | `outfoxxed` | `quickshell-contributing` | quickshell: QML URL interceptor, avoiding synchronous scanDir deadlocks, Qt 6.12 singletons |
 | `charmbracelet` | `charmbracelet-org` | Charm organization: features via Discussions, Conventional Commits, meta CI, security, repo table |
 | `charmbracelet` | `gum-contributing` | charmbracelet/gum: org issue forms, gum PR template, Go build on NixOS, slow outside-PR history, `gum table` CSV parsing |
+| `netbirdio` | `netbirdio-org` | NetBird organization: discussion-first triage, CLA, no attribution trailers, security, repo table |
+| `netbirdio` | `netbird-contributing` | netbirdio/netbird: Issue Triage form, high-risk areas, `[tag]` titles, PR template docs gate, NixOS build, outside-PR history |
 | `kleinbem-fleet` | `kleinbem-fleet` | Orientation for the kleinbem NixOS + OpenWrt fleet workspace |
 | `kleinbem-fleet` | `agent-ops` | Long-running work: watching builds and CI, polling without rate limits or YubiKey popups, waiting productively |
 | `kleinbem-fleet` | `jj-workflow` | jj in the fleet: workspaces for concurrent agents, pushing, bookmarks, rebasing PRs with bot commits, signing |
