@@ -41,6 +41,7 @@ model invocation of manual skills.
 | netbirdio (NetBird) | `netbirdio-org` | `netbird-contributing` |
 | SPTApyo (personal account) | `sptapyo-org` | `nix-app-center-contributing` |
 | wimpysworld | `wimpysworld-org` | `nothing-but-nix-contributing` |
+| tauri-apps | `tauri-apps-org` | `tauri-contributing` |
 
 Read this skill, then the org skill, then the repo skill, before the first edit. The org skill's
 repo table says which repos have a skill.
@@ -110,6 +111,7 @@ is authoritative; update this table when one changes):
 | netbirdio/netbird | yes, linking an agreed issue; trivial fixes direct | yes: Issue Triage / Ideas **Discussion** (issues are maintainer-only) | agent drafts, Martin reviews and must answer reviews himself | **no attribution anywhere** (`commit-msg` hook, CodeRabbit check); no disclosure | CLA (CLA assistant) | `[tag] Subject` (`allowedTags` in `pr-title-check.yml`), squash |
 | SPTApyo/nix-app-center | yes; within 400 lines and 10 files | beyond a small fix | agent drafts, Martin reads the whole diff | none asked; "you understand every line you submit" | no | Conventional Commits, 72 chars, squash |
 | wimpysworld/nothing-but-nix | yes; outside PRs merge slowly; complete template, one change, or closed unread | features (maintainer-accepted issue, `Closes #N`); bugs and docs no | agent drafts, Martin reviews and answers reviews himself | optional `Assisted-by: tool:model`; no AI in `Co-authored-by`/`Signed-off-by` | no | Conventional Commits, squash |
+| tauri-apps/tauri | yes, base `dev`; first-time fork CI needs approval | features (greenlit suggestion issue); bugs no | agent drafts, Martin reviews and tests; **Martin answers review comments himself** (AI policy, `ai-slop` closures) | no disclosure required; `Co-authored-by: Claude …` trailers merged | no DCO, no CLA; **signed commits** | Conventional Commits with scope, `(fix #N)` for issue fixes, squash; `.changes/*.md` change file |
 | AUR | as (co-)maintainer; others' packages via comment | no | agent drafts PKGBUILDs; **Martin pushes** and writes comments/emails | no policy; no agent trailers (history is permanent) | no | free-form (`update: x.y.z`) |
 
 A repo not in the table has no repository skill yet: run the first-contact procedure above, which

@@ -124,6 +124,11 @@
       "name": "netbirdio",
       "source": "./plugins/netbirdio",
       "description": "NetBird organization (netbirdio/*): netbirdio-org (discussion-first triage, CLA, no attribution trailers, security, repo table), netbird-contributing"
+    },
+    {
+      "name": "tauri-apps",
+      "source": "./plugins/tauri-apps",
+      "description": "Tauri organization (tauri-apps/*): tauri-apps-org (AI tool policy, signed commits, covector change files, security, repo table), tauri-contributing"
     }
   ]
 }
