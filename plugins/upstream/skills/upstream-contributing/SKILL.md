@@ -38,6 +38,7 @@ model invocation of manual skills.
 | alsa-project | `alsa-project-org` | `alsa-ucm-conf-contributing` |
 | outfoxxed, quickshell-mirror | `outfoxxed-org` | `quickshell-contributing` |
 | charmbracelet (Charm) | `charmbracelet-org` | `gum-contributing` |
+| netbirdio (NetBird) | `netbirdio-org` | `netbird-contributing` |
 | SPTApyo (personal account) | `sptapyo-org` | `nix-app-center-contributing` |
 | wimpysworld | `wimpysworld-org` | `nothing-but-nix-contributing` |
 
@@ -106,6 +107,7 @@ is authoritative; update this table when one changes):
 | omacom/omarchy-pkgs | yes | no | agent drafts, Martin reviews | no policy; no disclosure | no | `<package>: …` |
 | omacom/hype | yes; small fixes straight to a PR | no | agent drafts, Martin reviews | no policy; no disclosure | no | plain imperative sentence |
 | charmbracelet/gum | yes; features need an approved Discussion first | features (Discussion); bugs no | agent drafts, Martin reviews | no policy; no disclosure in issues, one line in a PR | no | Conventional Commits, `feat(table): …`, squash |
+| netbirdio/netbird | yes, linking an agreed issue; trivial fixes direct | yes: Issue Triage / Ideas **Discussion** (issues are maintainer-only) | agent drafts, Martin reviews and must answer reviews himself | **no attribution anywhere** (`commit-msg` hook, CodeRabbit check); no disclosure | CLA (CLA assistant) | `[tag] Subject` (`allowedTags` in `pr-title-check.yml`), squash |
 | SPTApyo/nix-app-center | yes; within 400 lines and 10 files | beyond a small fix | agent drafts, Martin reads the whole diff | none asked; "you understand every line you submit" | no | Conventional Commits, 72 chars, squash |
 | wimpysworld/nothing-but-nix | yes; outside PRs merge slowly; complete template, one change, or closed unread | features (maintainer-accepted issue, `Closes #N`); bugs and docs no | agent drafts, Martin reviews and answers reviews himself | optional `Assisted-by: tool:model`; no AI in `Co-authored-by`/`Signed-off-by` | no | Conventional Commits, squash |
 | AUR | as (co-)maintainer; others' packages via comment | no | agent drafts PKGBUILDs; **Martin pushes** and writes comments/emails | no policy; no agent trailers (history is permanent) | no | free-form (`update: x.y.z`) |

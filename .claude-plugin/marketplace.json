@@ -119,6 +119,11 @@
       "name": "rust",
       "source": "./plugins/rust",
       "description": "Idiomatic Rust skills (adapted from morganlinton/BeautifulRust, MIT): rust-best-practices, rust-review, and rust-port"
+    },
+    {
+      "name": "netbirdio",
+      "source": "./plugins/netbirdio",
+      "description": "NetBird organization (netbirdio/*): netbirdio-org (discussion-first triage, CLA, no attribution trailers, security, repo table), netbird-contributing"
     }
   ]
 }
