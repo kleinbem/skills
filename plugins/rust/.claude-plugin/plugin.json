@@ -1,0 +1,7 @@
+{
+  "name": "rust",
+  "description": "Idiomatic Rust skills (adapted from morganlinton/BeautifulRust, MIT): rust-best-practices, rust-review, and rust-port",
+  "author": {
+    "name": "Martin Kleinberger"
+  }
+}
