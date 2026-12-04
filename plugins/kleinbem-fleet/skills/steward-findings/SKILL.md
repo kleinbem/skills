@@ -42,9 +42,10 @@ curl -fsS -X PATCH "https://steward.kleinbem.dev/api/v1/findings/<id>" \
   `main`, marks false positives `false`, design trade-offs `needs-martin`, and
   genuine bugs `real` before fixing, runs the repo's real test suite, and opens
   **one PR**:
-  - **Default (app/library/tooling repos)**: open ready with `--label cr-review`
-    and arm `gh pr merge --auto --squash` (CI + CodeRabbit + unresolved-thread
-    branch protection act as the merge gate).
+  - **Default (app/library/tooling repos)**: open ready with `--label cr-review`,
+    wait for the review to finish using `pr-wait`, and only then arm
+    `gh pr merge --auto --squash` (CI + CodeRabbit + unresolved-thread branch
+    protection act as the merge gate).
   - **High-blast-radius repos/changes** (`nix-config`, `nix-presets`,
     `github-config`, or changes to auth, firewall, secrets, or data deletion):
     open as `--draft` without arming auto-merge.
@@ -73,8 +74,10 @@ curl -fsS -X PATCH "https://steward.kleinbem.dev/api/v1/findings/<id>" \
    - Reference the repo's rolling `cr-findings` issue (find via
      `gh issue list --repo <owner>/<repo> --label cr-findings`).
    - List each finding ID addressed in the PR body.
-   - Label `cr-review` on public repos and arm `gh pr merge --auto --squash`
-     (or open as `--draft` if a fix changes public behavior or security policy).
+   - Label `cr-review` on public repos and follow the run-specific PR gate above
+     (open `--draft` without auto-merge for high-blast-radius repos/changes or
+     public-behavior/security-policy changes; in interactive runs, arm
+     `gh pr merge --auto --squash` only after `pr-wait` and when Martin asks).
 7. **Close the loop**: once the PR merges, mark each fixed finding `fixed` via
    `PATCH /api/v1/findings/<id>`.
 

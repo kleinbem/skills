@@ -49,8 +49,10 @@ Sources of truth: `README.md`, `AGENTS.md` (`CLAUDE.MD` repeats it), `docs/ISSUE
   - When `wl_global_remove` is called for a removed output, in-flight `wl_registry.bind` requests from clients
     are still in transit. Destroying the global immediately causes a fatal protocol error:
     `global wl_output (N) is unavailable`, fatally killing Xwayland, portals, and client applications.
-  - Fix: Do not destroy the global immediately. Keep defunct output globals alive for a 5-second grace
-    timer (matching wlroots) so that in-flight binds succeed against an inert resource.
+  - Mitigation: Do not destroy the global immediately. Keep defunct output globals alive for a 5-second
+    grace timer (matching wlroots) so in-flight binds succeed against an inert resource. Because clients
+    (for example after sleep) can still send `wl_registry.bind` after the timer expires, also consider
+    acknowledgement-based global removal with separate handling for clients that cannot acknowledge removal.
 - **Monitor rules (`src/config/shared/monitor/`):**
   - `CMonitorRule::compare()` must include `m_vrr` so VRR adjustments count as a soft mismatch triggering
     re-application on config reload.
