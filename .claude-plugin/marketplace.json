@@ -1,0 +1,134 @@
+{
+  "name": "kleinbem",
+  "description": "Agent skills from the kleinbem workspace",
+  "owner": {
+    "name": "Martin Kleinberger"
+  },
+  "plugins": [
+    {
+      "name": "upstream",
+      "source": "./plugins/upstream",
+      "description": "Upstream contribution router and shared workflow (always loaded), pure input-to-output PR and comment writers, plus the procedure for writing and refreshing organization and repository skills"
+    },
+    {
+      "name": "nixos",
+      "source": "./plugins/nixos",
+      "description": "NixOS organization: nixos-org (two AI policies, security, RFCs, repo table), nixpkgs-contributing, nixpkgs-maintaining, nixpkgs-packaging (bringing an app into nixpkgs end to end), nixos-hardware-contributing, nix-contributing"
+    },
+    {
+      "name": "block",
+      "source": "./plugins/block",
+      "description": "Block organization (block/*): block-org (DCO and org checks, security, governance, repo table), buzz-contributing, buzz-app-contributing, berd-contributing"
+    },
+    {
+      "name": "ggml-org",
+      "source": "./plugins/ggml-org",
+      "description": "ggml-org organization: ggml-org (AI usage policies, where ggml changes go, repo table), llama-cpp-contributing"
+    },
+    {
+      "name": "aaif-goose",
+      "source": "./plugins/aaif-goose",
+      "description": "aaif-goose organization (Agentic AI Foundation): aaif-goose-org (governance, security, the move from Block), goose-contributing"
+    },
+    {
+      "name": "mesh-llm",
+      "source": "./plugins/mesh-llm",
+      "description": "Mesh-LLM organization: mesh-llm-org (attribution, security, how the repos relate), mesh-llm-contributing, mesh-llm-python-sdk-contributing, mesh-packaging-contributing, capsules-plugin-contributing, openai-endpoint-plugin-contributing"
+    },
+    {
+      "name": "archlinux",
+      "source": "./plugins/archlinux",
+      "description": "Arch Linux: archlinux-org (no AI policy and our rule, governance, channels, 0BSD package sources, repo table), aur-contributing"
+    },
+    {
+      "name": "kleinbem-fleet",
+      "source": "./plugins/kleinbem-fleet",
+      "description": "The kleinbem fleet: kleinbem-fleet (orientation), jj-workflow (jj in the fleet), agent-ops (running builds, CI and waits), retro (post-PR/session learnings), arch-review (deep-module & domain review), steward-findings (triaging & fixing coderabbit-steward findings)"
+    },
+    {
+      "name": "matepad-pro",
+      "source": "./plugins/matepad-pro",
+      "description": "Operations, diagnostics, and app lifecycle management for the Huawei MatePad Pro (MRX-W09) fleet tablet: headless APK installation, GBox sandboxing, Shizuku privilege escalation, ADB reverse tunnels, battery preservation, and diagnostic telemetry"
+    },
+    {
+      "name": "noooste",
+      "source": "./plugins/noooste",
+      "description": "Noooste (personal GitHub account): noooste-org (security reports, repo table), garage-ui-contributing"
+    },
+    {
+      "name": "tao12345666333",
+      "source": "./plugins/tao12345666333",
+      "description": "tao12345666333 (personal GitHub account): tao12345666333-org (security reports, repo table), amp-acp-contributing"
+    },
+    {
+      "name": "brendonovich",
+      "source": "./plugins/brendonovich",
+      "description": "Brendonovich (personal GitHub account): brendonovich-org (security reports, repo table), swift-rs-contributing"
+    },
+    {
+      "name": "nlewo",
+      "source": "./plugins/nlewo",
+      "description": "nlewo (personal GitHub account): nlewo-org (security reports, repo table), comin-contributing"
+    },
+    {
+      "name": "tifyr",
+      "source": "./plugins/tifyr",
+      "description": "tifyr organization (tifyr/gimp3-mcp): tifyr-org (security, repo table), gimp3-mcp-contributing"
+    },
+    {
+      "name": "anduril",
+      "source": "./plugins/anduril",
+      "description": "Anduril organization (anduril/jetpack-nixos): anduril-org (security, repo table), jetpack-nixos-contributing"
+    },
+    {
+      "name": "omacom",
+      "source": "./plugins/omacom",
+      "description": "Omarchy Linux organization (omacom): omacom-org (security, repo table), omarchy-contributing, omarchy-pkgs-contributing"
+    },
+    {
+      "name": "hyprwm",
+      "source": "./plugins/hyprwm",
+      "description": "Hyprland ecosystem organization (hyprwm): hyprwm-org (vouch gating, strict AI usage policy, repo table), aquamarine-contributing, hyprland-contributing, hyprbars-contributing"
+    },
+    {
+      "name": "alsa-project",
+      "source": "./plugins/alsa-project",
+      "description": "ALSA audio architecture organization: alsa-project-org (repo table), alsa-ucm-conf-contributing"
+    },
+    {
+      "name": "outfoxxed",
+      "source": "./plugins/outfoxxed",
+      "description": "Quickshell toolkit organization: outfoxxed-org (repo table), quickshell-contributing"
+    },
+    {
+      "name": "charmbracelet",
+      "source": "./plugins/charmbracelet",
+      "description": "Charm organization (charmbracelet/*): charmbracelet-org (features via Discussions, Conventional Commits, security, repo table), gum-contributing"
+    },
+    {
+      "name": "sptapyo",
+      "source": "./plugins/sptapyo",
+      "description": "SPTApyo (personal GitHub account): sptapyo-org (security reports, repo table), nix-app-center-contributing"
+    },
+    {
+      "name": "wimpysworld",
+      "source": "./plugins/wimpysworld",
+      "description": "Wimpy's World (wimpysworld/*): wimpysworld-org (security reports, repo table), nothing-but-nix-contributing"
+    },
+    {
+      "name": "rust",
+      "source": "./plugins/rust",
+      "description": "Idiomatic Rust skills (adapted from morganlinton/BeautifulRust, MIT): rust-best-practices, rust-review, and rust-port"
+    },
+    {
+      "name": "netbirdio",
+      "source": "./plugins/netbirdio",
+      "description": "NetBird organization (netbirdio/*): netbirdio-org (discussion-first triage, CLA, no attribution trailers, security, repo table), netbird-contributing"
+    },
+    {
+      "name": "tauri-apps",
+      "source": "./plugins/tauri-apps",
+      "description": "Tauri organization (tauri-apps/*): tauri-apps-org (AI tool policy, signed commits, covector change files, security, repo table), tauri-contributing"
+    }
+  ]
+}

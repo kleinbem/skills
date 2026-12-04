@@ -1,0 +1,7 @@
+{
+  "name": "tauri-apps",
+  "description": "Tauri organization (tauri-apps/*): tauri-apps-org (AI tool policy, signed commits, covector change files, security, repo table), tauri-contributing",
+  "author": {
+    "name": "Martin Kleinberger"
+  }
+}
