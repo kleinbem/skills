@@ -1,0 +1,7 @@
+{
+  "name": "upstream",
+  "description": "Upstream contribution router and shared workflow (always loaded), pure input-to-output PR and comment writers, plus the procedure for writing and refreshing organization and repository skills",
+  "author": {
+    "name": "Martin Kleinberger"
+  }
+}
