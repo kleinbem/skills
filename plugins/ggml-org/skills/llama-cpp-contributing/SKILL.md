@@ -267,5 +267,5 @@ For the review before ready (`upstream-contributing`, section 6). Its output sta
 - Size: Martin can review it line by line in the time the policy expects (an hour per 200-400
   LOC).
 - The PR text keeps `## Requirements` with an honest `AI usage disclosure` line (section 5),
-  follows `AGENTS.md`'s writing shape and ends with `_Written with Claude Code_` (section 0).
+  follows `AGENTS.md`'s writing shape and ends with `_Written with <assistant>_` naming the assistant that did the work (section 0).
 - Every commit, push, PR and comment had Martin's explicit yes; no batch of PRs (section 0).
