@@ -25,7 +25,7 @@ model invocation of manual skills.
 | block | `block-org` | `buzz-contributing`, `buzz-app-contributing`, `berd-contributing`, `catch-contributing` |
 | ggml-org | `ggml-org` | `llama-cpp-contributing` |
 | aaif-goose | `aaif-goose-org` | `goose-contributing` |
-| Mesh-LLM | `mesh-llm-org` | `mesh-llm-contributing`, `skippy-contributing`, `mesh-llm-python-sdk-contributing`, `mesh-packaging-contributing`, `capsules-plugin-contributing`, `openai-endpoint-plugin-contributing` |
+| Mesh-LLM | `mesh-llm-org` | `mesh-llm-contributing`, `skippy-contributing`, `mesh-llm-python-sdk-contributing`, `mesh-packaging-contributing`, `capsules-plugin-contributing`, `openai-endpoint-plugin-contributing`, `blackboard-plugin-contributing`, `documents-plugin-contributing` |
 | Arch Linux (not on GitHub) | `archlinux-org` | `aur-contributing` |
 | Noooste (personal account) | `noooste-org` | `garage-ui-contributing` |
 | tao12345666333 (personal account) | `tao12345666333-org` | `amp-acp-contributing` |
@@ -90,6 +90,8 @@ is authoritative; update this table when one changes):
 | Mesh-LLM/mesh-llm-python-sdk | dormant; SDK work goes to mesh-llm `mesh/sdk/python` | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits, `(sdk)` scope, squash |
 | Mesh-LLM/capsules-plugin | yes, rare (#290 merged) | no rule; name the issue, check its live claim | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | **DCO** (`dco` check), only after Martin reviewed | Conventional Commits with scope, squash |
 | Mesh-LLM/openai-endpoint-plugin | yes (outside PRs wait unreviewed) | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits, squash or merge commits |
+| Mesh-LLM/blackboard-plugin | yes | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits |
+| Mesh-LLM/documents-plugin | yes | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits |
 | ggml-org/llama.cpp | yes; Martin confirms each commit, push, PR, comment, review, issue; no batches (#33157) | features | agent may draft in `AGENTS.md`'s format, each public text ends `_Written with <assistant name>_` (#33157) | template disclosure line; `Assisted-by: <assistant name>` in commits, no `Co-authored-by:` | no | `<module> : …` |
 | block/berd | **no** (closed automatically) | issues only | Martin files | n/a | n/a | n/a |
 | block/catch | yes, after the lead answers an issue | yes | agent drafts, Martin reviews | no policy | DCO, only after Martin reviewed | Conventional Commits |

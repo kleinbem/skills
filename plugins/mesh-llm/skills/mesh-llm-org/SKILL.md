@@ -68,6 +68,8 @@ message until the switch in `upstream-contributing` changes; AI help may be stat
 | Mesh-LLM/mesh-llm-python-sdk | `mesh-llm-python-sdk-contributing` | dormant since the SDK moved into mesh-llm (`mesh/sdk/python`, 2026-11-14); send SDK changes to mesh-llm |
 | Mesh-LLM/capsules-plugin | `capsules-plugin-contributing` | the capsules plugin; run by Ethan Zhang's agent through issue claims; DCO required |
 | Mesh-LLM/openai-endpoint-plugin | `openai-endpoint-plugin-contributing` | attaches an external OpenAI-compatible server; small, few PRs |
+| Mesh-LLM/blackboard-plugin | `blackboard-plugin-contributing` | shared mesh blackboard (`plugin!` + `http::` routes) |
+| Mesh-LLM/documents-plugin | `documents-plugin-contributing` | PDF text extraction via Apache Tika + `request_transform.v1` |
 | Mesh-LLM/homebrew-tap, mesh-app, the llama.cpp fork, the other `*-plugin` repos | none yet | |
 
 A repo with "none yet" gets its repository skill before our first contribution
