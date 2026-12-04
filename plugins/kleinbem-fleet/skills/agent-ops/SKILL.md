@@ -41,9 +41,11 @@ description: >-
 - 8 cores, 62 GB RAM, zram plus 10 GB disk swap, swappiness 150; the nix-daemon runs at idle CPU
   priority with max-jobs 3, cores 6. Don't raise those.
 - Run cargo and other local builds the same way: `chrt --idle 0 ionice -c3 cargo … -j 4`.
-- Before a heavy build check `free -h`, `swapon --show` and `/proc/pressure/memory`. If swap is
-  nearly full, find what holds it (per-process `VmSwap`), tell Martin, and start only when there
-  is room; a full swap at a build peak freezes his desktop.
+- Before a heavy build check `free -h`, `swapon --show`, `/proc/pressure/memory` and `df -h /home`.
+  If swap is nearly full, find what holds it (per-process `VmSwap`), tell Martin, and start only
+  when there is room; a full swap at a build peak freezes his desktop. If `/home` has less than
+  25 GiB free, clear stale target caches or tell Martin before compiling (a full `/home` causes
+  SIGBUS crashes across the desktop).
 - Checks and full builds go to GitHub runners; the workstation is for builds that need its store,
   hardware or a built binary. Use every machine that's free, but never two heavy local builds at
   once.
@@ -63,8 +65,10 @@ description: >-
 - Keep multi-day work out of the scratchpad (`/tmp` is tmpfs, wiped on reboot): worktrees next to
   the clone, logs in `~/.cache`, drafts in Obsidian.
 - Big things never go to the scratchpad either: `/tmp` is an 8 GB tmpfs shared by every session.
-  Cargo targets (`CARGO_TARGET_DIR=~/.cache/<name>-target`), toolchains, models and clones go under
-  `~/.cache`. On 2026-10-29 a 2.5 GB model and two build targets in old sessions' scratchpads
+  Cargo targets (`CARGO_TARGET_DIR=~/.cache/cargo-targets/<repo>`, reused per repo rather than
+  minting a fresh directory per task), toolchains and clones go under `~/.cache`; on `nixos-nvme`,
+  `HF_HOME` lives on `/mnt/data/cache/huggingface` and a weekly timer reaps Cargo artifacts
+  untouched for 14 days. On 2026-10-29 a 2.5 GB model and two build targets in old sessions' scratchpads
   filled it, and every session's tool output failed with ENOSPC. Delete your own scratchpad's
   large files when done. Tools that build next to their input count too: ESPHome puts `.esphome/`
   (about 1 GB for a P4) beside the YAML. Keep the YAML where it is (relative `!include`,
