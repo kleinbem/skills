@@ -48,8 +48,9 @@ all of the last 20 PRs. Used through Tauri apps, so most traffic is macOS/iOS bu
 ## 3. Building and validating on NixOS
 
 - Builds need a macOS host (`swift build`, `xcrun`); on NixOS only `cargo fmt --check` and
-  `cargo clippy` of the non-`build` parts run. Real validation goes to a macOS GitHub runner,
-  e.g. the nixpkgs package that uses it (`berd` on aarch64-darwin via nixpkgs-review-gha).
+  `cargo clippy` of the non-`build` parts run. Real validation goes to a macOS GitHub runner
+  (note that building `berd` on aarch64-darwin via nixpkgs-review-gha uses vendored `swift-rs`
+  unless overridden/patched to point at the proposed `swift-rs` revision).
 - CI (`main.yaml`): macos-latest, Rust stable and beta: `cargo run` in `example/`,
   `cargo test --features build` with `TEST_SWIFT_RS=true`, `cargo fmt --all -- --check`,
   `cargo clippy -- -D warnings`. Its `push` trigger names `master` while the branch is `main`.

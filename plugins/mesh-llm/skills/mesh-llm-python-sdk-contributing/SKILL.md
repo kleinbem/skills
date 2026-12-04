@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Mesh-LLM/mesh-llm-python-sdk contribution workflow
 
-Layer 3 of 3: read `upstream-contributing` and `mesh-llm-org` first (as files, `~/.agents/skills/<name>/SKILL.md`).
+Layer 3 of 3: read `upstream-contributing` and `mesh-llm-org` first (from installed plugin paths, or home-manager links at `~/.agents/skills/<name>/SKILL.md`).
 This skill holds only what is specific to Mesh-LLM/mesh-llm-python-sdk and wins where they differ.
 
 Sources of truth: the repo has no `CONTRIBUTING.md`, `AGENTS.md`, PR or issue templates and no

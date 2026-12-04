@@ -114,8 +114,12 @@ checks and related tests, and CI runs everything." No full suite locally unless 
 - Pre-push hook: `tsc --noEmit` + related Vitest tests, `design:typecheck` + `design:check`,
   `cargo clippy --workspace --locked --all-targets -- -D warnings` (for Rust changes).
 - **jj doesn't run git hooks.** Run them by hand before pushing: `bin/lefthook run pre-commit
-  --all-files` and the push checks (`bin/pnpm exec tsc --noEmit`, `bin/pnpm exec vitest run
-  <paths>`, `bin/pnpm design:typecheck && bin/pnpm design:check`, `bin/cargo fmt --all -- --check`,
+  --all-files` and the push checks (`bin/pnpm exec tsc --noEmit`, `bin/pnpm exec vitest related
+  <changed-files> --run` — or full `bin/pnpm exec vitest run` when `package.json` changes or a
+  source file is deleted — plus `bin/pnpm exec vitest run src/app/pages.integration.test.mjs`
+  for changes under `src/` and `bin/pnpm exec vitest run src/shared/theme/tokens.test.ts` for
+  changes to `src/shared/styles/tokens.css`, matching `scripts/check-push.mjs`,
+  `bin/pnpm design:typecheck && bin/pnpm design:check`, `bin/cargo fmt --all -- --check`,
   the clippy line above). Hermit runs on the fleet's NixOS (nix-ld), so the `bin/` commands
   work as written.
 - jj: `jj squash` into a described commit opens an editor; pass `--use-destination-message`.
@@ -129,9 +133,8 @@ NixOS notes (as of 2026-11-01):
   (the patched `2.2.3-buzz.1` is gone since #1644). **Use Hermit:** it runs here since nix-ld
   (verified 2026-11-09: `bin/cargo` 1.98.1, `bin/lefthook` 2.2.2, which satisfies `min_version`).
   The nixpkgs notes below are the fallback.
-- Verified: `nix shell nixpkgs#nodejs_24 nixpkgs#pnpm_11 -c pnpm install --frozen-lockfile
-  --ignore-scripts`; in that shell `node --test tests/integration/<file>` and
-  `pnpm exec biome check --error-on-warnings <files>` run.
+- Verified fallback (non-interactive one-shot command): `nix shell nixpkgs#nodejs_24 nixpkgs#pnpm_11
+  -c bash -lc 'pnpm install --frozen-lockfile --ignore-scripts && node --test tests/integration/<file> && pnpm exec biome check --error-on-warnings <files>'`.
 - Verified: `nix shell nixpkgs#cargo nixpkgs#rustfmt -c cargo fmt --all -- --check`.
 - Rust desktop tests: run through the nixpkgs `buzz-app` package build (nixpkgs-review-gha
   runs), not locally.

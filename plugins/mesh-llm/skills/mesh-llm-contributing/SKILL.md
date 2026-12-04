@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Mesh-LLM/mesh-llm Contribution & PR Workflow
 
-Layer 3 of 3: read `upstream-contributing` and `mesh-llm-org` first (as files, `~/.agents/skills/<name>/SKILL.md`).
+Layer 3 of 3: read `upstream-contributing` and `mesh-llm-org` first (from installed plugin paths, or home-manager links at `~/.agents/skills/<name>/SKILL.md`).
 This skill holds only what is specific to Mesh-LLM/mesh-llm and wins where they differ.
 PR and issue numbers (`#2577`) refer to Mesh-LLM/mesh-llm unless another repository is named:
 open them as `https://github.com/Mesh-LLM/mesh-llm/issues/<N>` (GitHub redirects a PR number to the
@@ -178,7 +178,8 @@ merged PRs; numbers are examples):
   - **CI:** read `.github/AGENTS.md` and `.agents/skills/manage-ci/SKILL.md` (both short), then run
     `actionlint` and `just lint`; update `references/current-inventory.md` with any workflow change.
 - Script tests call `/bin/bash` and `/usr/bin/true`. On NixOS, run a local copy with the paths
-  substituted (`type -P bash`, `type -P true`; `command -v true` returns the shell builtin), and
+  substituted (`type -P bash`, `type -P true`; `command -v true` returns the shell builtin;
+  upstream issues `#2604` and `#2699`), and
   compare against unmodified `main` to separate host failures from your own (e.g. some CUDA
   toolkit tests error on hosts without the toolkit, with or without a change).
 - Local toolchain (NixOS, kleinbem fleet): no Cargo on `PATH`, so use

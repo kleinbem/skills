@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Mesh-LLM/skippy Contribution & PR Workflow
 
-Layer 3 of 3: read `upstream-contributing` and `mesh-llm-org` first (as files, `~/.agents/skills/<name>/SKILL.md`).
+Layer 3 of 3: read `upstream-contributing` and `mesh-llm-org` first (from installed plugin paths, or home-manager links at `~/.agents/skills/<name>/SKILL.md`).
 This skill holds only what is specific to `Mesh-LLM/skippy` and wins where they differ.
 PR and issue numbers (`#108`) refer to `Mesh-LLM/skippy` unless another repository is named.
 
@@ -21,7 +21,8 @@ and `michaelneale`.
 
 - **AI attribution:** no rule in this repo, and relay-agent co-author trailers land on main
   (e.g. `Melkor <…@buzz.gdk.so>` on 12 commits since 11-22). Our default (`mesh-llm-org`): no
-  agent trailers in commits or the squashed PR message; AI help may be stated in the PR text.
+  agent trailers in commits or the squashed PR message; do not add AI disclosure to PR text by
+  default (leave any attribution decision to Martin).
   Agent drafts, Martin reviews.
 - **No DCO sign-off**, but the PR template's **Acceptance criteria** checkbox includes an explicit
   Apache-2.0 contribution license agreement (`- [x] I agree to license my contributions under the Apache License, Version 2.0.`). Martin generally agrees to this license grant (2026-11-22), so it may be ticked on draft PRs prepared for him.

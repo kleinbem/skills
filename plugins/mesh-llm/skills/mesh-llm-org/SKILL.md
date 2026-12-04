@@ -21,7 +21,8 @@ relay attribution trailers were removed "at the maintainer's request" in Mesh-LL
 identities". Agent co-author trailers land on main in mesh-llm (#3181: `Claude …
 <noreply@anthropic.com>`) and skippy (relay agents such as `Melkor`). No other Mesh-LLM repo has
 a policy file on it. Our default stays **no agent trailers** in commits or the squashed PR
-message until the switch in `upstream-contributing` changes; AI help may be stated in the PR text.
+message until the switch in `upstream-contributing` changes; do not add AI disclosure to PR
+text by default (leave any attribution decision to Martin).
 
 ## 1. Org-wide facts
 

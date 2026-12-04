@@ -33,8 +33,8 @@ Read `~/.agents/skills/writing/SKILL.md` first for the shared input-only boundar
 
 **Title:** `<title>`
 
-```markdown
+````markdown
 <issue body>
-```
+````
 
 If anything needed for a complete issue was missing (e.g. **Version / release check**, **Reproduction**, **Expected vs actual**, or **Form/template**), list it below the code block under `**Missing from input:**`.

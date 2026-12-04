@@ -237,7 +237,7 @@ automated content, gets no trailer. Ask when unsure; every correction is another
   - State the takeaway, not the research trail: don't dump upstream file paths, internal function/error names, raw byte counts (`281326432 B` -> `268 MiB`), base SHAs (`master 8e530ebcbed9`), or `nix-instantiate` snippets into prose unless needed to locate the bug.
   - No QA checklists in comments/reviews: write `"Tested on x86_64-linux"` instead of bulleted tool logs (`nixpkgs-vet`, `ldd`, test counts).
   - No LLM framing or punctuation tells: no `"Requesting changes for two regressions..."` / `"Two issues with..."` openers, and no em-dashes (`—`).
-- Never append AI disclosure footers (e.g. `Prepared with ...`, `Assisted-by: ...`) to PR/issue comments or reviews; disclose AI assistance only on commits (`Assisted-by:`) and PR descriptions where the repo requires it.
+- Never append AI disclosure footers (e.g. `Prepared with ...`, `Assisted-by: ...`) to PR/issue comments or reviews unless the organisation or repository skill requires it; disclose AI assistance on commits (`Assisted-by:`) and PR descriptions where the repo requires it.
 - Show the real test results, most of the time: the PR body's validation and replies to review
   findings get a short summary of what ran, where, and the numbers, plus the proof run (the test
   fails on the old or a deliberately broken version). Use the independent reviewer's test data
@@ -251,7 +251,7 @@ automated content, gets no trailer. Ask when unsure; every correction is another
 
 - Clone to `~/Develop/github.com/<owner>/<repo>` with jj colocated; remotes `origin` = upstream,
   `fork` = `kleinbem/<repo>`. One jj workspace per PR branch.
-- **Rebase onto current upstream `main` right before every push and before opening**, even when the
+- **Rebase onto the project's base branch from the matrix above (defaulting to `main`, e.g. `dev` for `tauri-apps/tauri` and `quattro` for `omacom/omarchy`) right before every push and before opening**, even when the
   new commits look unrelated; rerun the affected checks and the pre-flight on the new head. Don't
   trade the rebase for a note in the PR. When main moves faster than a pre-flight (Mesh-LLM: every
   20-30 minutes), still rebase right before the push, but rerun the pre-flight only if the new

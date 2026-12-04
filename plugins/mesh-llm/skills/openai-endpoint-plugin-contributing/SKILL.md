@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Mesh-LLM/openai-endpoint-plugin contribution workflow
 
-Layer 3 of 3: read `upstream-contributing` and `mesh-llm-org` first (as files, `~/.agents/skills/<name>/SKILL.md`).
+Layer 3 of 3: read `upstream-contributing` and `mesh-llm-org` first (from installed plugin paths, or home-manager links at `~/.agents/skills/<name>/SKILL.md`).
 This skill holds only what is specific to Mesh-LLM/openai-endpoint-plugin and wins where they differ.
 
 Sources of truth: `README.md` (Compatibility, Development checks, Release Archives),
