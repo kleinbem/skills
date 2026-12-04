@@ -294,8 +294,10 @@ and rerun only after substantial changes. For buzz and buzz-app this is also ups
 ## 7. Public steps need Martin's explicit OK
 
 Opening a PR or issue, marking ready, commenting, force-pushing a reviewed PR, closing, posting
-review results: each is a separate confirmation, even inside a "continue" plan, and especially when
-new open points came up after the go-ahead. **PRs stay draft until Martin says ready.** Some
+human reviews: each is a separate confirmation, even inside a "continue" plan, and especially when
+new open points came up after the go-ahead. **PRs stay draft until Martin says ready.** Automated
+`nixpkgs-review-gha` build-result tables on ready PRs are exempt (helpful CI evidence, not prose;
+keep `post-result=false` on drafts). Some
 project skills note stricter upstream defaults (e.g. hyprwm expects human-authored texts and
 pushes); flag that to Martin and follow his explicit instruction.
 
