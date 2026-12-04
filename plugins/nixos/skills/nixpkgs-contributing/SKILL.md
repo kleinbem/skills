@@ -122,7 +122,9 @@ relevant section before acting on a rule from memory.
    Keep `post-result=false` (`--print-result`) on draft PRs so noisy WIP tables stay off the thread.
    On ready PRs (and when marking a PR ready or running `nixpkgs-review-gha` on request), use
    `-f post-result=true` by default without needing a separate OK: committers look for the build
-   report in the PR thread before merging.
+   report in the PR thread before merging. Before marking a draft PR ready, verify a
+   `nixpkgs-review` comment for the current head is already on the PR (or run `review.yml` with
+   `-f post-result=true`).
    A nixpkgs-review-gha run shows "success" even when packages failed to build; judge it with
    `scripts/review-result <run-id>` (per-system built/failed from the report, non-zero exit on
    any failure, `--wait` to block until done), never by the run status.
