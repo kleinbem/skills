@@ -19,7 +19,7 @@ description: >-
 - Watch per job (a failed matrix job), not only a run's overall status.
 - Only say "the watcher reports it" while one is actually running.
 - A watcher is a plain loop and costs no tokens while it waits:
-  `while true; do <check>; [ done ] && { echo EVENT …; break; }; sleep 300; done` as a background
+  `while true; do <check>; if <done-check>; then echo EVENT …; break; fi; sleep 300; done` as a background
   Bash call. Don't `disown` it: the notification comes from the shell ending.
 - After a green run that goes into a PR, triage the log's warnings too (see
   `nixpkgs-contributing`); watchers stop on errors only.

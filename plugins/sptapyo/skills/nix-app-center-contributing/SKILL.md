@@ -78,9 +78,11 @@ non-bot commits apart from our #37 and #38. The repo name on GitHub is `Nix-App-
   as root or deletes store paths needs tests for its error cases too.
 - Tests never touch the real system. Tests that read the environment or the data directory take
   `crate::env_lock()` first and work in their own temporary directory.
-- Trying it against a real config without risk: copy the config, and either set
-  `NIX_APP_CENTER_CONFIG_DIR=<copy>` or point `XDG_CONFIG_HOME`/`XDG_DATA_HOME` at throwaway
-  directories with a `nix-app-center/settings.json` holding `config_dir` and `host`. With
+- Trying it against a real config without risk: copy the config, and point both
+  `XDG_CONFIG_HOME` and `XDG_DATA_HOME` at throwaway directories (with a
+  `nix-app-center/settings.json` holding `config_dir` and `host`), or set
+  `NIX_APP_CENTER_CONFIG_DIR=<copy>` together with `XDG_DATA_HOME=<throwaway>`
+  so history and logs never write to `~/.local/share/nix-app-center`. With
   `NIX_APP_CENTER_CONFIG_DIR` set, the `host` and `apply_command` settings are ignored.
 - A plain `nix build path:<clone>` takes a few minutes on nixos-nvme and runs the core tests.
 
