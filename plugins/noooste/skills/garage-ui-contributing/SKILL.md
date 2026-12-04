@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Layer 3 of 3: read `upstream-contributing` and `noooste-org` first (as files,
 `~/.agents/skills/<name>/SKILL.md`). This skill holds only what is specific to garage-ui and wins
-where they differ.
+where they differ, except for the shared AI-use and human-authority rules in `upstream-contributing`.
 
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md`, `README.md`, `docs/{access-control,garage-setup}.md`,
 `config.example.yaml`, `.github/workflows/{test,frontend-test,pr-title,nix,build,release-please,chart-release}.yml`,
@@ -23,8 +23,8 @@ ship as a Docker image (docker.io) and a Helm chart; there are no release binari
 
 - **No AI policy.** `AGENTS.md` (added 2026-11-28, 0779b3a) is build and architecture guidance
   "for coding agents (Claude Code and others)", but nothing in the repo addresses AI disclosure or
-  agent attribution, and no merged PR mentions it. So: the agent drafts, Martin reviews and
-  posts. Commit trailers don't matter
+  agent attribution, and no merged PR mentions it. By default, the agent drafts and Martin reviews
+  and posts (post directly only when Martin explicitly asks). Commit trailers don't matter
   (squash merge, below); no disclosure (not required).
 - **Legal notice** (`CONTRIBUTING.md`): "you must agree that you have authored 100% of the content,
   that you have the necessary rights to the content and that the content you contribute may be
@@ -83,7 +83,7 @@ ship as a Docker image (docker.io) and a Helm chart; there are no release binari
   `nix build -L .#default`, `nix flake check` and `nixfmt --check` on PRs touching `go.mod`/`go.sum`,
   `package*.json`, `flake.*` or `nix/**`: a `go.sum` change must update `vendorHash` (the failing
   log prints it). Run `nix build .#default` before such a PR.
-- Backend CI (`test.yml`): `cd backend && swag init && go test -race -count=1 -coverprofile=../coverage.out -coverpkg=./... ./...`,
+- Backend CI (`test.yml`): `(cd backend && swag init && go test -race -count=1 -coverprofile=../coverage.out -coverpkg=./... ./...)`,
   then `bash scripts/coverage-gate.sh coverage.out`: total coverage >= 70% and >= 70% each for
   `internal/{auth,config,handlers,services}`. A backend change needs tests that keep those floors.
 - Frontend CI (`frontend-test.yml`, Node 22): `npm run lint`, `npm run build`, `npm run coverage`.
@@ -138,8 +138,9 @@ Measured 2026-11-01 (`upstream-contributing` / `contribution-skill-authoring` se
 
 ## 8. Our setup and current threads
 
-- Downstream: nixpkgs `garage-ui` (NixOS/nixpkgs#580190, ready since 2026-11-01); the fleet runs it as a container
-  on nixos-nvme (nix-presets `containers/garage-ui.nix`).
+- Downstream: nixpkgs `garage-ui` (NixOS/nixpkgs#580190, ready since 2026-11-01); the fleet
+  previously ran it as a container on nixos-nvme (`nix-presets` `containers/garage-ui.nix`), now
+  replaced by Garage's built-in admin.
 - Clone at `~/Develop/github.com/Noooste/garage-ui` (jj, `origin` upstream); fork
   `kleinbem/garage-ui` (remote `fork`). Fork PRs' CI waits for the maintainer's approval
   (`action_required`) until the first one merges (#156 merged 2026-11-18; whether later
@@ -149,16 +150,15 @@ Measured 2026-11-01 (`upstream-contributing` / `contribution-skill-authoring` se
 - Upstream now ships its own flake (section 3); its `nix/package.nix` uses the same
   `--set-default GARAGE_UI_SERVER_FRONTEND_PATH` wrapper as our nixpkgs package.
 - PRs for Noooste/garage-ui#145 (runtime frontend fallback) and Noooste/garage-ui#146
-  (`-version`) are ready locally in workspaces
-  `garage-ui.ws/frontend-fallback` and `garage-ui.ws/version-flag` (2026-11-03). They wait for the
-  maintainer to answer the issues: features need an acknowledged approach (section 0).
-- Workarounds in the nixpkgs package that want upstream changes (2026-11-01):
+  (`-version`) were prepared locally in workspaces `garage-ui.ws/frontend-fallback` and
+  `garage-ui.ws/version-flag`; both upstream issues were closed as completed without those
+  specific changes landing.
+- Packaging notes (2026-11-01):
   - The wrapper sets `GARAGE_UI_SERVER_FRONTEND_PATH`, because the frontend default is the
     CWD-relative `./frontend/dist` (`internal/routes/routes.go`), and that env var outranks a
-    config file's `server.frontend_path`. Asked for a runtime fallback to
-    `<exe dir>/../share/garage-ui`: Noooste/garage-ui#145.
-  - No `versionCheckHook`, because the binary has no `--version` flag: Noooste/garage-ui#146
-    (still none as of 2026-12-01; 3f94184 added only `--healthcheck`).
+    config file's `server.frontend_path` (upstream request #145 was closed without landing).
+  - No `versionCheckHook`, because the binary has no `--version` flag (upstream request #146
+    was closed without landing; 3f94184 added only `--healthcheck`).
 - Workarounds in the fleet container (nix-presets `containers/garage-ui.nix`, 2026-11-01):
   - Token login stays off because it is always full admin: Noooste/garage-ui#148.
   - The read-only admin token needs `GetKeyInfo`, which also reads every key's secret:

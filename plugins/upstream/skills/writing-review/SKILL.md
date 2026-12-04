@@ -33,8 +33,8 @@ Read `~/.agents/skills/writing/SKILL.md` first for the shared input-only boundar
 
 **Inline comments** (omit if none):
 - `<path>:<line>`:
-```markdown
+````markdown
 <inline comment, with optional ```suggestion``` block>
-```
+````
 
 If anything needed was missing (e.g. **Anchor** or **Severity**), list it below the output under `**Missing from input:**`.

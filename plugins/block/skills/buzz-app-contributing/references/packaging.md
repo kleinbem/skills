@@ -54,9 +54,9 @@ Paths move; recheck on every bump.
   (runs 40612213130, 40613244514).
 
 ## Releases
-- Tags: `desktop-v*` (desktop releases, no GitHub releases), `mobile-v*`, and
-  `v0.7.0-preview.N.N` per main build (these have GitHub releases, so nix-update alone picks
-  them). updateScript: `gitUpdater { rev-prefix = "desktop-v"; ignoredVersions = "-"; }` then
+- Tags: `vX.Y.Z` (current stable desktop releases, e.g. `v1.0.6`), `desktop-v*` (legacy),
+  `mobile-v*`, and `v0.7.0-preview.N.N` per main build. updateScript:
+  `gitUpdater { rev-prefix = "v"; ignoredVersions = "-"; }` then
   `nix-update --version=skip`.
 - Goose: upstream builds goose-acp from goose main (`runtime/goose-acp.json`, 12283408 at 0.7.0,
   47 commits past v1.55.0, fully contained in v1.57.0). nixpkgs bundles `goose acp` from

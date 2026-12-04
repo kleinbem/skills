@@ -55,11 +55,13 @@ description or commit message, which `AGENTS.md` (newer) overrides. What this me
   then at most one to three short paragraphs; logs, benchmarks and test commands in a `<details>`
   block; no headings, bold, emojis or long bullet lists inside a comment; PR descriptions keep the
   template sections. Link code in this repo by a permanent link (commit SHA plus line range); wrap
-  links to other projects in a named markdown link. End with `_Written with Claude Code_`. The
+  links to other projects in a named markdown link. End with `_Written with <assistant>_` naming the
+  assistant that actually did the work. The
   checker's `AI_DETECTED` notice (section 1) predates #33157; keep drafts plain, and Martin reads
   and owns every one before it goes out.
 - **Every action needs Martin's yes**, one at a time: commit, push, PR, comment, review, issue.
-  With his yes the commit carries `Assisted-by: Claude Code (<model>)` and nothing else.
+  With his yes the commit carries `Assisted-by: <assistant> (<model>)` naming the assistant that
+  actually did the work and nothing else.
 - Before writing code: the duplicate-work checks in `AGENTS.md` (issue comments, open PRs, issue
   search). If someone already works on it or it is busywork (single typo, isolated formatting),
   stop and tell Martin why ("Fail-closed"). A large change or new pattern: pause and ask him;
@@ -111,7 +113,8 @@ checklists per area (new model, ggml/backend, public API, server, Llama Chat (`u
 multimodal, tests, and a mandatory security pass). Read that skill completely for the touched area;
 for `tools/server/` and `tools/mtmd/` it requires their `README-dev.md` too. Its "Prior review
 context" step (since 2026-11) reads the review comments on recent PRs that touched the same lines
-(`git log -n 20 -- <file>`, `gh pr view <n> --comments`) and checks the diff against them. Its
+(`git log -n 20 -- <file>`, `gh pr view <n> --comments` and `gh api --paginate repos/ggml-org/llama.cpp/pulls/<n>/comments`
+for inline line comments) and checks the diff against them. Its
 output is private notes for Martin. The rules reviewers cite most:
 
 - Keep it simple: "a simpler change that does 90% of the job is often preferable to a complex one

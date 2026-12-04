@@ -99,11 +99,14 @@ when he can't review (#216).
 - Fleet: comin deploys nasbook, mac-mini, hass-pi, core-pi and orin-nano from nix-config's
   `production` branch; signature check via `sshAllowedSignersPath`.
 - Known bug (2026-11-24): comin rejects commits made by jj, because go-git v5.11.0 drops the
-  `change-id` header when re-encoding the commit for verification. go-git v5.16+ keeps extra
+  `change-id` header when re-encoding the commit for verification. go-git v5.16.3+ keeps extra
   headers (go-git/go-git#1578). Affects our `testing-<host>` canaries; production commits are
   GitHub squashes without `change-id`. Fixed on `main` by ours, #241 (go-git v5.18.0, merged
   2026-11-29 as `d57893d`), without new signature code; not in a release yet (v0.14.0 is the
-  latest), so the fleet needs a `comin` input at or past `d57893d`. The competing fix in comin's
+  latest), so the fleet needs a `comin` input at or past `d57893d` — note that revisions at or
+  past `d57893d` hit an SSH fetch regression on hosts that pin only GitHub's ed25519 host key
+  (deploy all additional verified GitHub host keys to `known_hosts` before bumping past `d57893d`,
+  or wait for the fix tracked in nlewo/comin#248). The competing fix in comin's
   own code, #216, was stalled (see section 0; its state not rechecked 2026-12-01).
 - Clone at `~/Develop/github.com/nlewo/comin` with jj, remotes `origin` and `fork`
   (`kleinbem/comin`); one workspace per PR branch in `comin.ws/`.
