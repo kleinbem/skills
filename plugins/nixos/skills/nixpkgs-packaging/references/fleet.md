@@ -26,8 +26,8 @@ hardware; checks and full builds go to GitHub runners.
   workflow defaults both darwins to `yes_sandbox_relaxed`, pass `x86_64-darwin=no` unless needed).
   It refuses unfree packages ("Refusing to evaluate … unfree license", all platforms fail in
   minutes with nothing built): push the branch and use `review.yml` on the PR for those.
-- `review.yml`: nixpkgs-review on a PR number; always `-f post-result=false` (posting is a public
-  step), `on-success=nothing`.
+- `review.yml`: nixpkgs-review on a PR number; `-f post-result=false` on draft PRs,
+  `-f post-result=true` on ready PRs, `on-success=nothing`.
 - darwin: tests with `__darwinAllowLocalNetworking` need `yes_sandbox_relaxed` (as Hydra). Run
   darwin whenever it helps; GitHub only limits parallel macOS jobs (5 on Free), waiting for a
   runner is capacity, not an error.

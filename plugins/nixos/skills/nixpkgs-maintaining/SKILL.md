@@ -74,8 +74,9 @@ Committers merge an unanswered PR after about a week, so answer each item within
 For r-ryantm's PRs and other people's updates or fixes:
 1. Read the diff and upstream's changelog between the two versions (breaking changes, new
    dependencies, licence change, a removed `updateScript` workaround that still matters).
-2. Test it with `kleinbem/nixpkgs-review-gha` `review.yml` on the PR number, `-f post-result=false`
-   (its `build`/`review` workflows get disabled by someone else now and then: check
+2. Test it with `kleinbem/nixpkgs-review-gha` `review.yml` on the PR number (`-f post-result=true` on
+   ready PRs so committers see the build report; `-f post-result=false` on drafts; its
+   `build`/`review` workflows get disabled by someone else now and then: check
    `gh workflow list --repo kleinbem/nixpkgs-review-gha --all`, enable before dispatch). Judge it with
    `../nixpkgs-contributing/scripts/review-result <run-id> --wait`, never by the run status.
    Run the binary (a real invocation, not `--help`); for a module, its NixOS test.

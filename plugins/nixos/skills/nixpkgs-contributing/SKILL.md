@@ -119,8 +119,10 @@ relevant section before acting on a rule from memory.
    - Include test derivations in the build matrix (e.g. `<attr>`, `<attr>.tests.<name>`).
    - Separate NixOS VM tests from the multi-platform matrix: run VM tests on a KVM-capable Linux builder, as fleet ARM runners lack KVM and fail on VM tests.
    - Target active platforms for the target branch (`x86_64-linux`, `aarch64-linux`, `aarch64-darwin`). For 26.05 changes specific to `x86_64-darwin`, include that platform; it was dropped in 26.11.
-   Read results with `--print-result`; posting them (`--post-result`, or a nixpkgs-review-gha
-   run that comments) is a public action that needs the submitter's explicit OK.
+   Keep `post-result=false` (`--print-result`) on draft PRs so noisy WIP tables stay off the thread.
+   On ready PRs (and when marking a PR ready or running `nixpkgs-review-gha` on request), use
+   `-f post-result=true` by default without needing a separate OK: committers look for the build
+   report in the PR thread before merging.
    A nixpkgs-review-gha run shows "success" even when packages failed to build; judge it with
    `scripts/review-result <run-id>` (per-system built/failed from the report, non-zero exit on
    any failure, `--wait` to block until done), never by the run status.
