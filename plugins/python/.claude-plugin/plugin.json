@@ -1,0 +1,7 @@
+{
+  "name": "python",
+  "description": "Idiomatic Python skills: python-best-practices (typing, data modeling, error handling, async concurrency, packaging, testing, and two-tier Ruff + pyright/mypy lints)",
+  "author": {
+    "name": "Martin Kleinberger"
+  }
+}
