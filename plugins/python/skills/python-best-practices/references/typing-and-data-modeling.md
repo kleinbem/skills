@@ -19,16 +19,17 @@ stdlib features on older interpreters:
 | 3.11 | `Self` (PEP 673), `Never` / `assert_never`, `Required` / `NotRequired` (PEP 655), `LiteralString` (PEP 675), `dataclass_transform`, `enum.StrEnum` | `typing_extensions` for all typing symbols; `enum.StrEnum` requires 3.11+ (not in `typing_extensions`) |
 | 3.12 | PEP 695 syntax (`def f[T](x: T) -> T`, `class Box[T]`, `type Alias = ...`), `@override` (PEP 698), `Unpack[TypedDict]` for `**kwargs` (PEP 692) | `TypeVar` + `typing_extensions.override` / `Unpack` |
 | 3.13 | `TypeIs` (PEP 742), `ReadOnly` on `TypedDict` (PEP 705), type-parameter defaults (PEP 696), `@warnings.deprecated` (PEP 702) | `typing_extensions` (`TypeIs`, `ReadOnly`, `TypeVar(default=...)`, `deprecated`) |
-| 3.14 | Deferred evaluation of annotations by default (PEP 649 / 749) + `annotationlib` | `from __future__ import annotations` on <3.14; drop it when `requires-python >= 3.14` |
+| 3.14 | Deferred evaluation of annotations by default (PEP 649 / 749) + `annotationlib` | `from __future__ import annotations` on <3.14; drop it on 3.14+ after checking runtime annotation consumers (reading `__annotations__` evaluates `TYPE_CHECKING`-only names unless using `annotationlib.Format.STRING`) |
 | 3.15 | `TypedDict(..., extra_items=T)` (PEP 728), `TypeForm` (PEP 747), built-in `frozendict` (PEP 814), built-in `sentinel()` (PEP 661) | `typing_extensions` for `TypedDict` `extra_items` / `TypeForm`; `frozendict` and `sentinel()` require 3.15+ |
 
 ## Variance: why read-only ABCs matter
 
 - **Invariant:** `list[T]`, `dict[K, V]`, `set[T]`. If `fn` accepts `list[Animal]`, you
   cannot pass `list[Dog]`, because `fn` could legally append a `Cat`.
-- **Covariant:** `Sequence[T]`, `Mapping[K, V]` (in `V`), `Iterable[T]`, `Iterator[T]`,
-  `collections.abc.Set[T]`, `tuple[T, ...]`, `frozendict[K, V]` (3.15+). Because they are
-  read-only, `list[Dog]` IS a valid `Sequence[Animal]`.
+- **Covariant:** `Sequence[T]`, `Mapping[K, V]` (in `V`), `frozendict[K, V]` (in `V`
+  only; `K` is invariant, 3.15+), `Iterable[T]`, `Iterator[T]`,
+  `collections.abc.Set[T]`, `tuple[T, ...]`. Because they are read-only, `list[Dog]` IS a
+  valid `Sequence[Animal]`.
 - **Contravariant:** `Callable[[Arg], Ret]` is contravariant in `Arg` and covariant in
   `Ret` — a callback expecting `Animal` can safely handle a `Dog`.
 - **Rule of thumb:** accept `Sequence` / `Mapping` / `Iterable` / `Collection` in
@@ -40,15 +41,15 @@ stdlib features on older interpreters:
 
 | Need | Best tool | Notes |
 |---|---|---|
-| Domain value object | `@dataclass(frozen=True, slots=True)` | Shallow immutability and low memory; hashable only if every field is immutable & hashable (use `tuple`, `frozenset`, or 3.15's `frozendict`, not `list`/`dict`) |
-| Immutable hashable mapping | `frozendict` (3.15+) or `MappingProxyType` | `frozendict` (PEP 814) is a built-in immutable, hashable mapping usable as dict keys or inside frozen dataclasses |
+| Domain value object | `@dataclass(frozen=True, slots=True)` | Shallow immutability and low memory; hashable only if every field is immutable & hashable (use `tuple`, `frozenset`, or 3.15's `frozendict` with hashable values, not `list`/`dict`) |
+| Immutable hashable mapping | `frozendict` (3.15+) or `tuple[tuple[K, V], ...]` (<3.15) | `frozendict` (PEP 814) is immutable, and hashable when all its values are also hashable (`frozendict(x=[])` raises `TypeError` on `hash()`); `types.MappingProxyType` is a read-only view, not hashable |
 | Stateful entity / accumulator | `@dataclass(slots=True)` | Mutate intentionally; avoid hashing (`eq=True` makes it unhashable automatically) |
 | Lightweight fixed positional tuple | `NamedTuple` | Unpacks like a tuple, zero attr-dict overhead, immutable |
 | JSON / dict shape you don't wrap | `TypedDict` (`total=True` + `NotRequired` / `ReadOnly` / `extra_items`) | Zero runtime cost; preserves plain `dict` interop (`extra_items` in 3.15+, PEP 728) |
 | Untrusted external JSON / config | `pydantic.BaseModel` or `msgspec.Struct` | Validates & coerces at the boundary: `pydantic.BaseModel` on construction; `msgspec.Struct` only via `msgspec.json.decode(..., type=...)` or `msgspec.convert(...)` (direct `MyStruct(**data)` does not validate). Convert to domain types if library-agnostic |
 | Closed set of string/int constants | `enum.StrEnum` / `enum.IntEnum` / `enum.Enum` | Exhaustive `match`, clear `repr`, no typos |
 | Small fixed keyword options | `Literal["json", "toml"]` | Avoids forcing callers to import an enum |
-| Missing-argument placeholder when `None` is valid | `sentinel("MISSING")` (3.15+) or single-member `Enum` | Built-in `sentinel()` (PEP 661) gives clean `repr`, pickle/copy identity, and type-checker support without `_MISSING = object()` hacks |
+| Missing-argument placeholder when `None` is valid | `sentinel("MISSING")` (3.15+) or single-member `Enum` | Built-in `sentinel()` (PEP 661) gives clean `repr`, copy identity, and type-checker support without `_MISSING = object()` hacks; pickle identity requires binding it under its matching name in an importable module or class scope |
 | Distinct IDs / units (zero cost) | `NewType("UserId", int)` | Static-only; wrap in frozen dataclass if runtime validation is needed |
 
 ### Dataclass best practices

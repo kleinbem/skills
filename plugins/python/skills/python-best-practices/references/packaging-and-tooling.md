@@ -28,10 +28,10 @@ my-project/
 
 Why `src/` beats flat layout: running `pytest` from the repo root won't accidentally
 import the uninstalled source tree instead of the installed package. In CI, also test
-against a non-editable wheel install and verify explicitly that the built wheel includes
-`py.typed` and any package data (`unzip -l dist/*.whl` plus tests that load resources via
-`importlib.resources` and run downstream type checks), because merely importing the wheel
-won't catch missing marker or unread data files.
+against a non-editable wheel install and verify explicitly that each built wheel includes
+`py.typed` and any package data (`for whl in dist/*.whl; do unzip -l "$whl"; done`, plus
+tests that load resources via `importlib.resources` and run downstream type checks),
+because merely importing the wheel won't catch missing marker or unread data files.
 
 ## Complete `pyproject.toml` template
 
@@ -179,8 +179,10 @@ generate and commit the adjacent lockfile with `uv lock --script script.py`.
 
 - **Applications/services:** declare direct dependencies in the `dependencies` array under
   `[project]`, lock transitives with `uv lock`, commit `uv.lock`, and install with
-  `uv sync --frozen` in containers (add `--no-editable` in CI test jobs so tests exercise
-  the installed artifact rather than importing the raw source tree).
+  `uv sync --frozen` in containers. In CI test jobs, install non-editably and preserve
+  that install when invoking tests (`uv sync --frozen --no-editable` followed by
+  `uv run --no-sync pytest`, or `uv run --frozen --no-editable pytest`) so `uv run` does
+  not silently re-sync an editable install of the raw source tree.
 - **Libraries:** declare minimal lower bounds (`"pydantic>=2.7,<3"`) only where a known
   incompatible major exists; avoid arbitrary upper bounds (`<2` on well-behaved libs) that
   cause solver conflicts for downstream apps. Put dev/lint/test tools in

@@ -62,9 +62,9 @@ Google's guide are resolved.
 - Put type-only imports that cause circular imports or slow startup inside
   `if TYPE_CHECKING:` (paired with `from __future__ import annotations` or quoted
   annotations on pre-3.14 code; Python 3.14+ evaluates annotations lazily by default via
-  PEP 649). On Python 3.15+, prefer explicit `lazy import` / `lazy from ... import ...`
-  (PEP 810) to defer heavy optional or CLI-subcommand runtime imports instead of hiding
-  `import` statements inside functions.
+  PEP 649). On Python 3.15+, prefer module-scope `lazy import` / `lazy from ... import ...`
+  (PEP 810, forbidden inside functions) to defer heavy optional or CLI-subcommand runtime
+  imports instead of hiding `import` statements inside functions.
 
 ## Formatting and layout
 

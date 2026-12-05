@@ -52,7 +52,7 @@ they report:
 ```bash
 ruff format --check .
 ruff check .
-pyright          # or: mypy --strict src tests
+pyright          # or: mypy --strict src
 pytest
 ```
 
@@ -94,8 +94,8 @@ bugs:
 | `def f[T](...)`, `class C[T]`, `type Alias = ...`, `@override`, `itertools.batched` | 3.12+ | module-level `TypeVar`, `TypeAlias`, manual chunking loops |
 | `tarfile.extractall(..., filter="data")` | 3.12+ | unfiltered `tarfile.extractall()` |
 | `typing.TypeIs`, `TypedDict` `ReadOnly`, `@warnings.deprecated` | 3.13+ | `typing.TypeGuard`, manual `DeprecationWarning` wrappers |
-| Deferred annotations by default (PEP 649), `compression.zstd`, `string.templatelib` (`t"..."`), `except A, B:`, `InterpreterPoolExecutor` | 3.14+ | `from __future__ import annotations`, third-party `zstandard`, unescaped f-strings in SQL/HTML builders |
-| `lazy import` (PEP 810), built-in `frozendict` (PEP 814), built-in `sentinel()` (PEP 661), `[*xs for xs in ...]` (PEP 798), `profiling.sampling` (Tachyon) | 3.15+ | function-local import hacks, `MappingProxyType(dict(...))`, `_MISSING = object()`, `itertools.chain` for simple flattening |
+| Deferred annotations by default (PEP 649), `compression.zstd`, `string.templatelib` (`t"..."`) with a context-aware processor, `except A, B:`, `InterpreterPoolExecutor` | 3.14+ | `from __future__ import annotations` (after checking runtime annotation readers), third-party `zstandard`, unescaped f-strings (note: a `t"..."` alone returns a `Template` and still requires an HTML sanitizer or parameterized SQL builder) |
+| Module-scope `lazy import` (PEP 810; forbidden inside functions), built-in `frozendict` (PEP 814), built-in `sentinel()` (PEP 661), `[*xs for xs in ...]` (PEP 798), `profiling.sampling` (Tachyon) | 3.15+ | function-local import workarounds, `MappingProxyType` / tuple-of-pairs workarounds, `_MISSING = object()`, `itertools.chain` for simple flattening |
 | `pathlib.Path`, `importlib.resources`, `subprocess.run`, `pyproject.toml` + `uv` + `ruff` | all | `os.path`, `pkg_resources`, `os.system`, `setup.py` + `requirements.txt` + `black`/`isort`/`flake8` |
 
 When maintaining a library with an older floor (e.g., `>=3.10`), adopt every feature up to
@@ -384,15 +384,17 @@ Follow PEP 8 (where Google's older `CapWords` method style differs, PEP 8 wins):
   - `tempfile.TemporaryDirectory()` / `NamedTemporaryFile()`, never hardcoded `/tmp/foo`.
   - For tar archives on Python 3.12+, pass `tarfile.extractall(..., filter="data")`. On
     older Python or with `zipfile`, validate both member paths and symlink/hard-link
-    targets plus extraction order (or reject links outright so a symlink cannot redirect
-    later writes outside the destination), and bound extracted size/count for untrusted
-    archives.
+    targets plus extraction order (or reject links outright, so a symlink cannot redirect
+    later writes outside the destination).
+  - For untrusted archives, bound total extracted size and member count on every Python
+    version (for both `tarfile` and `zipfile`); `filter="data"` does not enforce size or
+    count limits.
 - **Imports:** absolute imports everywhere (short relative imports are fine inside a
   package for tight siblings). No wildcard imports (`from mod import *`). Group imports as
   stdlib, third-party, first-party (Ruff `I` sorts automatically). Gate type-only imports
   that would cause cycles or heavy startup costs behind `if TYPE_CHECKING:` (Ruff `TC`),
-  and use `lazy import` (PEP 810, 3.15+) for heavy optional or CLI-subcommand runtime
-  imports.
+  and use module-scope `lazy import` (PEP 810, 3.15+; not allowed inside functions) for
+  heavy optional or CLI-subcommand runtime imports.
 - **Closure late-binding trap:** closures in loops capture the variable, not its value at
   each iteration (`[lambda: i for i in range(3)]` returns `[2, 2, 2]`; Ruff `B023`). Bind
   explicitly with `functools.partial(fn, i)` or a default argument `lambda i=i: i`.

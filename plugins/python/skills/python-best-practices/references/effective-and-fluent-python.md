@@ -37,10 +37,11 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
   reading files, paginating APIs, or transforming large streams. Callers who need a list
   can write `list(items)`; callers who only need the first match avoid wasted work and
   memory.
-- **Beware single-pass exhaustion:** an `Iterator` can only be iterated once. Even a
-  custom `Collection` is not guaranteed to return an independent iterator on every
-  `__iter__` call. If a function iterates over an input twice, either accept `Sequence[T]`
-  (or concrete `tuple`/`list`) or materialize `items = tuple(raw)` once at entry.
+- **Beware single-pass exhaustion:** an `Iterator` can only be iterated once, and even a
+  custom `Collection` or `Sequence` is not guaranteed to return an independent iterator on
+  every `__iter__` call. When a function iterates over an input twice, materialize
+  `items = tuple(raw)` once at entry (or document and require a concrete repeatable
+  container such as `tuple` or `list`).
 - **Use `yield from`** to delegate to sub-generators cleanly (and preserve `send`/`throw`
   /return values).
 - **Lean on `itertools` and `collections`:**
@@ -64,9 +65,9 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
   def open_atomic(path: Path) -> Iterator[IO[str]]:
       tmp_path: Path | None = None
       try:
-          existing_mode = stat.S_IMODE(path.stat().st_mode)
+          existing_stat = path.stat()
       except FileNotFoundError:
-          existing_mode = None
+          existing_stat = None
       try:
           with tempfile.NamedTemporaryFile(
               mode="w",
@@ -80,8 +81,13 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
               yield fh
               fh.flush()
               os.fsync(fh.fileno())
-          if existing_mode is not None:
-              os.chmod(tmp_path, existing_mode)
+          if existing_stat is not None:
+              tmp_stat = tmp_path.stat()
+              if (existing_stat.st_uid, existing_stat.st_gid) == (
+                  tmp_stat.st_uid,
+                  tmp_stat.st_gid,
+              ):
+                  os.chmod(tmp_path, stat.S_IMODE(existing_stat.st_mode))
           os.replace(tmp_path, path)
       except BaseException:
           if tmp_path is not None:
@@ -90,9 +96,12 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
   ```
   Notice `except BaseException:` followed by `raise`: cleanup runs even on
   `KeyboardInterrupt` or `CancelledError`, without swallowing the signal.
-  `NamedTemporaryFile` creates a `0o600` private file, so restoring `existing_mode`
-  preserves permissions when replacing shared-readable files (brand-new files stay
-  private unless you explicitly `chmod` them).
+  `NamedTemporaryFile` creates a `0o600` private file; this helper restores mode bits only
+  when owner UID and GID match (so replacing a file owned by another group never widens
+  group access to the writer's primary group). `existing_stat` is a pre-write snapshot and
+  does not preserve concurrent permission changes or POSIX ACLs — for multi-user,
+  cross-group, or ACL-protected files, preserve ownership/ACLs explicitly or leave the
+  file private (`0o600`).
 - Use `contextlib.ExitStack` / `AsyncExitStack` when managing a variable number of context
   managers (e.g., opening a dynamic list of files) instead of nested manual `try`/`finally`
   lists.
