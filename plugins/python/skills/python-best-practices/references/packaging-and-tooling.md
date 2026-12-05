@@ -27,8 +27,11 @@ my-project/
 ```
 
 Why `src/` beats flat layout: running `pytest` from the repo root won't accidentally
-import the uninstalled source tree instead of the built wheel (catching missing
-`py.typed`, missing package data, or stale compiled extensions).
+import the uninstalled source tree instead of the installed package. In CI, also test
+against a non-editable wheel install and verify explicitly that the built wheel includes
+`py.typed` and any package data (`unzip -l dist/*.whl` plus tests that load resources via
+`importlib.resources` and run downstream type checks), because merely importing the wheel
+won't catch missing marker or unread data files.
 
 ## Complete `pyproject.toml` template
 
@@ -120,7 +123,7 @@ exclude_also = [
     "if __name__ == .__main__.:",
     "if TYPE_CHECKING:",
     "@overload",
-    "\\.\\.\\.",
+    "^\\s*\\.\\.\\.\\s*$",
 ]
 ```
 
@@ -130,16 +133,20 @@ Add these when publishing a library consumed by external callers:
 
 1. Add an empty `src/<pkg>/py.typed` file (PEP 561) and define `__all__` in every public
    module.
-2. Extend `[tool.ruff.lint]` with `"D"` (pydocstyle), `"ANN"` (missing annotations),
-   `"TC"` (type-checking imports), `"PYI"` (stub hygiene), and `"G"` (lazy logging format):
+2. Extend `[tool.ruff.lint]` `select` with `"D"` (pydocstyle), `"ANN"` (missing
+   annotations), `"TC"` (type-checking imports), `"PYI"` (stub hygiene), and `"G"` (lazy
+   logging format), add the pydocstyle table, and update `"tests/**"` inside the existing
+   `[tool.ruff.lint.per-file-ignores]` table (keeping `"scripts/**"` — don't duplicate the
+   TOML table header):
    ```toml
    [tool.ruff.lint.pydocstyle]
    convention = "google"
 
-   [tool.ruff.lint.per-file-ignores]
-   "tests/**" = ["ANN", "D", "S101", "S105", "S106", "S310", "S603"]
+   # Inside the existing [tool.ruff.lint.per-file-ignores] table above:
+   # "tests/**" = ["ANN", "D", "S101", "S105", "S106", "S310", "S603"]
    ```
-3. Run `mypy --strict src` in CI alongside `pyright` strict:
+3. Add `"mypy>=1.13"` to `[dependency-groups]` `dev` and run `mypy --strict src` in CI
+   alongside `pyright` strict:
    ```toml
    [tool.mypy]
    python_version = "3.12"
@@ -165,11 +172,15 @@ For single-file scripts that need third-party libraries, embed inline metadata s
 # ///
 ```
 
+PEP 723 declares bounds rather than pinning exact versions; when reproducibility matters,
+generate and commit the adjacent lockfile with `uv lock --script script.py`.
+
 ## Dependency hygiene
 
-- **Applications/services:** declare direct dependencies in `[project.dependencies]`,
-  lock transitives with `uv lock`, commit `uv.lock`, and install with `uv sync --frozen`
-  in CI and containers.
+- **Applications/services:** declare direct dependencies in the `dependencies` array under
+  `[project]`, lock transitives with `uv lock`, commit `uv.lock`, and install with
+  `uv sync --frozen` in containers (add `--no-editable` in CI test jobs so tests exercise
+  the installed artifact rather than importing the raw source tree).
 - **Libraries:** declare minimal lower bounds (`"pydantic>=2.7,<3"`) only where a known
   incompatible major exists; avoid arbitrary upper bounds (`<2` on well-behaved libs) that
   cause solver conflicts for downstream apps. Put dev/lint/test tools in

@@ -34,18 +34,20 @@ which to follow and why.
   callers) follow the API-design, typing, `__all__`, and deprecation rules strictly.
   Applications and scripts should favor simplicity and directness: concrete types,
   straightforward config dataclasses, flat modules, and no speculative abstractions.
-- **Match the project's Python floor.** Check `requires-python` in `pyproject.toml` before
-  reaching for newer syntax: `X | Y` and `match` need 3.10+, `asyncio.TaskGroup` /
-  `asyncio.timeout` / `StrEnum` / `Self` need 3.11+, PEP 695 generic syntax (`def f[T]`,
-  `type Alias = ...`) and `@override` need 3.12+, `TypeIs` needs 3.13+ (or
-  `typing_extensions`).
+- **Prefer modern Python features up to the project's floor.** Always check
+  `requires-python` in `pyproject.toml` and reach for the newest idioms it unlocks rather
+  than defaulting to stale 3.8/3.9 habits. Keep Ruff's `UP` (`pyupgrade`) and `FURB`
+  (`refurb`) rules enabled with `target-version` matching `requires-python` so legacy
+  forms are caught automatically.
 - **Let the tools do the work.** `ruff format` owns formatting, `ruff check` owns lint and
   import sorting, `pyright` or `mypy` owns type safety, `pytest` owns behavior. Spend your
   attention on data modeling and clarity.
 
 ## 2. Before you hand back code
 
-Run these and fix everything they report:
+If the project defines a check command (for example a `just`, `make`, `tox`, or `nox`
+target), run it and fix everything it reports. Otherwise, run these and fix everything
+they report:
 
 ```bash
 ruff format --check .
@@ -76,16 +78,43 @@ pytest
     `pyright` strict on all public modules, and `mypy --strict` in CI so callers on
     either checker stay clean.
 
-## 3. Types and data modeling
+## 3. Prefer modern Python over legacy idioms
+
+Use the modern standard feature whenever `requires-python` allows it — newer stdlib and
+language constructs eliminate boilerplate, third-party dependencies, and whole classes of
+bugs:
+
+| Prefer (modern) | Floor | Over (legacy) |
+|---|---|---|
+| `list[T]`, `dict[K, V]`, `collections.abc.Sequence[T]` | 3.9+ | `typing.List`, `typing.Dict`, `typing.Sequence` |
+| `str.removeprefix` / `removesuffix`, `d1 \| d2` | 3.9+ | `lstrip`/`rstrip` for suffixes, `{**d1, **d2}` |
+| `X \| None`, `match`/`case`, `@dataclass(slots=True, kw_only=True)` | 3.10+ | `Optional[X]`, `Union[X, Y]`, `isinstance` chains |
+| `tomllib`, `enum.StrEnum`, `datetime.UTC`, `typing.Self`, `assert_never` | 3.11+ | `tomli`/`toml`, `class E(str, Enum)`, `timezone.utc` / `utcnow()`, bound `TypeVar` |
+| `asyncio.TaskGroup`, `asyncio.timeout`, `ExceptionGroup` / `except*` | 3.11+ | bare `asyncio.gather`, `asyncio.wait_for`, fire-and-forget tasks |
+| `def f[T](...)`, `class C[T]`, `type Alias = ...`, `@override`, `itertools.batched` | 3.12+ | module-level `TypeVar`, `TypeAlias`, manual chunking loops |
+| `tarfile.extractall(..., filter="data")` | 3.12+ | unfiltered `tarfile.extractall()` |
+| `typing.TypeIs`, `TypedDict` `ReadOnly`, `@warnings.deprecated` | 3.13+ | `typing.TypeGuard`, manual `DeprecationWarning` wrappers |
+| Deferred annotations by default (PEP 649), `compression.zstd`, `string.templatelib` (`t"..."`), `except A, B:`, `InterpreterPoolExecutor` | 3.14+ | `from __future__ import annotations`, third-party `zstandard`, unescaped f-strings in SQL/HTML builders |
+| `lazy import` (PEP 810), built-in `frozendict` (PEP 814), built-in `sentinel()` (PEP 661), `[*xs for xs in ...]` (PEP 798), `profiling.sampling` (Tachyon) | 3.15+ | function-local import hacks, `MappingProxyType(dict(...))`, `_MISSING = object()`, `itertools.chain` for simple flattening |
+| `pathlib.Path`, `importlib.resources`, `subprocess.run`, `pyproject.toml` + `uv` + `ruff` | all | `os.path`, `pkg_resources`, `os.system`, `setup.py` + `requirements.txt` + `black`/`isort`/`flake8` |
+
+When maintaining a library with an older floor (e.g., `>=3.10`), adopt every feature up to
+that floor and use `typing_extensions` for backportable typing constructs only — never
+assume `from __future__ import annotations` backports runtime behavior.
+
+## 4. Types and data modeling
 
 ### Annotate boundaries thoroughly
 
 - Annotate every function parameter and return type in application and library source
   (including `-> None`). Local variables rarely need annotations unless the inferred type
   is too narrow (`results: list[str] = []`) or too wide.
-- Use built-in generics (`list[str]`, `dict[str, int]`, `tuple[int, ...]`) and `|` unions
-  (`str | None`), not legacy `typing.List`, `typing.Dict`, or `typing.Optional` (PEP 585 /
-  PEP 604; Ruff `UP006`, `UP007`).
+- Use built-in generics (`list[str]`, `dict[str, int]`, `tuple[int, ...]`, Python 3.9+)
+  and `|` unions (`str | None`, Python 3.10+) rather than `typing.List`, `typing.Dict`, or
+  `typing.Optional` (Ruff `UP006`, `UP007`). For older floors, fall back to the `typing`
+  equivalents (`from __future__ import annotations` avoids import-time errors for
+  annotation-only uses, but does not make `list[str]` or `str | None` valid at runtime,
+  and is unnecessary on Python 3.14+ where PEP 649 defers annotations by default).
 - **Avoid `Any`.** Use `object` for an unknown value that you narrow with `isinstance` or
   a `TypeIs` guard; use `TypeVar` / `[T]` when a relationship between input and output
   types matters. When `Any` is unavoidable at a dynamic boundary (JSON, FFI), isolate it
@@ -101,7 +130,7 @@ pytest
   | `Mapping[K, V]` | `dict[K, V]` | Covariant in `V`; promises no mutation |
   | `Iterable[T]` | `list[T]` | Works with generators, sets, tuples when only iterating once |
   | `Collection[T]` | `list[T]` / `set[T]` | Needs `len()` and `in` without ordering |
-  | `AbstractSet[T]` | `set[T]` | Accepts `set`, `frozenset`, `dict.keys()` |
+  | `Set[T]` (from `collections.abc`) | `set[T]` | Accepts `set`, `frozenset`, `dict.keys()` |
   | `os.PathLike[str] \| str` | `str` (or `Path` in public libs) | Accepts `Path` and strings at library boundaries |
 
   Application internals that naturally pass `Path` or `list[Item]` everywhere can stay
@@ -111,10 +140,12 @@ pytest
 
 ### Model the domain with types
 
-- **Value objects:** `@dataclass(frozen=True, slots=True)` by default (3.10+). Immutability
-  prevents aliasing bugs, enables safe hashing, and `slots=True` cuts memory overhead and
-  catches typoed attribute assignments. Drop `frozen=True` only for genuinely stateful
-  entities.
+- **Value objects:** `@dataclass(frozen=True, slots=True)` by default (3.10+). `frozen=True`
+  prevents attribute reassignment (shallow immutability) and `slots=True` cuts memory
+  overhead and catches typoed attribute assignments. Hashability and deep immutability
+  still depend on the fields — use immutable, hashable field types (`tuple`, `frozenset`,
+  or 3.15's built-in `frozendict`) instead of `list`/`dict` when those guarantees matter.
+  Drop `frozen=True` only for genuinely stateful entities.
 - **Closed choices:** `enum.StrEnum` (3.11+) or `enum.Enum`, never bare magic strings
   scattered across `if mode == "fast":` checks. Use `Literal["a", "b"]` for small
   wire-level or keyword-argument sets where importing an enum would hurt call-site
@@ -160,7 +191,7 @@ pytest
   template-method implementation or runtime registration. Mark overrides with
   `@typing.override` (3.12+) so base-class renames fail type checking.
 
-## 4. Functions, classes, and API design
+## 5. Functions, classes, and API design
 
 ### Naming
 
@@ -221,8 +252,9 @@ Follow PEP 8 (where Google's older `CapWords` method style differs, PEP 8 wins):
   described by `Protocol`s; keep inheritance shallow (exception hierarchies, small
   framework base classes).
 - **Use `@dataclass` instead of hand-writing boilerplate** `__init__`, `__repr__`, and
-  `__eq__`. Validate invariants in `__post_init__`. Redact secrets in `__repr__`
-  (`field(repr=False)` on tokens/passwords).
+  `__eq__`. Validate invariants in `__post_init__`. Use `field(repr=False)` on
+  tokens/passwords to keep them out of generated `__repr__` (and redact explicitly for
+  `dataclasses.asdict()` or direct field logging).
 - **Keep `__eq__` and `__hash__` consistent.** Two equal objects must have the same hash,
   and a hashed object's key fields must never mutate while in a `set` or `dict`. When
   writing `__eq__` by hand, return `NotImplemented` (not `False`) for unrelated types so
@@ -258,7 +290,7 @@ Follow PEP 8 (where Google's older `CapWords` method style differs, PEP 8 wins):
 - If the module lacks tests, write characterization tests pinning current behavior before
   refactoring.
 
-## 5. Errors and exceptions
+## 6. Errors and exceptions
 
 - **Choose EAFP vs LBYL intentionally.** Python's standard style is EAFP ("easier to ask
   forgiveness than permission") for race-prone operations like file I/O, lock acquisition,
@@ -296,13 +328,16 @@ Follow PEP 8 (where Google's older `CapWords` method style differs, PEP 8 wins):
   `@contextlib.contextmanager` with `try` / `finally` over writing `__enter__`/`__exit__`
   boilerplate.
 
-## 6. Everyday idioms and pitfalls
+## 7. Everyday idioms and pitfalls
 
 - **Paths and files:** use `pathlib.Path` over `os.path` and string slicing (Ruff `PTH`).
-  Always specify `encoding="utf-8"` on `open()`, `Path.read_text()`, and
-  `Path.write_text()` (platform defaults differ, especially on Windows and minimal
-  containers; Ruff `PLW1514`). Write atomically (write temp file in the same directory,
-  `fsync` if durability matters, `os.replace`) when partial writes would corrupt state.
+  For **text-mode** I/O (`open(..., "r"/"w")`, `Path.read_text()`, `Path.write_text()`),
+  specify `encoding="utf-8"` explicitly (enforceable via Ruff preview rule `PLW1514` when
+  `preview = true`; Python 3.15 defaults to UTF-8 via PEP 686, but explicit
+  `encoding="utf-8"` keeps code portable on `<3.15`) — omit `encoding` for binary mode
+  (`"rb"`/`"wb"`). Write atomically (write a temp file in the same directory, `fsync` if
+  durability matters, preserve permissions if replacing an existing file, `os.replace`)
+  when partial writes would corrupt state.
 - **Time and dates:** always use timezone-aware datetimes: `datetime.now(UTC)` (3.11+;
   `datetime.now(timezone.utc)` on 3.10), never naive `datetime.now()` or deprecated
   `datetime.utcnow()` (Ruff `DTZ`). Measure elapsed durations and timeouts with
@@ -347,17 +382,22 @@ Follow PEP 8 (where Google's older `CapWords` method style differs, PEP 8 wins):
   - Parameterized SQL queries (`cursor.execute("SELECT ... WHERE id = ?", (uid,))`), never
     string interpolation.
   - `tempfile.TemporaryDirectory()` / `NamedTemporaryFile()`, never hardcoded `/tmp/foo`.
-  - Check `tarfile.extractall(..., filter="data")` (3.12+) or validate member paths when
-    extracting archives to prevent path traversal.
+  - For tar archives on Python 3.12+, pass `tarfile.extractall(..., filter="data")`. On
+    older Python or with `zipfile`, validate both member paths and symlink/hard-link
+    targets plus extraction order (or reject links outright so a symlink cannot redirect
+    later writes outside the destination), and bound extracted size/count for untrusted
+    archives.
 - **Imports:** absolute imports everywhere (short relative imports are fine inside a
   package for tight siblings). No wildcard imports (`from mod import *`). Group imports as
   stdlib, third-party, first-party (Ruff `I` sorts automatically). Gate type-only imports
-  that would cause cycles or heavy startup costs behind `if TYPE_CHECKING:` (Ruff `TC`).
+  that would cause cycles or heavy startup costs behind `if TYPE_CHECKING:` (Ruff `TC`),
+  and use `lazy import` (PEP 810, 3.15+) for heavy optional or CLI-subcommand runtime
+  imports.
 - **Closure late-binding trap:** closures in loops capture the variable, not its value at
   each iteration (`[lambda: i for i in range(3)]` returns `[2, 2, 2]`; Ruff `B023`). Bind
   explicitly with `functools.partial(fn, i)` or a default argument `lambda i=i: i`.
 
-## 7. Concurrency and async
+## 8. Concurrency and async
 
 Pick the concurrency primitive by workload:
 
@@ -365,8 +405,8 @@ Pick the concurrency primitive by workload:
 |---|---|
 | High-concurrency network/disk I/O | `asyncio` |
 | Blocking C/I/O libraries, moderate concurrency | `concurrent.futures.ThreadPoolExecutor` |
-| CPU-bound work under the GIL | `concurrent.futures.ProcessPoolExecutor` (or native extensions) |
-| CPU-bound work on free-threaded Python (3.13t+/3.14t+) | `ThreadPoolExecutor` with explicit locking |
+| CPU-bound work under the GIL | `ProcessPoolExecutor` or `InterpreterPoolExecutor` (3.14+, PEP 734) |
+| CPU-bound work on free-threaded Python (3.13t / 3.14t+, PEP 779) | `ThreadPoolExecutor` with explicit locking |
 
 - **Structured concurrency with `asyncio.TaskGroup`** (3.11+): prefer `async with
   asyncio.TaskGroup() as tg:` over bare `asyncio.gather` or fire-and-forget
@@ -397,7 +437,7 @@ Pick the concurrency primitive by workload:
   or `forkserver` over `fork` — forking a multithreaded process risks deadlocks (and
   Python 3.14 defaults away from `fork` on Linux for this reason).
 
-## 8. Packaging, project layout, and dependencies
+## 9. Packaging, project layout, and dependencies
 
 - **Single source of truth in `pyproject.toml`:** declare `[build-system]`, `[project]`
   (PEP 621), `requires-python`, `[dependency-groups]` (PEP 735) for dev/test/lint tools,
@@ -409,10 +449,12 @@ Pick the concurrency primitive by workload:
   the installed package (missing package data, broken entry points, or uncompiled native
   extensions).
 - **Use `uv` for environments, lockfiles, and standalone scripts.** Commit `uv.lock` for
-  applications and services so CI and production install exact versions; never commit a
-  lockfile as a hard constraint inside a library's `[project.dependencies]`. For single-file
-  utility scripts with third-party dependencies, embed PEP 723 inline script metadata
-  (`# /// script`) so `uv run script.py` runs reproducibly with no manual venv setup.
+  applications and services so CI and production install exact versions; never pin exact
+  transitive versions inside a library's `dependencies` array under `[project]`. For
+  single-file utility scripts with third-party dependencies, embed PEP 723 inline script
+  metadata (`# /// script`) so `uv run script.py` runs with no manual venv setup — and
+  when reproducible dependency versions are required, lock them with `uv lock --script`
+  and commit the adjacent lockfile.
 - **Dependency bounds:** libraries declare loose lower bounds (`"httpx>=0.27,<1"`) and
   avoid upper caps unless a known breaking major exists; applications pin via lockfile.
   Audit dependencies periodically — every runtime dependency adds install weight, version
@@ -430,7 +472,7 @@ Pick the concurrency primitive by workload:
   work, and ship `.pyi` stub files beside the compiled module so static type checkers
   validate callers.
 
-## 9. Docstrings and comments
+## 10. Docstrings and comments
 
 - Write docstrings (`"""..."""`, PEP 257) on every public module, class, function, and
   method. Start with a concise imperative one-line summary (~72 chars), followed by a
@@ -443,7 +485,7 @@ Pick the concurrency primitive by workload:
   `# TODO(issue-123): ...`, and workarounds with a link to the upstream issue. Don't leave
   commented-out code, history narratives, or redundant comments that restate the next line.
 
-## 10. Tests
+## 11. Tests
 
 - **Use `pytest` with plain `assert`.** `pytest` rewrites assertions to print full diffs
   and intermediate values; reserve `unittest.TestCase` only when a repository requires
@@ -470,10 +512,11 @@ Pick the concurrency primitive by workload:
 - **Use coverage (`pytest --cov --cov-report=term-missing`)** to spot untested error paths
   and branches, not to chase 100% with low-value getter tests.
 
-## 11. Performance, in order
+## 12. Performance, in order
 
-Design for correctness and clarity first; profile (`cProfile`, `py-spy`, `scalene`,
-`timeit`, `tracemalloc`) before optimizing. When profiling points to a hotspot:
+Design for correctness and clarity first; profile (`profiling.sampling` / Tachyon on
+3.15+, `cProfile`, `py-spy`, `scalene`, `timeit`, `tracemalloc`) before optimizing. When
+profiling points to a hotspot:
 
 1. **Fix the algorithm and data structure first:** `set` / `dict` membership (`O(1)`) over
    `list` scans (`O(n)`), `collections.deque.popleft()` over `list.pop(0)`, `bisect` or
@@ -490,22 +533,24 @@ Design for correctness and clarity first; profile (`cProfile`, `py-spy`, `scalen
    Polars, or move genuinely CPU-bound kernels to a Rust (`PyO3`/`maturin`) or Cython
    extension.
 
-## 12. Final checklist
+## 13. Final checklist
 
 Before returning Python code, confirm:
 
-- `ruff format --check .`, `ruff check .`, `pyright` (or `mypy --strict`), and `pytest`
-  are clean.
-- Every syntax feature matches `requires-python` in `pyproject.toml`.
+- The project's own check command (if defined) is clean; otherwise `ruff format --check .`,
+  `ruff check .`, `pyright` (or `mypy --strict`), and `pytest` are clean.
+- Code uses the modern Python features unlocked by `requires-python` in `pyproject.toml`
+  (and nothing newer than that floor).
 - Public functions and methods have full type annotations, no accidental `Any`, and
   read-only `Sequence` / `Mapping` / `Iterable` parameter types where appropriate.
 - No mutable default arguments; optional flags and booleans are keyword-only (`*`);
-  domains use frozen dataclasses, `StrEnum`, or discriminated unions with `assert_never`.
+  domains use frozen dataclasses (with immutable fields), `StrEnum`, or discriminated
+  unions with `assert_never`.
 - No bare `except:`, no silent `except Exception: pass`, every re-raised error uses
   `from exc` (or `from None` intentionally), and no `assert` guarding runtime input.
-- Resources use `with` / `async with` (no `__del__`); file I/O uses `Path` and explicit
-  `encoding="utf-8"`; datetimes are timezone-aware (`UTC`); subprocesses avoid
-  `shell=True`.
+- Resources use `with` / `async with` (no `__del__`); file I/O uses `Path` with explicit
+  `encoding="utf-8"` on text-mode operations (when supporting `<3.15`); datetimes are
+  timezone-aware (`UTC`); subprocesses avoid `shell=True`.
 - Async code uses `asyncio.TaskGroup` / `asyncio.timeout`, holds references to any
   detached tasks, never blocks the event loop, and never swallows `CancelledError`.
 - Public libraries define `__all__`, ship `py.typed`, keep `__init__.py` side-effect-free,
@@ -521,8 +566,9 @@ Each is a condensed digest of the authoritative sources.
 - `references/pep8-and-google-style.md` (PEP 8, PEP 20, PEP 257, Google Python Style
   Guide): naming, layout, imports, docstrings, comments, and where guides diverge.
 - `references/typing-and-data-modeling.md` (Python Typing Specification, PEPs
-  484/544/585/604/612/675/681/695/742): variance, generics, `Protocol` vs `ABC`,
-  dataclasses, `TypedDict`, `TypeIs`, `assert_never`, and `pyright` vs `mypy`.
+  484/544/585/604/612/649/661/675/681/695/728/742/747/814): variance, generics, `Protocol`
+  vs `ABC`, dataclasses, `TypedDict`, `frozendict`, `sentinel`, `TypeIs`, `assert_never`,
+  and `pyright` vs `mypy`.
 - `references/effective-and-fluent-python.md` (*Effective Python*, *Fluent Python*):
   Pythonic data model, iterators, context managers, closures, descriptors, exceptions,
   and common traps with concrete fixes.

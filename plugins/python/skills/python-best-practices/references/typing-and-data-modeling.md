@@ -1,30 +1,34 @@
 # Typing and Data Modeling (digest)
 
 Sources: Python Typing Specification (https://typing.python.org/en/latest/spec/), PEPs
-484, 544, 561, 585, 586, 589, 591, 593, 604, 612, 613, 647, 655, 673, 675, 681, 692, 695,
-696, 698, 705, and 742. Read this when designing typed APIs, generics, protocols,
-dataclasses, or configuring `pyright` and `mypy`.
+484, 544, 561, 585, 586, 589, 591, 593, 604, 612, 613, 647, 649, 655, 661, 673, 675, 681,
+692, 695, 696, 698, 702, 705, 728, 742, 747, 749, and 814. Read this when designing typed
+APIs, generics, protocols, dataclasses, or configuring `pyright` and `mypy`.
 
-## Version matrix for typing features
+## Version matrix for typing & data-modeling features
 
-Check `requires-python` in `pyproject.toml` before picking syntax:
+Check `requires-python` in `pyproject.toml` before picking syntax. Note that
+`from __future__ import annotations` only defers annotation evaluation — it does **not**
+supply runtime names, runtime generic expressions (like base classes or `isinstance`), or
+stdlib features on older interpreters:
 
-| Version | Key additions | Backport on older Python |
+| Version | Key additions | Backport / compatibility note |
 |---|---|---|
-| 3.9 | Built-in generics (`list[int]`, `collections.abc.Sequence[T]`, PEP 585), `Annotated` (PEP 593) | `from __future__ import annotations` |
-| 3.10 | Union operator `X \| Y` (PEP 604), `ParamSpec` (PEP 612), `TypeAlias`, `TypeGuard`, `@dataclass(slots=True, kw_only=True)` | `typing_extensions` / `__future__` |
-| 3.11 | `Self` (PEP 673), `Never` / `assert_never`, `Required` / `NotRequired` (PEP 655), `LiteralString` (PEP 675), `StrEnum`, `dataclass_transform` | `typing_extensions` |
-| 3.12 | PEP 695 syntax (`def f[T](x: T) -> T`, `class Box[T]`, `type Alias = ...`), `@override` (PEP 698), `Unpack[TypedDict]` for `**kwargs` (PEP 692) | `TypeVar`, `typing_extensions.override` |
-| 3.13 | `TypeIs` (PEP 742), `ReadOnly` on `TypedDict` (PEP 705), type-parameter defaults (PEP 696), `@warnings.deprecated` (PEP 702) | `typing_extensions` |
-| 3.14 | Deferred evaluation of annotations by default (PEP 649 / 749 — replaces `from __future__ import annotations`) | `from __future__ import annotations` |
+| 3.9 | Built-in generics (`list[int]`, `collections.abc.Sequence[T]`, PEP 585), `Annotated` (PEP 593) | `typing_extensions.Annotated`; runtime `list[int]` requires 3.9+ (annotations-only works on 3.8 with `__future__`) |
+| 3.10 | Union operator `X \| Y` (PEP 604), `ParamSpec` (PEP 612), `TypeAlias`, `TypeGuard`, `@dataclass(slots=True, kw_only=True)` | `typing_extensions` for `ParamSpec`, `TypeAlias`, `TypeGuard`; `slots`/`kw_only` require 3.10+ (no backport) |
+| 3.11 | `Self` (PEP 673), `Never` / `assert_never`, `Required` / `NotRequired` (PEP 655), `LiteralString` (PEP 675), `dataclass_transform`, `enum.StrEnum` | `typing_extensions` for all typing symbols; `enum.StrEnum` requires 3.11+ (not in `typing_extensions`) |
+| 3.12 | PEP 695 syntax (`def f[T](x: T) -> T`, `class Box[T]`, `type Alias = ...`), `@override` (PEP 698), `Unpack[TypedDict]` for `**kwargs` (PEP 692) | `TypeVar` + `typing_extensions.override` / `Unpack` |
+| 3.13 | `TypeIs` (PEP 742), `ReadOnly` on `TypedDict` (PEP 705), type-parameter defaults (PEP 696), `@warnings.deprecated` (PEP 702) | `typing_extensions` (`TypeIs`, `ReadOnly`, `TypeVar(default=...)`, `deprecated`) |
+| 3.14 | Deferred evaluation of annotations by default (PEP 649 / 749) + `annotationlib` | `from __future__ import annotations` on <3.14; drop it when `requires-python >= 3.14` |
+| 3.15 | `TypedDict(..., extra_items=T)` (PEP 728), `TypeForm` (PEP 747), built-in `frozendict` (PEP 814), built-in `sentinel()` (PEP 661) | `typing_extensions` for `TypedDict` `extra_items` / `TypeForm`; `frozendict` and `sentinel()` require 3.15+ |
 
 ## Variance: why read-only ABCs matter
 
 - **Invariant:** `list[T]`, `dict[K, V]`, `set[T]`. If `fn` accepts `list[Animal]`, you
   cannot pass `list[Dog]`, because `fn` could legally append a `Cat`.
 - **Covariant:** `Sequence[T]`, `Mapping[K, V]` (in `V`), `Iterable[T]`, `Iterator[T]`,
-  `AbstractSet[T]`, `tuple[T, ...]`. Because they are read-only, `list[Dog]` IS a valid
-  `Sequence[Animal]`.
+  `collections.abc.Set[T]`, `tuple[T, ...]`, `frozendict[K, V]` (3.15+). Because they are
+  read-only, `list[Dog]` IS a valid `Sequence[Animal]`.
 - **Contravariant:** `Callable[[Arg], Ret]` is contravariant in `Arg` and covariant in
   `Ret` — a callback expecting `Animal` can safely handle a `Dog`.
 - **Rule of thumb:** accept `Sequence` / `Mapping` / `Iterable` / `Collection` in
@@ -36,13 +40,15 @@ Check `requires-python` in `pyproject.toml` before picking syntax:
 
 | Need | Best tool | Notes |
 |---|---|---|
-| Domain value object | `@dataclass(frozen=True, slots=True)` | Immutable, hashable, low memory, clean `repr` |
+| Domain value object | `@dataclass(frozen=True, slots=True)` | Shallow immutability and low memory; hashable only if every field is immutable & hashable (use `tuple`, `frozenset`, or 3.15's `frozendict`, not `list`/`dict`) |
+| Immutable hashable mapping | `frozendict` (3.15+) or `MappingProxyType` | `frozendict` (PEP 814) is a built-in immutable, hashable mapping usable as dict keys or inside frozen dataclasses |
 | Stateful entity / accumulator | `@dataclass(slots=True)` | Mutate intentionally; avoid hashing (`eq=True` makes it unhashable automatically) |
 | Lightweight fixed positional tuple | `NamedTuple` | Unpacks like a tuple, zero attr-dict overhead, immutable |
-| JSON / dict shape you don't wrap | `TypedDict` (`total=True` + `NotRequired` / `ReadOnly`) | Zero runtime cost; preserves plain `dict` interop |
-| Untrusted external JSON / config | `pydantic.BaseModel` or `msgspec.Struct` | Validates & coerces at the boundary; convert to domain types if library-agnostic |
+| JSON / dict shape you don't wrap | `TypedDict` (`total=True` + `NotRequired` / `ReadOnly` / `extra_items`) | Zero runtime cost; preserves plain `dict` interop (`extra_items` in 3.15+, PEP 728) |
+| Untrusted external JSON / config | `pydantic.BaseModel` or `msgspec.Struct` | Validates & coerces at the boundary: `pydantic.BaseModel` on construction; `msgspec.Struct` only via `msgspec.json.decode(..., type=...)` or `msgspec.convert(...)` (direct `MyStruct(**data)` does not validate). Convert to domain types if library-agnostic |
 | Closed set of string/int constants | `enum.StrEnum` / `enum.IntEnum` / `enum.Enum` | Exhaustive `match`, clear `repr`, no typos |
 | Small fixed keyword options | `Literal["json", "toml"]` | Avoids forcing callers to import an enum |
+| Missing-argument placeholder when `None` is valid | `sentinel("MISSING")` (3.15+) or single-member `Enum` | Built-in `sentinel()` (PEP 661) gives clean `repr`, pickle/copy identity, and type-checker support without `_MISSING = object()` hacks |
 | Distinct IDs / units (zero cost) | `NewType("UserId", int)` | Static-only; wrap in frozen dataclass if runtime validation is needed |
 
 ### Dataclass best practices
@@ -62,7 +68,10 @@ Check `requires-python` in `pyproject.toml` before picking syntax:
           if not 1 <= self.value <= 65535:
               raise ValueError(f"port out of range: {self.value}")
   ```
-- Hide secrets from logs and tracebacks with `field(repr=False)` on tokens/passwords.
+- Use `field(repr=False)` on tokens/passwords to keep them out of generated `__repr__`
+  output — note that this only affects `__repr__` and does **not** protect values logged
+  directly or serialized via `dataclasses.asdict()`; redact explicitly (or wrap secrets in
+  a dedicated type) on those output paths.
 - Update frozen dataclasses cleanly with `dataclasses.replace(obj, field=new_val)`.
 
 ## `Protocol` vs `abc.ABC`

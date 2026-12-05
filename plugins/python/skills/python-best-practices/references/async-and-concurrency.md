@@ -1,9 +1,10 @@
 # Async and Concurrency (digest)
 
-Sources: Python `asyncio`, `concurrent.futures`, `threading`, and `multiprocessing`
-documentation, PEP 654 (`ExceptionGroup`), PEP 703 (free-threaded Python), and Ruff's
-`ASYNC` / `RUF006` rules. Read this when writing concurrent I/O, background tasks,
-thread pools, or multiprocessing code.
+Sources: Python `asyncio`, `concurrent.futures`, `concurrent.interpreters`, `threading`,
+and `multiprocessing` documentation, PEP 654 (`ExceptionGroup`), PEP 703 / PEP 779
+(free-threaded Python), PEP 734 (multiple interpreters), and Ruff's `ASYNC` / `RUF006`
+rules. Read this when writing concurrent I/O, background tasks, thread pools, or
+multiprocessing code.
 
 ## Choosing the concurrency model
 
@@ -11,8 +12,8 @@ thread pools, or multiprocessing code.
 |---|---|---|
 | Many concurrent network sockets / HTTP / DB calls | `asyncio` | Cooperative multitasking, minimal memory per task, explicit yield points (`await`) |
 | Blocking third-party SDKs, moderate I/O fan-out | `ThreadPoolExecutor` | Works with sync libraries; low overhead; no async coloring required |
-| Pure-Python CPU-bound work (standard GIL build) | `ProcessPoolExecutor` (or Rust/C extension) | Threads serialize on the GIL for Python bytecode |
-| CPU-bound work on free-threaded Python (3.13t / 3.14t) | `ThreadPoolExecutor` | Shared memory without pickling; guard shared mutable state with locks |
+| Pure-Python CPU-bound work (standard GIL build) | `ProcessPoolExecutor` or `InterpreterPoolExecutor` (3.14+) | Threads serialize on the GIL; subinterpreters (PEP 734) avoid full process-spawn overhead when isolation fits |
+| CPU-bound work on free-threaded Python (3.13t / 3.14t+) | `ThreadPoolExecutor` | Shared memory without pickling; guard shared mutable state with locks |
 
 Don't reach for `asyncio` by default if a script only makes a handful of sequential calls
 or wraps synchronous libraries — a plain `ThreadPoolExecutor` is simpler and avoids
@@ -29,13 +30,13 @@ async def fetch_all(urls: Sequence[str], client: AsyncClient) -> list[bytes]:
     return [t.result() for t in tasks]
 ```
 
-- When any task raises, `TaskGroup` cancels sibling tasks, waits for their cleanup to
-  finish, and raises an `ExceptionGroup` so no background task leaks past the `async with`
-  block.
+- When any task raises an exception other than `asyncio.CancelledError`, `TaskGroup`
+  cancels sibling tasks, waits for their cleanup to finish, and raises an `ExceptionGroup`
+  so no background task leaks past the `async with` block. (A child cancelling itself does
+  not cancel siblings or produce an `ExceptionGroup` on its own.)
 - If you only want partial results (e.g., best-effort fan-out), catch expected errors
   *inside* the worker coroutine and return a typed result/error object rather than relying
-  on `asyncio.gather(..., return_exceptions=True)` (which loses type narrowing and still
-  leaves unawaited tasks if the caller is cancelled).
+  on `asyncio.gather(..., return_exceptions=True)` (which loses type narrowing).
 
 ### Never drop references to `asyncio.create_task` (`RUF006`)
 
@@ -51,7 +52,9 @@ task.add_done_callback(background_tasks.discard)
 ```
 
 Even better, scope long-lived background tasks inside a top-level `TaskGroup` owned by
-the application's lifespan (e.g., ASGI lifespan or CLI runner).
+the application's lifespan (e.g., ASGI lifespan or CLI runner) — and signal a shutdown
+`asyncio.Event` or explicitly cancel those tasks before exiting the `async with` block,
+because normal `TaskGroup` exit waits indefinitely for still-running tasks.
 
 ### Never block the event loop (`ASYNC210`–`ASYNC251`)
 
@@ -78,6 +81,8 @@ timeouts, and other connections):
       response = await client.get(url)
   ```
   It raises standard `TimeoutError` (unified with `asyncio.TimeoutError` in 3.11+).
+  Callers supporting Python 3.10 with `asyncio.wait_for` must catch `asyncio.TimeoutError`,
+  which is not a subclass of built-in `TimeoutError` on 3.10.
 - **Respect `asyncio.CancelledError`:** `CancelledError` inherits from `BaseException`
   (since 3.8), so `except Exception:` won't catch it — but `except BaseException:` WILL.
   If you catch `CancelledError` to roll back state or log teardown, **always re-raise it**

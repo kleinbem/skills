@@ -37,10 +37,10 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
   reading files, paginating APIs, or transforming large streams. Callers who need a list
   can write `list(items)`; callers who only need the first match avoid wasted work and
   memory.
-- **Beware single-pass exhaustion:** an `Iterator` can only be iterated once. If a
-  function iterates over an input twice, either accept `Sequence[T]` / `Collection[T]`
-  (never silently exhaust an `Iterable` on pass 1 and get empty results on pass 2!) or
-  explicitly materialize `items = tuple(raw)` once at entry.
+- **Beware single-pass exhaustion:** an `Iterator` can only be iterated once. Even a
+  custom `Collection` is not guaranteed to return an independent iterator on every
+  `__iter__` call. If a function iterates over an input twice, either accept `Sequence[T]`
+  (or concrete `tuple`/`list`) or materialize `items = tuple(raw)` once at entry.
 - **Use `yield from`** to delegate to sub-generators cleanly (and preserve `send`/`throw`
   /return values).
 - **Lean on `itertools` and `collections`:**
@@ -64,6 +64,10 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
   def open_atomic(path: Path) -> Iterator[IO[str]]:
       tmp_path: Path | None = None
       try:
+          existing_mode = stat.S_IMODE(path.stat().st_mode)
+      except FileNotFoundError:
+          existing_mode = None
+      try:
           with tempfile.NamedTemporaryFile(
               mode="w",
               encoding="utf-8",
@@ -76,6 +80,8 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
               yield fh
               fh.flush()
               os.fsync(fh.fileno())
+          if existing_mode is not None:
+              os.chmod(tmp_path, existing_mode)
           os.replace(tmp_path, path)
       except BaseException:
           if tmp_path is not None:
@@ -84,6 +90,9 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
   ```
   Notice `except BaseException:` followed by `raise`: cleanup runs even on
   `KeyboardInterrupt` or `CancelledError`, without swallowing the signal.
+  `NamedTemporaryFile` creates a `0o600` private file, so restoring `existing_mode`
+  preserves permissions when replacing shared-readable files (brand-new files stay
+  private unless you explicitly `chmod` them).
 - Use `contextlib.ExitStack` / `AsyncExitStack` when managing a variable number of context
   managers (e.g., opening a dynamic list of files) instead of nested manual `try`/`finally`
   lists.
@@ -110,8 +119,10 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
   `pytest`, and `pickle` rely on).
 - **Avoid `@functools.lru_cache` on instance methods (`B019`):** the cache lives on the
   function object and stores `self` as a key, pinning every instance in memory until
-  eviction. Use `@functools.cached_property` for per-instance derived values, or cache a
-  pure module-level helper function taking only the hashable inputs.
+  eviction. Use `@functools.cached_property` on instances with a `__dict__`; on slotted
+  classes without `__dict__` (such as `@dataclass(frozen=True, slots=True)`),
+  `cached_property` raises `TypeError` — compute the value in `__post_init__`, use a
+  plain `@property`, or cache a pure module-level helper taking only hashable inputs.
 
 ## Properties, descriptors, and inheritance
 
@@ -141,8 +152,8 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
   strings, `Decimal("0.10")`, never `Decimal(0.1)`) or integer minor units (`cents: int`).
 - **`str.strip` / `lstrip` / `rstrip` take a character set, not a prefix/suffix:**
   `"testing.py".rstrip(".py")` returns `"testing"`, while `"apply.py".rstrip(".py")`
-  returns `"a"`! Always use `str.removesuffix(".py")` and `str.removeprefix("pre_")`
-  (3.9+; Ruff `B005`).
+  returns `"appl"` (and `"happy.py".rstrip(".py")` returns `"ha"`)! Always use
+  `str.removesuffix(".py")` and `str.removeprefix("pre_")` (3.9+; Ruff `B005`).
 - **`try` / `except` / `else` / `finally`:** put only the statement(s) expected to raise
   inside `try:`; put dependent success logic in `else:` so unexpected exceptions from
   follow-up code aren't accidentally caught by `except:`.
