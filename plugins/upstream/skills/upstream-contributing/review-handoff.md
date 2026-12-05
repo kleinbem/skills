@@ -42,8 +42,8 @@ Review only: don't edit, commit, push or comment anywhere. Read `upstream-contri
 **First, the mechanical checks**
 - The repo's check script, so the review spends its attention on what a script can't see:
   - nixpkgs: `nix-check-nixpkgs-pr --log <build log>` from kleinbem/nix-toolbox, run in the worktree
-  - Rust: `rust-review` (`cargo doc --no-deps` with `RUSTDOCFLAGS="-D warnings"`, `clippy::pedantic` on touched files, `cargo machete`), clean-env test (`HOME=/homeless-shelter`), `cargo mutants --in-diff` / `cargo semver-checks` (local or `mutants-semver.yml` in kleinbem/mesh-llm-ci) on new logic or public library crates, and local `revue diff <base>`
-  - Python: `ruff check` and `mypy --strict`
+  - Rust: `rust-review` (`cargo doc --no-deps` with `RUSTDOCFLAGS="-D warnings"`, `clippy::pedantic` + restriction lints `unwrap_used`/`undocumented_unsafe_blocks`/`redundant_clone`/`dbg_macro`/`todo` on touched files, `cargo machete`, `cargo llvm-cov --show-missing-lines`, `nix-check-workarounds .`), clean-env test (`HOME=/homeless-shelter`), `cargo mutants --in-diff` / `cargo semver-checks` (local or `mutants-semver.yml` in kleinbem/mesh-llm-ci) on new logic or public library crates, and local `revue diff <base>`
+  - Python: `ruff check`, `ruff format --check`, and `pyright` / `mypy --strict`
 
 **Worth checking**
 - On a second or later round: "look for what the earlier review missed", with the areas it didn't

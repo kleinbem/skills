@@ -206,11 +206,16 @@ automated content, gets no trailer. Ask when unsure; every correction is another
   1. **Language & sandbox gates:**
      - **Rust:** run `rust-review` (`~/.agents/skills/rust-review/SKILL.md`),
        `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` on touched crates,
-       `cargo clippy --all-targets -- -W clippy::pedantic` on new or touched files (triage genuine
-       idiom catches: missing docs on `pub` items, over-exposed `pub`, missing `#[must_use]` or
-       standard derives), `cargo machete` for unused dependencies, and a clean-env sandbox run
+       `cargo clippy --no-deps --all-targets -- -W clippy::pedantic` plus targeted restriction
+       lints on `--lib --bins` (`unwrap_used`, `undocumented_unsafe_blocks`,
+       `multiple_unsafe_ops_per_block`, `allow_attributes_without_reason`, `redundant_clone`,
+       `dbg_macro`, `todo`, triaging genuine catches on new or touched files), `cargo machete` for
+       unused dependencies, `cargo llvm-cov --summary-only --show-missing-lines` on touched crates
+       when adding new logic, `nix-check-workarounds .`, and a clean-env sandbox run
        (`HOME=/homeless-shelter`, unset `SSL_CERT_FILE`/`SSL_CERT_DIR`) on new or changed tests.
-     - **Python:** run `ruff check` and `mypy --strict` (configured in `pyproject.toml`).
+     - **Python:** run `ruff check` (including security/bugbear/simplify rules
+       `E,F,W,I,UP,B,SIM,RUF,S,ASYNC,BLE,DTZ,PTH,PERF,FURB,C4,PIE,RET`), `ruff format --check`,
+       and `pyright` (strict on source) or `mypy --strict` (configured in `pyproject.toml`).
   2. **Diff-scoped mutation and API checks (Rust):** on non-trivial new logic or public library
      crates, run `cargo mutants --in-diff <patch>` (locally via `nix shell nixpkgs#cargo-mutants`
      with `TMPDIR=~/.cache/cargo-mutants-tmp` so `/tmp` stays free, or on GitHub runners via
