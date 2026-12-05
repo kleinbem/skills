@@ -121,6 +121,11 @@
       "description": "Idiomatic Rust skills (adapted from morganlinton/BeautifulRust, MIT): rust-best-practices, rust-review, and rust-port"
     },
     {
+      "name": "python",
+      "source": "./plugins/python",
+      "description": "Idiomatic Python skills: python-best-practices (typing, data modeling, error handling, async concurrency, packaging, testing, and two-tier Ruff + pyright/mypy lints)"
+    },
+    {
       "name": "netbirdio",
       "source": "./plugins/netbirdio",
       "description": "NetBird organization (netbirdio/*): netbirdio-org (discussion-first triage, CLA, no attribution trailers, security, repo table), netbird-contributing"
