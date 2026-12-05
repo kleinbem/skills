@@ -355,6 +355,10 @@ merged PRs; numbers are examples):
     test, search its name: a test "from the Skippy split (#2099)" came with #1718;
   - the pre-flight ran on the exact head commit, also after a message-only amend (an identical
     tree can be shown with `git rev-parse <old>^{tree} <new>^{tree}`, but run it anyway);
+  - the layered Rust gates from `upstream-contributing` section 3 ran on the touched crates
+    (`rust-review`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`, `clippy::pedantic`,
+    `cargo machete`, clean-env `HOME=/homeless-shelter` test, `mutants-semver.yml` in
+    kleinbem/mesh-llm-ci for new logic or public APIs, and local `revue diff <base>`);
   - the body has no `TODO` left and all PR cross-links are filled in;
   - the head branch is `kleinbem/<topic>` in Mesh-LLM/mesh-llm, not on the fork (#3017 and #3018
     went out from the fork on 2026-11-11 although write access existed; their CI then needed a

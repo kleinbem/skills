@@ -40,8 +40,10 @@ Review only: don't edit, commit, push or comment anywhere. Read `upstream-contri
 - What wasn't run or tested, and why
 
 **First, the mechanical checks**
-- The repo's check script, so the review spends its attention on what a script can't see (nixpkgs:
-  `nix-check-nixpkgs-pr --log <build log>` from kleinbem/nix-toolbox, run in the worktree)
+- The repo's check script, so the review spends its attention on what a script can't see:
+  - nixpkgs: `nix-check-nixpkgs-pr --log <build log>` from kleinbem/nix-toolbox, run in the worktree
+  - Rust: `rust-review` (`cargo doc --no-deps` with `RUSTDOCFLAGS="-D warnings"`, `clippy::pedantic` on touched files, `cargo machete`), clean-env test (`HOME=/homeless-shelter`), `cargo mutants --in-diff` / `cargo semver-checks` (local or `mutants-semver.yml` in kleinbem/mesh-llm-ci) on new logic or public library crates, and local `revue diff <base>`
+  - Python: `ruff check` and `mypy --strict`
 
 **Worth checking**
 - On a second or later round: "look for what the earlier review missed", with the areas it didn't
