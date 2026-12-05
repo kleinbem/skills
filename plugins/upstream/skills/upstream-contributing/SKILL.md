@@ -200,6 +200,26 @@ automated content, gets no trailer. Ask when unsure; every correction is another
   in the same file cancel out. The summary lists the head's other findings in the touched files
   (kleinbem/mesh-llm-ci#20): check those lines by hand. A change to features, a macro or a shared
   type can move findings into untouched files too; then go through the collapsed full list.
+- **Layered quality checks before the independent review:** run the fast mechanical layers first,
+  so the fresh review session spends its attention on design, invariants and missed edge cases
+  rather than lint or API hygiene:
+  1. **Language & sandbox gates:**
+     - **Rust:** run `rust-review` (`~/.agents/skills/rust-review/SKILL.md`),
+       `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` on touched crates,
+       `cargo clippy --all-targets -- -W clippy::pedantic` on new or touched files (triage genuine
+       idiom catches: missing docs on `pub` items, over-exposed `pub`, missing `#[must_use]` or
+       standard derives), `cargo machete` for unused dependencies, and a clean-env sandbox run
+       (`HOME=/homeless-shelter`, unset `SSL_CERT_FILE`/`SSL_CERT_DIR`) on new or changed tests.
+     - **Python:** run `ruff check` and `mypy --strict` (configured in `pyproject.toml`).
+  2. **Diff-scoped mutation and API checks (Rust):** on non-trivial new logic or public library
+     crates, run `cargo mutants --in-diff <patch>` (locally via `nix shell nixpkgs#cargo-mutants`
+     with `TMPDIR=~/.cache/cargo-mutants-tmp` so `/tmp` stays free, or on GitHub runners via
+     `mutants-semver.yml` in kleinbem/mesh-llm-ci) to catch weak assertions, and run
+     `cargo semver-checks` (via `mutants-semver.yml`) when changing public items of a library crate.
+  3. **Local `revue` pass:** before spending a CodeRabbit slot or opening ready, run
+     `revue diff <base>` (`nix run github:kleinbem-dev/revue -- diff <base>`, or from the local
+     checkout) against the merge base so two-pass Semgrep + multi-provider review catches
+     cross-platform and spec edge cases locally.
 
 ## 4. Texts: commits, PR body, comments
 
@@ -276,8 +296,10 @@ automated content, gets no trailer. Ask when unsure; every correction is another
 
 Before a PR goes ready (or, if it already is, before its first human review), a fresh session
 reviews it on the default model: the fresh context makes it independent, not another model. The
-author session is blind to its own choices. Reviews cost token budget, so run one before opening
-and rerun only after substantial changes. For buzz and buzz-app this is also upstream's rule
+author session is blind to its own choices. Reviews cost token budget, so run the layered quality
+checks from section 3 (`rust-review`/linters, `mutants-semver` where applicable, and local
+`revue diff`) first, then run one independent review before opening and rerun only after
+substantial changes. For buzz and buzz-app this is also upstream's rule
 (`AGENTS.md`: an agent review ran and its blockers were fixed or declined).
 - The author session writes a handoff from the template `review-handoff.md` next to this skill
   (`~/.agents/skills/upstream-contributing/review-handoff.md`) to
