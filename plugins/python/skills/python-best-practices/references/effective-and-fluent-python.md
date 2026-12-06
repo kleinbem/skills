@@ -65,9 +65,12 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
   def open_atomic(path: Path) -> Iterator[IO[str]]:
       tmp_path: Path | None = None
       try:
-          existing_stat = path.stat()
+          existing_stat = path.lstat()
       except FileNotFoundError:
           existing_stat = None
+      else:
+          if stat.S_ISLNK(existing_stat.st_mode):
+              raise ValueError(f"refusing to atomically replace symlink: {path}")
       try:
           with tempfile.NamedTemporaryFile(
               mode="w",
@@ -79,8 +82,9 @@ inventing ad-hoc `.size()`, `.get_item()`, or `.to_string()` methods:
           ) as fh:
               tmp_path = Path(fh.name)
               yield fh
-              fh.flush()
-              os.fsync(fh.fileno())
+              if not fh.closed:
+                  fh.flush()
+                  os.fsync(fh.fileno())
           if existing_stat is not None:
               tmp_stat = tmp_path.stat()
               if (existing_stat.st_uid, existing_stat.st_gid) == (
