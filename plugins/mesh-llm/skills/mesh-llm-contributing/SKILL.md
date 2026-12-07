@@ -87,6 +87,12 @@ merged PRs; numbers are examples):
   Replacing a user's file keeps its access: its mode on Unix, and on Windows its DACL, which a
   temporary file renamed over it doesn't carry (it inherits the directory's ACL); set and verify
   it through the temporary file's handle before writing, or leave the file alone (#2684).
+  Append-only file sinks (`mesh-llm-events/src/audit.rs`, capture logs) open with
+  `O_NOFOLLOW | O_NONBLOCK` on Unix and `FILE_FLAG_OPEN_REPARSE_POINT` on Windows, check
+  `is_file()` and owner-only permissions (`mode() & 0o077 == 0` on Unix) on the opened handle
+  (since `mode(0o600)` applies only on creation), hold an OS lock (`File::lock()`) across length
+  measurement, write, and `set_len` rollback, and document private-directory and Windows DACL
+  inheritance requirements (#3298).
 - **Protocol and wire changes:** keep them additive (new fields, subprotocol feature strings),
   test a mixed mesh with an older release, and say whether a protocol version bump is needed
   (#2285, #2299, #2316).
@@ -99,7 +105,9 @@ merged PRs; numbers are examples):
   pass in the bare Linux lane without extra environment (#2364); every PR of a stack is green at
   its own merge point (#2359, #2374). A gate (a setting that turns something off) needs a test
   that the gated work really doesn't happen, not only that the value parses: pass the request
-  in as a closure so the test can make it panic (#2446).
+  in as a closure so the test can make it panic (#2446). A child test helper invoked via
+  `current_exe()` is marked `#[ignore = "..."]` and selected by the parent with
+  `--ignored --exact` and explicit temp paths, never gated only by an inherited env flag (#3298).
 - **Clean build environments** (as of 2026-10-31): distributions run the whole suite in a clean
   environment with only the declared build dependencies, often on busy machines. Check every new
   or changed test against these; each came up as its own PR or issue (several still open):
@@ -396,6 +404,11 @@ merged PRs; numbers are examples):
     sandbox on x86_64-linux, aarch64-linux and aarch64-darwin (#2939: the darwin sandbox refused
     `/bin/sleep`, which runners never show). When more runs make a result more
     certain (repeats under load, more platforms), run them.
+  - **Signal propagation and backpressure:** trace every upstream flag a new consumer relies on
+    (e.g. `finish_reason == "length"` truncation, non-blank text after `strip_thinking`) back to
+    its producer rather than assuming an intermediate struct populates it; reserve bounded queue
+    permits before building or cloning payloads, and move owned buffers into result metadata after
+    the last borrow ends (#3298).
 - The human submitter reviews the change before it is opened. Never claim review or testing in
   their name that they did not do.
 - PRs here open non-draft, so the independent review (`upstream-contributing`, section 6) runs

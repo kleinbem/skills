@@ -63,6 +63,16 @@ Work through these in order. The first two categories are where real bugs live.
   disagrees with `Eq`. These silently corrupt `BTreeMap`, `HashMap`, `sort`, and `dedup`.
 - Lock hazards: a `MutexGuard` held across `.await` or returned to a caller, user
   closures called under a lock, or a poisoned lock recovered with `into_inner`.
+- File sinks and cross-process state: an append-only or private file opened without
+  `O_NOFOLLOW | O_NONBLOCK` on Unix (a FIFO or device node blocks `spawn_blocking` threads
+  across shutdown) or `FILE_FLAG_OPEN_REPARSE_POINT` on Windows; relying on
+  `OpenOptions::mode(0o600)` without checking `file.metadata()` (`is_file()` and
+  `mode() & 0o077 == 0`) on the opened handle (pre-existing or rotated files keep loose
+  modes); or guarding multi-writer appends and `set_len` rollbacks only with an in-process
+  `Mutex` instead of an OS file lock (`File::lock()`).
+- Signal provenance and backpressure: assuming an intermediate struct field (e.g. a
+  truncation flag or post-strip text) is populated without tracing every upstream producer,
+  or building and cloning large payloads before reserving a bounded queue/semaphore permit.
 - ECS bugs in Bevy code: two queries that can reach the same component mutably (a
   B0001 panic on the first frame), systems that read each other's results with no
   order between them, and deferred `Commands` read back before they apply.
@@ -112,6 +122,9 @@ Work through these in order. The first two categories are where real bugs live.
 - Missing `# Errors`, `# Panics`, or `# Safety` sections where they apply.
 - Doc examples that use `unwrap()` instead of `?`.
 - Logic with no tests, or tests that only restate constants.
+- Self-exec child test helpers (`Command::new(std::env::current_exe())`) gated only by an
+  environment variable instead of `#[ignore = "..."]` + `--ignored --exact`, allowing an
+  inherited builder env var to trigger side effects during a normal `cargo test`.
 
 The `rust-best-practices` skill and its `references/` folder hold the full rules and their
 reasoning. If it is installed, read the relevant reference when a finding needs a rule

@@ -309,7 +309,12 @@ substantial changes. For buzz and buzz-app this is also upstream's rule
 - The author session writes a handoff from the template `review-handoff.md` next to this skill
   (`~/.agents/skills/upstream-contributing/review-handoff.md`) to
   `~/.cache/<repo>-<N>-review-handoff.md`, and gives Martin the prompt at its end. Martin starts
-  the review session.
+  the review session. `revue diff` and bot reviews (CodeRabbit) are mechanical pre-layers, never a
+  substitute: do not propose marking a draft ready (or opening a non-draft PR) until the handoff
+  exists and a fresh-session review has run (Mesh-LLM/mesh-llm#3298).
+- When a point fix for an earlier review changes the mechanism (e.g. switching `append(true)` to
+  `write(true) + seek`), re-audit the new mechanism across process, permission, and platform
+  boundaries instead of treating the finding as closed.
 - The reviewer only reads: no edit, commit, push or comment. It checks against the sources of
   truth in the checkout, the repository skill's "Review checklist", the PR body, and every fix
   from earlier rounds.
