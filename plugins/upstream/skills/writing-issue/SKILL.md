@@ -1,6 +1,9 @@
 ---
 name: writing-issue
-description: Pure input-to-output GitHub issue writer for bug reports and feature requests. Takes facts (symptom or problem, repro steps, versions/environment, logs, workaround, form/template) or a draft issue and writes a concise, human-sounding issue title and body from that input alone. Does not read code, other skills, or other issues.
+description: >-
+  Pure input-to-output GitHub issue writer for bug reports and feature requests. Takes facts
+  (symptom, repro, versions, logs, workaround, template) or a draft and writes a concise, human-
+  sounding title and body. Does not read code, other skills or other issues.
 ---
 
 # Writing an issue

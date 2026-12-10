@@ -1,6 +1,10 @@
 ---
 name: upstream-contributing
-description: Load before any issue, pull request, review reply, comment or patch for a repository outside kleinbem/* (nixpkgs and other NixOS repos, block/*, aaif-goose/goose, Mesh-LLM, ggml-org/llama.cpp or any other project). It routes to the organization and repository skills (read them as files), runs the first-contact procedure for a new repo, and holds the shared workflow (search first, verify, rebase, draft until Martin says ready, an independent review before ready, his voice, bot reviews, refresh the repo skill before opening a PR, carry fixes downstream).
+description: >-
+  Load before any issue, PR, review reply, comment or patch for a repo outside kleinbem/*
+  (nixpkgs, block/*, goose, Mesh-LLM, llama.cpp, any other). Routes to the org and repo skills
+  and holds the shared workflow: search first, verify, rebase, draft until Martin says ready,
+  his voice.
 ---
 
 # Contributing upstream: the router and the shared workflow

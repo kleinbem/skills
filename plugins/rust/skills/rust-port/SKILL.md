@@ -1,13 +1,9 @@
 ---
 name: rust-port
 description: >-
-  Port code from C, C++, Python, Go, JavaScript, or TypeScript into idiomatic Rust that
-  keeps the original behavior: ownership instead of manual memory, Result instead of error
-  codes and exceptions, enums instead of flag ints and magic strings, and tests that prove
-  the port matches. Use this whenever the user asks to port, translate, convert, migrate,
-  or rewrite code in Rust ("rewrite this in Rust", "what would this look like in Rust",
-  "move this module to Rust"), even if they don't say "port". Pairs with the
-  rust-best-practices skill, which covers the target code's style.
+  Port C, C++, Python, Go, JavaScript or TypeScript code to idiomatic Rust with the same
+  behavior, plus tests proving it matches. Use whenever asked to port, translate, convert,
+  migrate or rewrite code in Rust, even without the word "port".
 ---
 
 # Rust port

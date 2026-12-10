@@ -1,12 +1,10 @@
 ---
 name: agent-ops
 description: >-
-  How an agent runs long work in the kleinbem fleet: watching builds and CI so
-  failures are reported unasked, polling without rate limits or YubiKey
-  popups, local build priority on nixos-nvme, waiting productively, shell
-  traps, answering CodeRabbit so PRs merge, and verifying with real builds.
-  Load before starting builds, CI runs, background jobs or waits, and after
-  opening a kleinbem PR.
+  Running long work in the kleinbem fleet: watching builds and CI, polling without rate limits
+  or YubiKey popups, build priority on nixos-nvme, answering CodeRabbit, verifying with real
+  builds. Load before builds, CI runs, background jobs or waits, and after opening a kleinbem
+  PR.
 ---
 # Running long work in the kleinbem fleet
 

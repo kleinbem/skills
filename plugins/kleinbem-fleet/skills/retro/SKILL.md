@@ -1,11 +1,9 @@
 ---
 name: retro
 description: >-
-  Post-session or post-PR retrospective in the kleinbem fleet: turn human
-  corrections, CodeRabbit catches, and CI surprises into minimal updates to
-  AGENTS.md, docs/adr/, docs/glossary.md, skills, or automated checks so the
-  same mistake is not repeated. Load when asked to run a retro or after a PR
-  needed heavy steering.
+  Post-session or post-PR retrospective in the kleinbem fleet: turn corrections, CodeRabbit
+  catches and CI surprises into updates to AGENTS.md, ADRs, glossary, skills or checks. Load
+  when asked for a retro or after a PR needed heavy steering.
 ---
 # Post-PR and post-session retro
 

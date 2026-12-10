@@ -3,6 +3,8 @@
 
 - every SKILL.md has YAML frontmatter with `name` (= its directory) and a
   `description`
+- a model-invoked skill's description fits in DESCRIPTION_MAX characters:
+  it is listed in every agent turn, the SKILL.md body only loads on use
 - organization and repository skills (`*-org`, `*-contributing`, except the
   always-loaded `upstream-contributing`) are manual:
   `disable-model-invocation: true`
@@ -20,6 +22,8 @@ import sys
 from pathlib import Path
 
 import yaml
+
+DESCRIPTION_MAX = 300
 
 root = Path(__file__).resolve().parent.parent
 errors: list[str] = []
@@ -49,6 +53,9 @@ for md in sorted(root.glob("plugins/*/skills/*/SKILL.md")):
     manual = name and re.search(r"-(org|contributing)$", name) and name != "upstream-contributing"
     if manual and fm.get("disable-model-invocation") is not True:
         err(md, "organization/repository skill needs disable-model-invocation: true")
+    desc_len = len(" ".join(str(fm.get("description", "")).split()))
+    if fm.get("disable-model-invocation") is not True and desc_len > DESCRIPTION_MAX:
+        err(md, f"description is {desc_len} characters, max {DESCRIPTION_MAX}: move detail into the body")
     if name:
         skills[name] = md.parent
 
