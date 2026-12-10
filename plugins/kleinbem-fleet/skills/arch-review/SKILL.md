@@ -4,6 +4,7 @@ description: >-
   Architecture review for kleinbem app repos: glossary and ADRs, jj hotspots, shallow modules,
   duplicated logic, coupled tests, deep-module consolidation with merge-danger triage. Load
   before major refactors or when an app repo feels cluttered.
+disable-model-invocation: true
 ---
 # Architecture and domain-alignment review
 
