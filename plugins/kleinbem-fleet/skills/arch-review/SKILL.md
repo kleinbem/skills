@@ -1,11 +1,9 @@
 ---
 name: arch-review
 description: >-
-  Strategic architecture and domain-alignment review for kleinbem app repos:
-  check docs/glossary.md and docs/adr/, scan recent jj hotspots for shallow
-  modules, duplicated logic, or implementation-coupled tests, and propose
-  deep-module consolidations with merge-danger triage. Load before major
-  refactors or when an app repo feels cluttered.
+  Architecture review for kleinbem app repos: glossary and ADRs, jj hotspots, shallow modules,
+  duplicated logic, coupled tests, deep-module consolidation with merge-danger triage. Load
+  before major refactors or when an app repo feels cluttered.
 ---
 # Architecture and domain-alignment review
 

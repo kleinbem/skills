@@ -90,6 +90,9 @@ organization skill (`<org>-org`) and the repository skill (`<repo>-contributing`
 manual skills (`disable-model-invocation: true`): out of every session's context, run with
 `/<name>` or read by the agent as files. One plugin per GitHub organization.
 
+Every other skill's description sits in each agent's context on every turn, so CI caps it at
+300 characters: what the skill does and when to load it. Detail goes in the body.
+
 ## Install in Claude Code
 
 ```

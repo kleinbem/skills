@@ -1,14 +1,9 @@
 ---
 name: python-best-practices
 description: >-
-  Write idiomatic, robust, maintainable Python. Use this skill whenever you write, review,
-  refactor, debug, or explain Python code: packages, modules, functions, classes,
-  dataclasses, protocols, type annotations, error handling, async or concurrent code,
-  pyproject.toml, tests, or docstrings. Trigger on any mention of Python, pyproject.toml,
-  .py files, pytest, ruff, pyright, mypy, uv, typing, asyncio, or dataclasses, even when
-  the user does not ask for "best practices" or "idiomatic" code. Synthesized from PEP 8 &
-  PEP 20, the Google Python Style Guide, Effective Python, Fluent Python, the Python
-  Typing Specification, and the Python Packaging User Guide.
+  Idiomatic, robust Python. Use whenever you write, review, refactor, debug or explain Python,
+  even unasked: .py files, pyproject.toml, typing, dataclasses, asyncio, error handling, tests,
+  pytest, ruff, pyright, mypy, uv.
 ---
 
 # Python best practices
