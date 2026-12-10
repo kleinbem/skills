@@ -4,6 +4,7 @@ description: >-
   Post-session or post-PR retrospective in the kleinbem fleet: turn corrections, CodeRabbit
   catches and CI surprises into updates to AGENTS.md, ADRs, glossary, skills or checks. Load
   when asked for a retro or after a PR needed heavy steering.
+disable-model-invocation: true
 ---
 # Post-PR and post-session retro
 

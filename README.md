@@ -76,8 +76,8 @@ Agent skills from the kleinbem workspace, as a Claude Code plugin marketplace.
 | `kleinbem-fleet` | `kleinbem-fleet` | Orientation for the kleinbem NixOS + OpenWrt fleet workspace |
 | `kleinbem-fleet` | `agent-ops` | Long-running work: watching builds and CI, polling without rate limits or YubiKey popups, waiting productively |
 | `kleinbem-fleet` | `jj-workflow` | jj in the fleet: workspaces for concurrent agents, pushing, bookmarks, rebasing PRs with bot commits, signing |
-| `kleinbem-fleet` | `retro` | Post-session or post-PR retrospective: route corrections and CodeRabbit catches into AGENTS.md, ADRs, glossary, skills, or checks |
-| `kleinbem-fleet` | `arch-review` | Strategic architecture and domain-alignment review: glossary/ADRs, hotspot scan for deep modules, boundary tests, merge-danger triage |
+| `kleinbem-fleet` | `retro` | Manual (`/retro`). Post-session or post-PR retrospective: route corrections and CodeRabbit catches into AGENTS.md, ADRs, glossary, skills, or checks |
+| `kleinbem-fleet` | `arch-review` | Manual (`/arch-review`). Strategic architecture and domain-alignment review: glossary/ADRs, hotspot scan for deep modules, boundary tests, merge-danger triage |
 | `kleinbem-fleet` | `steward-findings` | Triaging and fixing CodeRabbit proactive review findings from `coderabbit-steward` via its Bearer API and rolling `cr-findings` issues |
 | `matepad-pro` | `matepad-pro` | Operations, diagnostics, headless APK management, and reverse tunnels for Huawei MatePad Pro |
 | `rust` | `rust-best-practices` | Idiomatic, robust, maintainable Rust (ownership, API design, error handling, two-tier Clippy lints; adapted from morganlinton/BeautifulRust) |
@@ -90,8 +90,11 @@ organization skill (`<org>-org`) and the repository skill (`<repo>-contributing`
 manual skills (`disable-model-invocation: true`): out of every session's context, run with
 `/<name>` or read by the agent as files. One plugin per GitHub organization.
 
-Every other skill's description sits in each agent's context on every turn, so CI caps it at
-300 characters: what the skill does and when to load it. Detail goes in the body.
+A skill that only runs when someone asks for it (a retro, an architecture review) is manual
+too. Keep model invocation only where the agent must load the skill on its own, including
+skills a timer or routine loads by name (`steward-findings`): manual skills can't be loaded
+with the Skill tool. Every model-invoked skill's description sits in each agent's context on
+every turn, so CI caps it at 300 characters: what the skill does and when to load it.
 
 ## Install in Claude Code
 
