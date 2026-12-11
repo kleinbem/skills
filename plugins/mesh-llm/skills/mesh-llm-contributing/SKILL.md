@@ -19,7 +19,8 @@ for the touched area before acting; the project moves fast (several merges a day
 merges from 2026-11-01 to 12-01:
 `git log --since=2026-11-01 --first-parent --format=%s origin/main | grep -c '(#[0-9]*)$'`).
 Summary as of 2026-11-01; commits, CI parity and test environment refreshed 2026-11-18; build,
-CI and attribution rechecked 2026-12-01 after Skippy left the repository (#3193).
+CI and attribution rechecked 2026-12-01 after Skippy left the repository (#3193); CI lanes and
+pre-flight rechecked 2026-12-11.
 
 ## 0. Before the first edit (do these, in order)
 1. Read root `AGENTS.md`, `mesh/AGENTS.md` and `.github/instructions/pr.instructions.md`.
@@ -266,14 +267,12 @@ merged PRs; numbers are examples):
 - Pre-flight check on GitHub's runners instead of the workstation, before opening the PR and
   before every push to its branch (so upstream's CI isn't spent on a failing head): push the head
   to a `preflight-*` branch on the fork and run upstream's own commands there.
-  **Since #3193 (2026-11-28) `check.yml` in kleinbem/mesh-llm-ci is stale:** it builds upstream's
-  `xtask` planner and checks, which no longer exist on main. Until it is adapted, use `run.yml`
-  per platform with what `ci.yml` runs: `just lint` (Linux), `just test-rust --locked
-  --no-fail-fast` (`-f platform=linux|macos|windows`), `just test-ui` for console changes
-  (`gh workflow run run.yml -R kleinbem/mesh-llm-ci -f repo=kleinbem/mesh-llm -f ref=<full sha>
-  -f platform=<p> -f script='…'`). Upstream's jobs now all run on GitHub-hosted runners
-  (`manage-ci`), so dispatching `ci.yml` itself on the fork (`workflow_dispatch`) may also work;
-  not tried yet. A 503 "Egress is over the account limit" from sccache is GitHub's cache
+  `check.yml` in kleinbem/mesh-llm-ci mirrors `ci.yml`'s lanes (kleinbem/mesh-llm-ci#32,
+  2026-12-11) with the checkout's own setup action and `just` recipes:
+  `gh workflow run check.yml -R kleinbem/mesh-llm-ci -f ref=<full sha>` (`-f lanes=rust` for Lint
+  and Test only, `-f packages='…'`/`-f filter=…` to narrow the Test rows). It doesn't mirror a
+  `Skippy-Ref:` override or the `PR / …` gates; its Resolve summary lists `ci.yml`'s jobs, so a
+  new upstream lane shows up there. `run.yml` stays for one-off scripts on one platform. A 503 "Egress is over the account limit" from sccache is GitHub's cache
   service, not the change: rerun the failed job later. Take the full SHA from git or the API
   (`gh pr view <N> --json headRefOid`), never type or complete it. CI runs current stable
   (`dtolnay/rust-toolchain` stable) on every row; match it.
@@ -378,7 +377,10 @@ merged PRs; numbers are examples):
   - **Sibling sites:** grep the whole repo for the construct you replace (e.g. `Client::builder()`)
     and for every producer and consumer of a changed format; list the sites and their count in
     Fix, and why any stay (#2577 missed two local clients, #2755 the validator, #2303 three Bash
-    sites).
+    sites). Plugin endpoint models get their descriptor metadata in two places:
+    `Node::plugin_inference_descriptors` (`mesh/announcements.rs`: gossip, MoA candidates) and
+    `models/discovery.rs::collect_local` (the `/mesh/v1/models` catalog); a size added only to the
+    first reached MoA but not the catalog, which only a live run showed (2026-12-11).
   - **Platforms:** code behind `cfg` is gated exactly like its callers, and Clippy `-D warnings`
     runs for the macOS and Windows targets of the touched crates, not only Linux (#2939:
     `dead_code` on Windows). Shell arrays expand as `${a[@]+"${a[@]}"}`, and a changed script's
@@ -419,9 +421,10 @@ Source: `.github/AGENTS.md`, `.agents/skills/manage-ci/SKILL.md` (both short sin
 `.github/workflows/ci.yml`.
 - Since #3193 (2026-11-28) one plain workflow, `ci.yml`, runs everything on every PR, with no
   planner: `Lint` (`just lint`, Linux), `Test (<os>)` (`just test-rust --locked --no-fail-fast` on
-  Linux, macOS, Windows), `Console` (`just test-ui`), `Public website`, `Inference smoke (CPU)`
-  (Linux, real completion and a two-node mesh) and `CPU host smoke` (macOS, Windows x64 and
-  ARM64), all on GitHub-hosted runners. The five required checks keep their names
+  Linux, macOS, Windows), `Console` (`just test-ui`), `Dependency advisories` (`just deny`, since
+  #3271), `Public website`, `Inference smoke (CPU)` (Linux, real completion, a two-node mesh and,
+  since #3261, a model split across two serving nodes) and `CPU host smoke` (macOS, Windows x64
+  and ARM64), all on GitHub-hosted runners. The five required checks keep their names
   (`PR / Quality|Linux|macOS|Windows|Website`) and aggregate these jobs. The old planner's
   skipped platform rows (`macOS=skipped` on #2672) can't happen any more.
 - **`Skippy-Ref:`** (#3224): a standalone line `Skippy-Ref: pull/<N>` (or branch, tag, full SHA)

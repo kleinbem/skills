@@ -63,7 +63,7 @@ text by default (leave any attribution decision to Martin).
 
 | Repo | Repository skill | Notes |
 |---|---|---|
-| Mesh-LLM/mesh-llm | `mesh-llm-contributing` | Martin has write access since 2026-11-01 (PR branches upstream, `kleinbem/<topic>`); pre-flight CI in kleinbem/mesh-llm-ci (`check.yml` stale since #3193; use `run.yml`) |
+| Mesh-LLM/mesh-llm | `mesh-llm-contributing` | Martin has write access since 2026-11-01 (PR branches upstream, `kleinbem/<topic>`); pre-flight CI in kleinbem/mesh-llm-ci (`check.yml` mirrors `ci.yml`'s lanes since kleinbem/mesh-llm-ci#32) |
 | Mesh-LLM/skippy | `skippy-contributing` | Skippy inference runtime, CLI, `llama.cpp` patch queue; public fork PRs need workflow approval and must pass the `PR checks` acceptance-criteria gate |
 | Mesh-LLM/mesh-packaging | `mesh-packaging-contributing` | repackages release archives only (deb, Arch, OCI, Homebrew, npm); bundle contents are fixed in mesh-llm |
 | Mesh-LLM/mesh-llm-python-sdk | `mesh-llm-python-sdk-contributing` | dormant since the SDK moved into mesh-llm (`mesh/sdk/python`, 2026-11-14); send SDK changes to mesh-llm |
