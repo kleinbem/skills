@@ -45,6 +45,12 @@ packaging are on gitlab.archlinux.org. As of 2026-10-22.
   (security.archlinux.org).
 - **From the AUR to `extra`:** a Package Maintainer adopts a package; votes, a compatible license
   and clean packaging count. Precedent for our area: `extra/ollama` (split package by svenstaro).
+- **AUR registration is closed** (checked 2026-12-12; aur.archlinux.org/register: "paused while
+  we deal with a wave of automated account creation", no manual queue, requests on the lists
+  aren't answered). Closed since the malicious-packages incident of 2026-06-12, except for a
+  short reopening that was paused again by October. Existing accounts work normally. Reopening
+  is announced on aur-general and archlinux.org/news. The page sits behind Anubis, so `curl`
+  can't read it: open it in a browser.
 
 ## 2. Repositories
 

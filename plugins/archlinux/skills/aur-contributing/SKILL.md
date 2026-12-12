@@ -106,33 +106,68 @@ directly, and "packages that violate the rules may be deleted without warning".
 - Automated updates are allowed at your own risk; they don't replace manual checks
   (license, dependencies), and malfunctioning accounts and their packages may be removed.
 
-## 7. What the history shows (2026-10-22)
+## 7. What the history shows (2026-12-12)
 
 - AUR `mesh-llm`, `mesh-llm-vulkan`, `mesh-llm-cuda`, `mesh-llm-rocm`: maintainer luciddream
-  (George Sofianos), no co-maintainers, 0 votes, no comments; commits like `update: 0.78.1`
-  within days of each release since 2026-08 (`git log` of the AUR repos).
-- The packages build `target/debug` (CPU), drop the GPU runtimes the build produces, use the
-  network in `build()`, and ship 4 conflicting packages, `x86_64` only.
+  (George Sofianos, on GitHub and the Mesh-LLM Discord `sofiageo`, one merged
+  Mesh-LLM/mesh-llm PR #2089; not an upstream maintainer), no co-maintainers, 0 votes, no
+  comments; `mesh-llm` follows each release within days (0.81.0-1 on 2026-12-11), the backend
+  packages stopped at 0.79.0.
+- His 0.81 `mesh-llm` runs `just build`: it downloads the pinned Skippy runtime in `build()`, builds
+  the debug profile and installs only `target/debug/mesh-llm`. The runtime isn't packaged, so
+  mesh-llm downloads it per user on first start. Also: license `Apache-2.0` (upstream:
+  `Apache-2.0 OR MIT`), `patchelf` in `depends`, no `check()`, `x86_64` only.
+- 2026-12-11 on Discord, he asked whether the backend packages can go; Virgile-pct confirmed:
+  one package is enough, since mesh-llm downloads the runtime for the backend. He named offline
+  installs, with `MESH_LLM_NATIVE_RUNTIME_BUNDLE_DIR`, as the only reason to keep them.
 - Rerun: `curl -s "https://aur.archlinux.org/rpc/v5/info?arg[]=mesh-llm&arg[]=mesh-llm-cuda"`,
-  `git clone https://aur.archlinux.org/<pkg>.git` (read-only clones need no account).
+  `curl -s 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=mesh-llm'`,
+  `git clone https://aur.archlinux.org/<pkg>.git` (read-only, no account needed).
 
 ## 8. Our setup and current threads
 
 - kleinbem/aur-packages (public, 0BSD) holds our PKGBUILDs; the AUR stays where users install.
-- Martin's AUR account: not created yet (key and account first, see section 0).
-- **mesh-llm:** goal is co-maintaining the four packages with luciddream, restructured as one
-  `pkgbase=mesh-llm` split package like `extra/ollama`, runtimes built from source and installed
-  to `/usr/lib/mesh-llm/native-runtimes/`. Build it on the 0.79 release; lessons from the nixpkgs
-  packaging apply (`skippy-native-runtime`). Survey and the draft message to George: Obsidian
-  `Projects/Buzz nixpkgs/Drafts/mesh-llm-arch-aur-plan.md`.
-  - Skippy moves to its own repo with its own releases (announced 2026-11-19). A split package
-    shares one `pkgver`, so the plan becomes two PKGBUILDs: `skippy` (runtimes, CLI) and
-    `mesh-llm` depending on the exact runtime version it loads. Update the Obsidian plan before
-    contacting George.
-  - It relies on the unversioned `<prefix>/lib/mesh-llm/native-runtimes/`, which both binaries
-    search (`skippy-runtime-install/src/discovery.rs`). Selection matches the runtime against
-    Skippy's `RUNTIME_VERSION` compiled into the binary, not the MeshLLM version (`mesh_version`
-    is a legacy manifest field), so `mesh-llm` depends on `skippy=<that RUNTIME_VERSION>`.
+- Martin's AUR account: not usable (2026-12-12). He mentions an old account he can't get into,
+  and registration is closed (`archlinux-org`). Until that changes, anything we publish goes
+  through an existing maintainer.
+- **mesh-llm (since 0.81.0, kleinbem/aur-packages#16):** the layout follows the Skippy repo split
+  (mesh-llm 0.81.0 has no `skippy/`; the runtime and the `skippy` CLI come from Mesh-LLM/skippy,
+  and mesh-llm pins a Skippy release in `scripts/skippy-pin.sh`):
+  - pkgbase `mesh-llm`: only the binary, release build, `depends` on
+    `skippy-native-runtime=<pin>`; `prepare()` fails if the pin differs from `_skippy`.
+  - pkgbase `skippy`: `skippy`, `skippy-native-runtime` (CPU), `skippy-native-runtime-vulkan`;
+    pkgbases `skippy-native-runtime-cuda` and `-rocm` on their own (x86_64 only). All are built from the
+    Skippy tag with its pinned llama.cpp (`bNNNNN` tag of `llama_cpp/upstream.txt`) and
+    whisper.cpp; `prepare()` checks both pins.
+  - Runtimes install to `/usr/lib/skippy/native-runtimes/`, which both binaries search relative
+    to their own location (`<prefix>/lib/skippy/native-runtimes`, Skippy
+    `crates/skippy-runtime-install/src/discovery.rs`); `/usr/lib/mesh-llm/native-runtimes/` is no
+    longer searched. The runtime release is the Skippy workspace version, so every pin keys on
+    `skippy-native-runtime`: GPU runtimes conflict with `skippy-native-runtime<>$pkgver`.
+  - `just build mesh-llm` builds `skippy` first and installs it in the container
+    (`scripts/local-deps.sh`), since `makepkg --syncdeps` can't get it from the Arch repos.
+  - CI durations on GitHub runners: `skippy` ~30 min, CUDA ~2h40, ROCm ~1h40.
+  - On a bump: read the Skippy pin from mesh-llm's `scripts/skippy-pin.sh` and bump the three
+    Skippy pkgbases to it.
+- **Skippy build gotchas** (`scripts/package-native-runtime.sh --build`):
+  - `WHISPER_WORKDIR` must already be a clean checkout at the pin: point it at makepkg's
+    `$srcdir/whisper.cpp`. Skippy only clones from `WHISPER_UPSTREAM_URL` when `WHISPER_WORKDIR` is unset.
+  - `SKIPPY_NATIVE_RUNTIME_ARCHIVE=0` stops the release tarball.
+  - Skippy dedups library aliases itself (`native-library-aliases.py`), so no symlink fix-up.
+  - `env -u SOURCE_DATE_EPOCH` stays: ggml turns every x86 SIMD option off when it's set, which
+    makepkg does (tracking: Mesh-LLM/mesh-llm#2691; upstream fixes #2920 and Skippy#249 were
+    closed 2026-11-28 pending a generic design).
+  - `skippy runtime list` has no `--json`; use the global `--output json`. `mesh-llm runtime list
+    --json` exists.
+  - Expected namcap warnings (0.80.13 build): runtime libraries "unstripped" (`!strip` on
+    purpose: `manifest.json` checksums every file), `skippy` "Dependency may not be needed
+    (skippy-native-runtime)" (it's loaded with dlopen, so namcap can't see it), and "Unused shared
+    library ld-linux" on `usr/bin/skippy`. Anything else is new.
+  - The GPU pkgbases need no cargo: the scripts only call cargo for the model package tool, and
+    `--no-model-package-tool` skips it.
+- **Contact with George** goes through the Mesh-LLM Discord (no AUR account for comments). Draft
+  2026-12-12: a reply to his thread offering kleinbem/aur-packages (release build, packaged
+  runtimes, CI), then a DM; co-maintainership once registration reopens.
 
 ## Review checklist
 The AUR has no PRs: this review runs before Martin pushes (`upstream-contributing`, section 6).
