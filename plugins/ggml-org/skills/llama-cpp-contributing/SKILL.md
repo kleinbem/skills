@@ -147,6 +147,12 @@ output is private notes for Martin. The rules reviewers cite most:
   request JSON, grammars, templates or regexes needs its own depth bound in the function itself
   (`COMMON_RECURSIVE_LIMIT`, `JINJA_RECURSIVE_LIMIT`, `GRAMMAR_RECURSIVE_LIMIT`), a blocking
   finding since #31153.
+- Model tensors in the public API: names in `tensors_by_name` are not unique. A tied output weight
+  (`TENSOR_DUPLICATED`) in another buffer type than `token_embd` gets a second tensor that is also
+  named `token_embd.weight`. Qwen3-0.6B on Vulkan with `-ngl 99` has one in `Vulkan0` and one in
+  `Vulkan_Host`. A by-name getter returns whichever comes first, so expose an index and let the
+  caller check `t->buffer`. The old `llama_get_model_tensor(model, name)` was removed in #10784
+  (#32951).
 
 ## 3. Building and testing on NixOS
 
@@ -155,11 +161,24 @@ output is private notes for Martin. The rules reviewers cite most:
   package needs `allowUnfree`. A Jetson example (`cudaCapabilities = [ "7.2" ]`) is in the flake's
   comments.
 - Plain CMake inside a shell: `nix shell nixpkgs#cmake nixpkgs#ninja nixpkgs#gcc nixpkgs#pkg-config`
-  (add `nixpkgs#shaderc nixpkgs#vulkan-headers nixpkgs#vulkan-loader` for Vulkan), then
-  `cmake -B build -DGGML_NATIVE=OFF` and `cmake --build build -j`; tests with `ctest --test-dir
-  build`. Take the configure flags from nixpkgs' `llama-cpp` package when a backend is involved.
+  (add `nixpkgs#shaderc` for Vulkan), then `cmake -B build -DGGML_NATIVE=OFF` and
+  `cmake --build build -j`; tests with `ctest --test-dir build`. Take the configure flags from
+  nixpkgs' `llama-cpp` package when a backend is involved. `nix shell` doesn't set CMake's search
+  path, so `find_package(Vulkan)` fails: pass the store paths, with
+  `VH=$(nix build --no-link --print-out-paths nixpkgs#vulkan-headers)` and
+  `VL=$(nix build --no-link --print-out-paths nixpkgs#vulkan-loader)`, as
+  `-DGGML_VULKAN=ON -DVulkan_INCLUDE_DIR=$VH/include -DVulkan_LIBRARY=$VL/lib/libvulkan.so`. Use a
+  separate build dir (`build-vk`); `/build*` is gitignored.
+- After a rebase, rebuild every target you run. A test binary from the old base, run against the
+  new `libllama`, segfaulted in `test-kv-cache` (#32951); after a rebuild it passed. The local
+  `ctest -L behavior` also needs the tools and `mtmd` enabled (`test-chat` includes `mtmd.h`), and
+  `torch` for the Python behavior tests (`test-kv-cache-scales`, `test-conversion-fp8`). Without
+  them these tests fail for reasons unrelated to the change: name them as not run, don't count
+  them as passed.
 - The full CI locally: `bash ./ci/run.sh ./tmp/results ./tmp/mnt` (CPU), `GG_BUILD_CUDA=1` for
   CUDA (`ci/README.md`); heavy, run it on the workstation one at a time.
+- nixpkgs' `editorconfig-checker` is v4 and reports 58 indentation findings in an unchanged
+  `include/llama.h`. CI pins v3.0.3, so check only the lines you changed.
 - Checks CI runs on every PR besides the builds: `editorconfig-checker` (v3.0.3), `flake8` with
   `flake8-no-print` and a Python type check for Python changes, and the model naming check
   (`src/llama-model.cpp` arch, class and `src/models/<name>.cpp` must match). C/C++ and CMake
@@ -197,6 +216,10 @@ output is private notes for Martin. The rules reviewers cite most:
   Martin confirms before `gh pr create` (section 0).
 - Keep "Allow edits by maintainers" on; maintainers push to contributor branches.
 - A stale PR gets attention again by rebasing it onto current `master`.
+- Fork CI waits for a maintainer while Martin has no merged PR. After every push, all nine
+  workflows show `action_required` and only the two labeler bots run (#32951, 2026-12-14). Don't
+  hold a reply until CI passes: post it after the local checks. A watcher on
+  `repos/ggml-org/llama.cpp/actions/runs?head_sha=<sha>` sees when the runs get approved.
 - Labels: maintainers set `merge ready` (fast merge without two independent reviews), the
   `draft` label converts a PR to draft, backend and area labels (`Nvidia GPU`, `Vulkan`, `server`,
   `nix`, `python`, `ggml`, `model`), and `Review Complexity : Low/Medium/High`.
