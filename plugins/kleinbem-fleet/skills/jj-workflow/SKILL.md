@@ -64,6 +64,13 @@ Every repo is jj colocated with git. Use jj, raw git only to rescue.
     the parent's whole diff folded in (2026-10-27: 1,112 added lines instead of 250). After any
     rewrite of the parent, check `jj log -r 'conflicts()'` and the follow-up's `jj diff --stat`;
     repair with `jj duplicate <last good commit> -d <new parent head>`, then rerun its pre-flight.
+  - Updating an upstream PR branch on the fork: run `jj bookmark track <b>@fork` before you
+    rewrite the commit. An untracked remote bookmark is immutable (`builtin_immutable_heads()`);
+    once tracked, the commit can be rewritten without `--ignore-immutable` and `<b>` follows it.
+    If you track only after the rewrite, `<b>` is conflicted and the old commit comes back as a
+    divergent copy. Fix it with `jj bookmark set <b> -r <new commit id> --allow-backwards` and
+    `jj git push --remote fork -b <b>`. Once `<b>@fork` shows the new commit, remove the old copy
+    with `jj abandon <old commit id>` (ggml-org/llama.cpp#32951).
 
 ## Rebasing kleinbem PR branches
 
