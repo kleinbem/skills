@@ -12,8 +12,8 @@ Strategic check against tactical "vibe-coded" drift in application repos (not ne
 
 ## 1. Ground in domain docs first
 
-- Check `AGENTS.md`, `docs/glossary.md`, and `docs/adr/` if present.
-- If `docs/glossary.md` or `docs/adr/` doesn't exist yet in an active app repo, don't generate a whole-repo doc up front—mint terms and record hard-to-reverse decisions only for the hotspot you're touching.
+- Check `AGENTS.md`, `GLOSSARY.md`, and `docs/adr/` if present.
+- If `GLOSSARY.md` or `docs/adr/` doesn't exist yet in an active app repo, don't generate a whole-repo doc up front—mint terms and record hard-to-reverse decisions only for the hotspot you're touching.
 - Flag places where UI, backend, database, and prompts use different names for the same entity.
 
 ## 2. Scan recent hotspots
