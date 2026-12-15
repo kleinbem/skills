@@ -108,9 +108,10 @@ fn contact_damage(player: Single<(Entity, &Position), With<Player>>) {
 ```
 
 **Commands on an entity that may be gone.** A command on an entity that was despawned
-earlier in the frame is an error when it applies, and the default handler panics. Guard
-against despawning twice (two hits killing the same enemy in one frame), or use
-`try_insert` and `try_despawn` when the entity may already be gone.
+earlier in the frame is an error when it applies. For `insert` it reaches the fallback
+handler, which panics; `despawn` and `remove` only log a warning (two hits killing the
+same enemy in one frame). Use `try_insert`, `try_despawn` and `try_remove` when the entity
+may already be gone: they ignore the error and stay silent.
 
 **Messages are read once per reader.** Each `MessageReader` sees a message once. A
 reader that runs before the writer in a frame sees that message in the next frame, so

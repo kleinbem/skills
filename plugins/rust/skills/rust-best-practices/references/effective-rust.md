@@ -59,7 +59,8 @@ The book targets Rust 1.70 to 1.76; anything it calls "upcoming" has long since 
     them; hand-implement only where the derived behavior is wrong. Skip `Clone` for
     unique-access resources and secret key material; `Copy` only when a bitwise copy is
     valid and fast. Pair `Eq` with `PartialEq` (not for floats), keep `Hash` consistent
-    with `Eq`, never ship `PartialOrd` without a matching `Ord`.
+    with `Eq`, never ship `PartialOrd` without a matching `Ord` when a total order exists
+    (a float wrapper has none).
 11. **Implement `Drop` for RAII patterns.** Any type holding a resource that must be
     released (file descriptor, lock, raw memory) implements `Drop`. Scope guards with
     blocks so locks are not held longer than needed. `drop` can't return an error, so
@@ -80,8 +81,9 @@ The book targets Rust 1.70 to 1.76; anything it calls "upcoming" has long since 
 14. **Understand lifetimes.** A reference may not outlive its referent. Elision covers
     a single input reference lending to the output, and methods lending `&self`'s
     lifetime. Otherwise name them. A struct holding a reference needs a lifetime that
-    propagates to every container, so prefer owning data. `'static` is for globals or
-    deliberately leaked data (`Box::leak`).
+    propagates to every container, so prefer owning data. A `&'static` reference is for
+    globals or deliberately leaked data (`Box::leak`); a `T: 'static` bound only rules out
+    non-static borrows, so an owned `String` satisfies it.
 15. **Understand the borrow checker.** Any number of `&T` or exactly one `&mut T`, never
     both, and non-lexical lifetimes end a reference at its last use. Coping tactics:
     extend a temporary with a named `let` or shorten with a block; split a complex
