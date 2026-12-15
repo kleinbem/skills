@@ -60,7 +60,7 @@ The book targets Rust 1.70 to 1.76; anything it calls "upcoming" has long since 
     unique-access resources and secret key material; `Copy` only when a bitwise copy is
     valid and fast. Pair `Eq` with `PartialEq` (not for floats), keep `Hash` consistent
     with `Eq`, never ship `PartialOrd` without a matching `Ord` when a total order exists
-    (a float wrapper has none).
+    (plain float comparison has none: NaN).
 11. **Implement `Drop` for RAII patterns.** Any type holding a resource that must be
     released (file descriptor, lock, raw memory) implements `Drop`. Scope guards with
     blocks so locks are not held longer than needed. `drop` can't return an error, so
