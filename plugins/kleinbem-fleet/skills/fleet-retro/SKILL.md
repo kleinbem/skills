@@ -1,5 +1,5 @@
 ---
-name: retro
+name: fleet-retro
 description: >-
   Post-session or post-PR retrospective in the kleinbem fleet: turn corrections, CodeRabbit
   catches and CI surprises into updates to AGENTS.md, ADRs, glossary, skills or checks. Load
@@ -29,7 +29,7 @@ Prefer deterministic enforcement over prose:
 | Deterministic rule (formatting, lint, structural check) | CI / `just check` / lint script | Automate it; don't rely on prose |
 | Repo-specific gotcha, build/test command, or convention | Repo `AGENTS.md` | 1–3 lines, present-tense why/how |
 | Hard-to-reverse choice or rejected alternative | Repo `docs/adr/NNN-<slug>.md` | Short: context, decision, rejected options |
-| Domain term drift across DB / API / UI / prompts | Repo `docs/glossary.md` | Canonical term + where it maps |
+| Domain term drift across DB / API / UI / prompts | Repo `GLOSSARY.md` | Canonical term + where it maps |
 | Fleet-wide workflow or upstream repo pattern | `kleinbem/skills` (`plugins/*/skills/*/SKILL.md`) | Update existing skill; keep it concise |
 
 ## 3. Keep edits tight

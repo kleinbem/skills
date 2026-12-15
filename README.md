@@ -76,7 +76,7 @@ Agent skills from the kleinbem workspace, as a Claude Code plugin marketplace.
 | `kleinbem-fleet` | `kleinbem-fleet` | Orientation for the kleinbem NixOS + OpenWrt fleet workspace |
 | `kleinbem-fleet` | `agent-ops` | Long-running work: watching builds and CI, polling without rate limits or YubiKey popups, waiting productively |
 | `kleinbem-fleet` | `jj-workflow` | jj in the fleet: workspaces for concurrent agents, pushing, bookmarks, rebasing PRs with bot commits, signing |
-| `kleinbem-fleet` | `retro` | Manual (`/retro`). Post-session or post-PR retrospective: route corrections and CodeRabbit catches into AGENTS.md, ADRs, glossary, skills, or checks |
+| `kleinbem-fleet` | `fleet-retro` | Manual (`/fleet-retro`). Post-session or post-PR retrospective: route corrections and CodeRabbit catches into AGENTS.md, ADRs, glossary, skills, or checks |
 | `kleinbem-fleet` | `arch-review` | Manual (`/arch-review`). Strategic architecture and domain-alignment review: glossary/ADRs, hotspot scan for deep modules, boundary tests, merge-danger triage |
 | `kleinbem-fleet` | `steward-findings` | Triaging and fixing CodeRabbit proactive review findings from `coderabbit-steward` via its Bearer API and rolling `cr-findings` issues |
 | `matepad-pro` | `matepad-pro` | Operations, diagnostics, headless APK management, and reverse tunnels for Huawei MatePad Pro |
@@ -95,6 +95,10 @@ too. Keep model invocation only where the agent must load the skill on its own, 
 skills a timer or routine loads by name (`steward-findings`): manual skills can't be loaded
 with the Skill tool. Every model-invoked skill's description sits in each agent's context on
 every turn, so CI caps it at 300 characters: what the skill does and when to load it.
+
+nix-config links [mattpocock/skills](https://github.com/mattpocock/skills) into the same flat
+skill directories under its own names, and fails the build on a duplicate. A fleet skill with a
+generic name therefore gets a prefix (`fleet-retro`), never the upstream one.
 
 ## Install in Claude Code
 
