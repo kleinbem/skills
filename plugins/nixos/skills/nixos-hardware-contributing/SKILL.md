@@ -47,7 +47,8 @@ most Pi changes and reviews Pi PRs, but can't merge. Slow: outside PRs take days
 
 - Search: `gh search issues --include-prs --repo NixOS/nixos-hardware <terms>`; search the option
   or file name (`kernelPatches`, `configtxt`, `dtbSrc`), not only the symptom. Open PRs touching
-  the same files: `gh pr list -R NixOS/nixos-hardware --state open --json number,title,files`.
+  the same files: `gh pr list -R NixOS/nixos-hardware --state open --limit 500 --json number,title,files`
+  (without `--limit`, gh returns only the newest 30 of about 150 open PRs).
 - Credit earlier work: issues often carry the fix in a comment (#1745's second comment) or a
   workaround in another PR's thread (#1923).
 - doronbehar declines changes that only wrap what users can already do: #1993 (gpio-fan overlay,

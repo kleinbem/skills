@@ -100,7 +100,7 @@ relevant section before acting on a rule from memory.
 - **Minimal derivation interfaces**: do not invent bespoke package arguments (`databaseDrivers`, `features`) unless actively required by in-tree callers; use standard `tags` or `buildFeatures` lists.
 
 ## 3. Pre-push gate
-1. **Mechanical gate**: run `nix-check-nixpkgs-pr --pr-body <body-file> --drvs-against <last pushed head>` (kleinbem/nix-toolbox, on `PATH` in the workspace shell).
+1. **Mechanical gate**: run `nix-check-nixpkgs-pr --pr-body <body-file> --drvs-against <last pushed head>` (kleinbem/nix-toolbox, on `PATH` in the workspace shell). Before the first push there is no pushed head: leave `--drvs-against` out (it only reports whether tests must rerun, and nothing was tested yet).
    It executes the full mechanical verification in one pass:
    - `nixfmt --check` on changed `.nix` files;
    - `./ci/nixpkgs-vet.sh` structural check against the base revision;
@@ -204,8 +204,9 @@ Practical notes:
 - A test suite that fails fast hides the next failure. Find them all in one pass with a
   `nix-shell -A <attr>` replay of the build and `cargo test --no-fail-fast` (or the equivalent).
 - A fresh nixpkgs worktree has its tracked symlinks as plain files (`/etc/gitconfig` sets
-  `core.symlinks = false`), and treefmt's editorconfig check fails on them. Restore them:
-  `git ls-files -s | awk '$1==120000{print $4}' | while read f; do rm "$f"; git -c core.symlinks=true checkout -- "$f"; done`.
+  `core.symlinks = false`), and treefmt's editorconfig check fails on them. Restore them
+  (a symlink with an uncommitted change is left alone):
+  `git ls-files -s | awk '$1==120000{print $4}' | while read f; do git diff --quiet -- "$f" || continue; rm "$f"; git -c core.symlinks=true checkout -- "$f"; done`.
 - Before dropping a workaround because "the upstream fix merged", grep the source at the new pin
   for every path that still needs it, or build once without it. A fix covers the path its PR
   names, not every path with the same symptom (#571722: #2492 fixed `serve`, two

@@ -40,8 +40,10 @@ code may need `Borrow` or `AsRef`.
 
 **Finalisation in destructors.** Rust has no `finally`; put cleanup in a `Drop` impl on a
 guard bound to a named variable (`let _exit = Guard;`). It runs on early `?` returns and
-on unwinding. `let _ = ..` drops immediately. Destructors can be skipped by an abort, an
-infinite loop, or a panic during unwinding, so don't rely on them for essential work.
+on unwinding. `let _ = make_guard();` drops the new value immediately (`let _ = guard;`
+does not release an existing binding; use `drop(guard)`). Destructors can be skipped by an
+abort, an infinite loop, or a panic during unwinding, so don't rely on them for essential
+work.
 
 **`mem::take` and `mem::replace`.** Move a field out of a `&mut` value by swapping in a
 placeholder instead of cloning. `take` uses `Default` (an empty `String` doesn't

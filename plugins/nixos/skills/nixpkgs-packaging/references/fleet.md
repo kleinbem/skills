@@ -53,7 +53,8 @@ hardware; checks and full builds go to GitHub runners.
   Fix from the evidence in one round instead of one guess per hour-long run.
 - `upterm=true` opens an SSH shell on the runner after the build (review-gha#3), but only a
   person with the actor's GitHub key can join it; agents use the evidence bundle.
-- Judge a run with `../nixpkgs-contributing/scripts/review-result <run-id> [--wait]`, never by
+- Judge a run with the `nixpkgs-contributing` skill's `scripts/review-result <run-id> [--wait]`
+  (on a fleet host `~/.agents/skills/nixpkgs-contributing/scripts/review-result`), never by
   its status. It reads `review.yml`'s reports and, for `build.yml` runs (no report; `nix build
   --keep-going` fails the job), each job's conclusion and the derivations that failed. aarch64 runs no VM tests (no KVM on GitHub's ARM runners).
 - A job ends at GitHub's 6 h limit; multi-variant packages (CPU+Vulkan+CUDA+ROCm) don't fit on
