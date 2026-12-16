@@ -35,12 +35,15 @@ the report. They catch the mechanical issues, which leaves you free for design.
 
 ```bash
 cargo fmt --check
-cargo clippy --all-targets --all-features -- -W clippy::pedantic  # or per supported feature set if mutually exclusive
+cargo clippy --all-targets --all-features  # or per supported feature set if mutually exclusive
+cargo clippy --all-targets --all-features -- -W clippy::pedantic  # second pass, advisory; same per-feature-set rule
 cargo test
 ```
 
 Don't paste raw clippy output. Group repeated warnings into one finding, and skip pedantic
-lints that don't matter for this code. If the tools aren't available, say so in the report
+lints that don't matter for this code. `-W` on the command line overrides the crate's own lint
+levels, so the plain pass is the one that respects them: a hit only the pedantic pass reports is
+advisory, and one the crate explicitly allows (`[lints]` or `#[allow]`) is dropped. If the tools aren't available, say so in the report
 and review by reading.
 
 ## 3. What to look for, in priority order

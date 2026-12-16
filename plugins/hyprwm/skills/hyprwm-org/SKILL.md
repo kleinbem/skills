@@ -51,5 +51,5 @@ Sources of truth: `hyprwm/.github` (`policies/AI_USAGE.md`, `vouch/VOUCHED.td`, 
 | hyprwm/aquamarine | `aquamarine-contributing` | Light C++ rendering backend library for Wayland and DRM sessions |
 | hyprwm/Hyprland | `hyprland-contributing` | Dynamic tiling Wayland compositor |
 | hyprwm/hyprland-plugins | `hyprbars-contributing` | Official plugins repository (including hyprbars titlebar plugin) |
-| hyprwm/hyprutils | (org skill only) | Shared C++ utilities library |
-| hyprwm/hyprlang | (org skill only) | Official configuration language parser |
+| hyprwm/hyprutils | none yet | Shared C++ utilities library |
+| hyprwm/hyprlang | none yet | Official configuration language parser |
