@@ -133,8 +133,8 @@ NixOS notes (as of 2026-11-01):
   (the patched `2.2.3-buzz.1` is gone since #1644). **Use Hermit:** it runs here since nix-ld
   (verified 2026-11-09: `bin/cargo` 1.98.1, `bin/lefthook` 2.2.2, which satisfies `min_version`).
   The nixpkgs notes below are the fallback.
-- Verified fallback (non-interactive one-shot command): `nix shell nixpkgs#nodejs_24 nixpkgs#pnpm_11
-  -c bash -lc 'pnpm install --frozen-lockfile --ignore-scripts && node --test tests/integration/<file> && pnpm exec biome check --error-on-warnings <files>'`.
+- Fallback (non-interactive one-shot command): `nix shell nixpkgs#nodejs_24 nixpkgs#pnpm_11
+  -c bash -c 'pnpm install --frozen-lockfile --ignore-scripts && node --test tests/integration/<file> && pnpm exec biome check --error-on-warnings <files>'`.
 - Verified: `nix shell nixpkgs#cargo nixpkgs#rustfmt -c cargo fmt --all -- --check`.
 - Rust desktop tests: run through the nixpkgs `buzz-app` package build (nixpkgs-review-gha
   runs), not locally.
