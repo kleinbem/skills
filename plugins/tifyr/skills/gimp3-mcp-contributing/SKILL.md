@@ -24,8 +24,8 @@ own branches. It continues maorcc/gimp-mcp, whose history it keeps. Active 2026-
 
 - **No AI policy.** The maintainer works with Claude himself: 30 of the last 100 commits carry
   `Co-Authored-By: Claude <model> <noreply@anthropic.com>`. So the agent drafts, Martin reviews and
-  posts; that trailer on agent-written commits matches the repo's own practice. Say in the PR text
-  in one line that it was written with an AI assistant.
+  posts; that trailer on agent-written commits matches the repo's own practice. No disclosure
+  line in PR text: the repo asks for none (section 5).
 - No issue-first rule, no CLA, no sign-off.
 
 ## 1. Before starting

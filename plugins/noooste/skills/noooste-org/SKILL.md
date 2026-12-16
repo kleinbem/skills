@@ -25,7 +25,7 @@ DCO check, no AI policy anywhere.
   `CONTRIBUTING.md` points there too since Noooste/garage-ui#156 (merged 2026-11-18; before, it
   asked for email to a blank address).
   Martin files security reports.
-- **Channels:** GitHub issues only (no Discussions, no chat).
+- **Channels:** GitHub issues. azuretls-client also has Discussions on; garage-ui has none. No chat.
 
 ## 2. Repositories
 

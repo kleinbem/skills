@@ -32,5 +32,5 @@ Sources of truth: `alsa-project/alsa-ucm-conf` repository history, workflows and
 | Repo | Repository skill | Notes |
 |---|---|---|
 | alsa-project/alsa-ucm-conf | `alsa-ucm-conf-contributing` | ALSA Use Case Manager configuration files (ucm2) |
-| alsa-project/alsa-lib | (org skill only) | ALSA userspace library |
-| alsa-project/alsa-utils | (org skill only) | Command-line audio utilities (alsamixer, aplay, amixer) |
+| alsa-project/alsa-lib | none yet | ALSA userspace library |
+| alsa-project/alsa-utils | none yet | Command-line audio utilities (alsamixer, aplay, amixer) |
