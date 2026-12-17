@@ -13,7 +13,7 @@ PR and issue numbers (`#108`) refer to `Mesh-LLM/skippy` unless another reposito
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
 `.github/workflows/pr-checks.yml`, `.github/workflows/ci-pr.yml`, `.github/scripts/pr-checks.cjs`,
 `clippy.toml`, `rust-toolchain.toml`, `Justfile`, and `.agents/skills/` (`strong-types`, `manage-ci`).
-Summary as of 2026-11-22; rules, CI and history rechecked 2026-12-01. The repository was transferred from `general-inference/skippy` to
+Summary as of 2026-11-22; rules, CI and history rechecked 2026-12-01; title rule 2026-12-17. The repository was transferred from `general-inference/skippy` to
 `Mesh-LLM/skippy` and made public in #108; active maintainers are `i386` (James Dumay), `jaredwy`,
 and `michaelneale`.
 
@@ -90,11 +90,14 @@ and `michaelneale`.
 
 ## 4. Commits
 
-- **Titles:** plain imperative sentences, no Conventional Commits prefix (observed across 40 recent
-  merged PRs, e.g. `Fix CUDA compiler image licenses and toolkit symlinks` #167,
-  `Block PR merges until acceptance criteria are complete` #159). Both squash (`… (#280)`) and
-  merge commits (`Merge pull request #171 from kleinbem/…`) land on main, so write every commit
-  as if it lands there.
+- **Titles: Conventional Commits, enforced** since #410 (2026-12-11): the repository squash-merges,
+  so the PR title becomes the commit subject on main, and the `Commit convention` job in
+  `pr-checks.yml` checks it with `scripts/check-conventional-commit.py` (type decides the
+  release-notes section; subject at most 100 characters). Check a title locally with
+  `python3 scripts/check-conventional-commit.py --message "<title>"`. Scopes are free-form and
+  lowercase: `fix(serving)`, `fix(ci)`, `fix(runtime)` are common; `fix(build)` for build and
+  packaging scripts (#467), `fix(release)` for the release workflow. Before #410 titles were
+  plain imperative sentences.
 - **No agent trailers** (`mesh-llm-org`); no DCO `Signed-off-by:`.
 
 ## 5. Pull request
@@ -162,8 +165,8 @@ Measured 2026-11-22 (`gh pr list -R Mesh-LLM/skippy --state merged --limit 40 --
 
 ## Review checklist
 
-- Does the PR title use a plain imperative sentence (no Conventional Commits prefix) and match the
-  final diff (`AGENTS.md`)?
+- Does the PR title pass `scripts/check-conventional-commit.py` (Conventional Commits, enforced
+  since #410) and match the final diff (`AGENTS.md`)?
 - Does the PR body use `.github/PULL_REQUEST_TEMPLATE.md` with `Original problem`, `Diagnostics`,
   `Fix`, `Validation`, and both standard `## Acceptance criteria` checkboxes retained (section 5)?
 - For a workflow or composite-action change: Before/After Mermaid diagrams (section 5)?
