@@ -57,7 +57,7 @@ text by default (leave any attribution decision to Martin).
   IvGolovach, i386, jaredwy, michaelneale (also micspiral), ndizazzo, StevenMih, iamthesvn and
   Virgile-pct; several of them send PRs from forks in other repos (Virgile-pct in skippy).
 - **No DCO sign-off** except in capsules-plugin (`dco` check); title style per repo
-  (Conventional Commits optional in mesh-llm, plain sentences in skippy); CodeRabbit reviews mesh-llm PRs and expects answers.
+  (Conventional Commits optional in mesh-llm, enforced in skippy since skippy#410); CodeRabbit reviews mesh-llm PRs and expects answers.
 
 ## 2. Repositories
 
