@@ -15,19 +15,24 @@ churn.
 
 ## API access
 
-Use the `cr-steward` CLI. It is on `PATH` in the workspace devshell; where it isn't (the nightly
-worker doesn't load the devshell), run `nix run github:kleinbem-dev/coderabbit-steward --` in
-its place. The token is `/run/secrets/cr_steward_cli_token` (`0400`, owned by `martin`); the CLI
-reads it itself, so never `cat` or print it.
+Use the `cr-steward` CLI. The workspace devshell's `cr-steward` already points at
+`https://steward.kleinbem.dev` with the token file `/run/secrets/cr_steward_cli_token` (`0400`,
+owned by `martin`); the CLI reads the file itself, so never `cat` or print it.
 
 ```bash
-export CR_STEWARD_URL=https://steward.kleinbem.dev
-export CR_STEWARD_API_TOKEN_FILE=/run/secrets/cr_steward_cli_token
-
 cr-steward repos --with-findings real              # repos with findings in that status
 cr-steward findings --repo <owner/repo> --status real --json
 cr-steward triage <id> fixed                       # new, real, false, fixed, needs-martin
 cr-steward request <owner/repo> --full             # queue a fresh full-repo review
+```
+
+Without the devshell (the nightly worker doesn't load it), put both settings on every call:
+exports don't survive between separate tool calls.
+
+```bash
+CR_STEWARD_URL=https://steward.kleinbem.dev \
+CR_STEWARD_API_TOKEN_FILE=/run/secrets/cr_steward_cli_token \
+  nix run github:kleinbem-dev/coderabbit-steward -- triage <id> fixed
 ```
 
 An unknown status is an error, not an empty list.
