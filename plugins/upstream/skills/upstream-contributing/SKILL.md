@@ -252,8 +252,12 @@ automated content, gets no trailer. Ask when unsure; every correction is another
   the API. Test evidence for the reviewer goes into the review handoff.
 - Write references to other repos in full (`Owner/repo#123`): a bare `#123` links into the
   repo the text is posted in (a nixpkgs body's `#2492` pointed at nixpkgs, not Mesh-LLM).
-- Never use closing keywords before external links: in fleet repos, PR descriptions or commit
-  messages, never write any closing keyword variant (`close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved`, with or without colon) before external repository references (e.g. `Owner/repo#123` or full GitHub URLs). When merged to the default branch, GitHub automatically marks the external issue or PR as closed! Always use `upstream: Owner/repo#123` or `tracking: Owner/repo#123`.
+- Prefix external issue/PR references with `upstream:` or `tracking:` (`upstream: Owner/repo#N`).
+  In fleet repos, PR descriptions or commit messages, never put any GitHub closing keyword
+  (`close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved`, with or
+  without a colon, including noun phrases like `"Upstream fix:"` or `"the <pkg> fix"`) right before
+  an external `Owner/repo#N` or GitHub issue/PR URL: squash-merge copies `PR_BODY` to `main`, and
+  GitHub automatically closes the external issue or PR (`kleinbem/nix-detour-fleet#40`).
 - **What a PR body needs, whoever writes it:** what the change adds, why it's needed, what it
   depends on, and how it was verified (run links per platform, the test that proves the point);
   the non-obvious choices with their reason; an upstream link for every workaround. Not the diff
