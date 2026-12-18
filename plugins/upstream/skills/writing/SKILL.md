@@ -39,6 +39,6 @@ Write the way a human maintainer types by hand, not like an LLM report:
 ## Links, claims, and AI footers
 
 - **Full cross-repo links:** Write references to other repos in full (`Owner/repo#123`), never a bare `#123`.
-- **No closing keywords before external links:** Prefix external repository references with `upstream:` or `tracking:` (`upstream: Owner/repo#N`). Never place `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved` (with or without a colon, including noun phrases like `"Upstream fix:"` or `"the <pkg> fix"`) right before an external `Owner/repo#N` or GitHub issue/PR URL.
+- **No closing keywords before external links:** Never place `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved` (with or without a colon, including noun phrases like `"Upstream fix:"` or `"the <pkg> fix"`) right before an external `Owner/repo#N` or external GitHub issue/PR URL. In fleet repos and workaround comments, prefix external references with `upstream:` or `tracking:` (`upstream: Owner/repo#N`); in upstream prose, use plain `Owner/repo#N` without a preceding closing keyword.
 - **No fabricated claims:** Never claim testing or review in Martin's name that the input does not state he did. Use exact numbers from the input.
 - **No unrequested AI footers:** Never add AI disclosure lines, footers, or trailers unless the input explicitly asks for one.
