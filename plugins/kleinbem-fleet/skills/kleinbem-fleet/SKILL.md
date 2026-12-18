@@ -124,7 +124,7 @@ workaround gets dropped when the fix arrives.
   `resolve`, `resolves`, `resolved`, with or without a colon, including noun phrases like
   `"Upstream fix:"` or `"the <pkg> fix"`) right before an external `owner/repo#N` or GitHub
   issue/PR URL in code comments, commit messages, or PR bodies: squash-merge copies `PR_BODY` to
-  `main`, and GitHub auto-closes the external issue or PR (`nix-detour-fleet#40`).
+  `main`, and GitHub auto-closes the external issue or PR (`kleinbem/nix-detour-fleet#40`).
 
 ## nix-config specifics
 
