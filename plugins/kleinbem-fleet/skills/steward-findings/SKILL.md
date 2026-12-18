@@ -13,26 +13,24 @@ Use this workflow to turn proactive CodeRabbit findings from
 `https://steward.kleinbem.dev` into clean, verified fix PRs without false-positive
 churn.
 
-## API access (non-interactive shells on `nixos-nvme`)
+## API access
 
-Caddy passes `Authorization: Bearer` requests on `/api/*` directly to
-`cr-steward` without an Authentik redirect. The bearer token is mounted at
-`/run/secrets/cr_steward_cli_token` (`0400`, owned by `martin`). Never print
-the token.
+Use the `cr-steward` CLI. It is on `PATH` in the workspace devshell; where it isn't (the nightly
+worker doesn't load the devshell), run `nix run github:kleinbem-dev/coderabbit-steward --` in
+its place. The token is `/run/secrets/cr_steward_cli_token` (`0400`, owned by `martin`); the CLI
+reads it itself, so never `cat` or print it.
 
 ```bash
-TOKEN=$(cat /run/secrets/cr_steward_cli_token)
+export CR_STEWARD_URL=https://steward.kleinbem.dev
+export CR_STEWARD_API_TOKEN_FILE=/run/secrets/cr_steward_cli_token
 
-# List findings (filter by repo and/or status: new, real, false, fixed, needs-martin)
-curl -fsS "https://steward.kleinbem.dev/api/v1/findings?status=real" \
-  -H "Authorization: Bearer $TOKEN" | jq '.[] | {id, repo, path, line, severity, status, title}'
-
-# Update a finding's status
-curl -fsS -X PATCH "https://steward.kleinbem.dev/api/v1/findings/<id>" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"status":"fixed"}'
+cr-steward repos --with-findings real              # repos with findings in that status
+cr-steward findings --repo <owner/repo> --status real --json
+cr-steward triage <id> fixed                       # new, real, false, fixed, needs-martin
+cr-steward request <owner/repo> --full             # queue a fresh full-repo review
 ```
+
+An unknown status is an error, not an empty list.
 
 ## Unattended triage & hybrid PR gate
 
@@ -78,14 +76,5 @@ curl -fsS -X PATCH "https://steward.kleinbem.dev/api/v1/findings/<id>" \
      (open `--draft` without auto-merge for high-blast-radius repos/changes or
      public-behavior/security-policy changes; in interactive runs, arm
      `gh pr merge --auto --squash` only after `pr-wait` and when Martin asks).
-7. **Close the loop**: once the PR merges, mark each fixed finding `fixed` via
-   `PATCH /api/v1/findings/<id>`.
-
-## Queueing a fresh full-repo review
-
-```bash
-curl -fsS -X POST https://steward.kleinbem.dev/api/v1/reviews \
-  -H "Authorization: Bearer $(cat /run/secrets/cr_steward_cli_token)" \
-  -H "Content-Type: application/json" \
-  -d '{"repo":"<owner>/<repo>","full":true}'
-```
+7. **Close the loop**: once the PR merges, mark each fixed finding `fixed` with
+   `cr-steward triage <id> fixed`.
