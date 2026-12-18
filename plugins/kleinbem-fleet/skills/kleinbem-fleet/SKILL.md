@@ -119,11 +119,12 @@ workaround gets dropped when the fix arrives.
   checkout's `bin/` on PATH): `--base main@origin` before a PR (CodeRabbit flags it too);
   `nix-check-workarounds --states <repo>` lists linked fixes that are merged or closed, so the
   workaround can go. Run it when a flake or package update comes in.
-- Never use closing keywords before external links: never write any closing keyword variant
-  (`close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved`,
-  with or without colon) before external repository references (`owner/repo#123` or full
-  GitHub URLs) in code comments, commit messages, or PR bodies. GitHub closes the upstream
-  issue/PR on merge. Write `upstream: owner/repo#123` or `tracking: owner/repo#123`.
+- Prefix external issue/PR references with `upstream:` or `tracking:` (`upstream: owner/repo#N`).
+  Never put any GitHub closing keyword (`close`, `closes`, `closed`, `fix`, `fixes`, `fixed`,
+  `resolve`, `resolves`, `resolved`, with or without a colon, including noun phrases like
+  `"Upstream fix:"` or `"the <pkg> fix"`) right before an external `owner/repo#N` or GitHub
+  issue/PR URL in code comments, commit messages, or PR bodies: squash-merge copies `PR_BODY` to
+  `main`, and GitHub auto-closes the external issue or PR (`nix-detour-fleet#40`).
 
 ## nix-config specifics
 
