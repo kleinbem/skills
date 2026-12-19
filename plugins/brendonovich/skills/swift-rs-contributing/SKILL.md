@@ -12,7 +12,7 @@ where they differ.
 
 Sources of truth in the repo: `README.md` (setup, `SwiftLinker`, limitations, the dual-license
 contribution clause), `.github/workflows/main.yaml`, `src-rs/build.rs`. No `CONTRIBUTING.md`, no
-`AGENTS.md`, no PR or issue templates, no `CODEOWNERS`, no `SECURITY.md`. As of 2026-11-25 (main
+`AGENTS.md`, no PR or issue templates, no `CODEOWNERS`, no `SECURITY.md`. As of 2026-12-19 (main
 `207e4bf`, crate 1.0.9 on 2026-10-10; GitHub releases stop at 1.0.7, later versions are only tags
 and crates.io).
 
@@ -30,9 +30,10 @@ all of the last 20 PRs. Used through Tauri apps, so most traffic is macOS/iOS bu
 
 - Search issues and PRs, open and closed:
   `gh search issues --repo Brendonovich/swift-rs --include-prs <terms>`.
-- Check the open PRs first: as of 2026-11-25 eleven are open, several for the same Xcode 27
-  failures (#80, #82, #86) and one that adds a single `swift build` argument (#75, `-F` framework
-  search path). A new request touching `SwiftLinker::link()` should reference the overlapping ones.
+- Check the open PRs first: as of 2026-12-19 thirteen are open, several for the same Xcode 27
+  failures (#80, #82, #86, #89), one that adds a single `swift build` argument (#75, `-F` framework
+  search path) and ours for arbitrary extra arguments (#90). A new request touching
+  `SwiftLinker::link()` should reference the overlapping ones.
 
 ## 2. Designing the change
 
@@ -69,15 +70,18 @@ all of the last 20 PRs. Used through Tauri apps, so most traffic is macOS/iOS bu
 
 Merge times of fork PRs (last 40 merged, 2026-11-25): half within 6 h, the rest from 1 day to
 half a year (0,0,0,0,0,0,1,1,1,1,2,2,6,6,6,6,8,16,33,37,43,46,64,74,104,210,935,1270,1409,4596).
-The maintainer reviews in bursts (2026-08-17, 2026-10-10) and merges what is ready then.
+The maintainer reviews in bursts (2026-08-17, 2026-10-10) and merges what is ready then; no
+merge, review or reply between 2026-10-10 and 2026-12-19.
 `gh pr list -R Brendonovich/swift-rs --state merged --limit 40 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
 Closed unmerged outside PRs are rare and were superseded or out of scope (#5, #22, #46, #65).
 Issues: most get one or no reply.
 
 ## 8. Our setup and current threads
 
-- No clone or fork yet; make a jj clone under `~/Develop/github.com/Brendonovich/swift-rs` with
-  a `fork` remote before the first PR.
+- jj clone at `~/Develop/github.com/Brendonovich/swift-rs`: `origin` upstream, `fork`
+  `kleinbem/swift-rs`.
+- Issue #87 and draft PR #90 (from `fork`, branch `swift-build-args`): let consumers pass extra
+  `swift build` arguments; open, no reply as of 2026-12-19.
 - nixpkgs: Berd (NixOS/nixpkgs#580616) vendors swift-rs 1.0.7 and patches `build.rs` on Darwin
   (`pkgs/by-name/be/berd/add-plugin-path-for-swift-macros.patch`, by `@reckenrode`): it adds
   `-Xswiftc -external-plugin-path <open-apple-macros>` and `--disable-sandbox` to `swift build`,
@@ -86,7 +90,7 @@ Issues: most get one or no reply.
 
 ## Review checklist
 
-- The request or PR references the overlapping open PRs (#75 and the Xcode 27 ones) (section 1).
+- The request or PR references the overlapping open PRs (#75, #90 and the Xcode 27 ones) (section 1).
 - New behaviour is opt-in or version-gated so existing users keep their build (section 2).
 - Claims about macOS builds come from a macOS run, not from reading `build.rs` (section 3).
 - The body names exact error strings and what stays unchanged (section 2).
