@@ -46,9 +46,7 @@ As of 2026-12-01.
 ## 3. Building and validating on NixOS
 
 ```bash
-nix shell nixpkgs#cmake nixpkgs#pkg-config nixpkgs#wayland nixpkgs#wayland-protocols \
-  nixpkgs#libdrm nixpkgs#libgbm nixpkgs#libinput nixpkgs#pixman nixpkgs#libdisplay-info \
-  nixpkgs#hwdata nixpkgs#seatd --command bash -c 'cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j$(nproc)'
+nix develop . --command bash -c 'cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j$(nproc)'
 ```
 
 ## 4. Prepared contributions

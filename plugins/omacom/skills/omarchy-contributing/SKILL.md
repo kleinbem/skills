@@ -42,6 +42,7 @@ Shape: DHH's project, very busy. About 4000 open PRs, 6900 open issues and PRs t
   and PRs by symptom and fix words, then check the changed files of all open PRs (`--search`
   only reads titles, bodies and comments; ~4000 open PRs take about 5 minutes):
   `gh pr list -R omacom/omarchy --state open --limit 5000 --json number,title,files --jq '.[] | select(any(.files[].path; contains("<path>"))) | "#\(.number) \(.title)"'`
+  (`gh pr list --json files` caps at 100 files per PR; for any PR returning 100 files, check `gh api --paginate repos/omacom/omarchy/pulls/<N>/files --jq '.[].filename'`).
 - If a fix PR already exists, don't open another; a 👍 on the PR going forward (omarchybot names
   it) is the useful signal. Comment only with something new: a case the PR misses, a reproduction
   on different hardware.
