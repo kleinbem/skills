@@ -133,8 +133,8 @@ Environment notes (NixOS):
   `Cargo.lock`, `rust-toolchain.toml`, `deny.toml`, `scripts/run-tests.sh` or `Justfile`, whether
   or not the desktop depends on the changed crate: run them for those changes too (they need
   GTK/WebKitGTK).
-- The desktop crate needs GTK/WebKitGTK and the built frontend (`desktop/dist`); test it in the
-  environment of a Tauri app's Nix build (`nix-shell -A goose-desktop` in nixpkgs, then `pnpm build`).
+- The desktop crate needs GTK/WebKitGTK and the built frontend (`desktop/dist`); test it in a
+  Tauri build shell (`nix-shell -p pkg-config gtk3 webkitgtk_4_1 libsoup_3 librsvg openssl`, then `pnpm build`).
 
 ## 5. Ready for review
 `AGENTS.md`: open work as a **draft** and mark it ready only when, scaled to the change:
