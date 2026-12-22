@@ -134,6 +134,11 @@
       "name": "tauri-apps",
       "source": "./plugins/tauri-apps",
       "description": "Tauri organization (tauri-apps/*): tauri-apps-org (AI tool policy, signed commits, covector change files, security, repo table), tauri-contributing"
+    },
+    {
+      "name": "determinatesystems",
+      "source": "./plugins/determinatesystems",
+      "description": "Determinate Systems organization (DeterminateSystems/*): determinatesystems-org (no AI policy, CodeRabbit, security, channels, repo table), nix-src-contributing"
     }
   ]
 }

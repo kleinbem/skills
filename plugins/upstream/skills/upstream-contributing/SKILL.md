@@ -46,6 +46,7 @@ model invocation of manual skills.
 | SPTApyo (personal account) | `sptapyo-org` | `nix-app-center-contributing` |
 | wimpysworld | `wimpysworld-org` | `nothing-but-nix-contributing` |
 | tauri-apps | `tauri-apps-org` | `tauri-contributing` |
+| DeterminateSystems | `determinatesystems-org` | `nix-src-contributing` |
 
 Read this skill, then the org skill, then the repo skill, before the first edit. The org skill's
 repo table says which repos have a skill.
@@ -118,6 +119,7 @@ is authoritative; update this table when one changes):
 | SPTApyo/nix-app-center | yes; within 400 lines and 10 files | beyond a small fix | agent drafts, Martin reads the whole diff | none asked; "you understand every line you submit" | no | Conventional Commits, 72 chars, squash |
 | wimpysworld/nothing-but-nix | yes; outside PRs merge slowly; complete template, one change, or closed unread | features (maintainer-accepted issue, `Closes #N`); bugs and docs no | agent drafts, Martin reviews and answers reviews himself | optional `Assisted-by: tool:model`; no AI in `Co-authored-by`/`Signed-off-by` | no | Conventional Commits, squash |
 | tauri-apps/tauri | yes, base `dev`; first-time fork CI needs approval | features (greenlit suggestion issue); bugs no | agent drafts, Martin reviews and tests; **Martin answers review comments himself** (AI policy, `ai-slop` closures) | no disclosure required; `Co-authored-by: Claude …` trailers merged | no DCO, no CLA; **signed commits** | Conventional Commits with scope, `(fix #N)` for issue fixes, squash; `.changes/*.md` change file |
+| DeterminateSystems/nix-src | yes; fork CI may need approval; staff may rebuild an outside PR as their own | no; bugs as plain issues with the bug template (`determinate-nixd version`, `nix --version`) | agent drafts, Martin reviews | no policy (upstream's dropped in e0b03bd0, 2026-12-08); `AGENTS.md`: `Assisted-by:` instead of `Co-Authored-By:` on agent-written commits; no disclosure | no | `<Component>: <Sentence>` or plain sentence, merge commits (merge queue); PR title becomes a release-notes line |
 | AUR | as (co-)maintainer; others' packages via comment | no | agent drafts PKGBUILDs; **Martin pushes** and writes comments/emails | no policy; no agent trailers (history is permanent) | no | free-form (`update: x.y.z`) |
 
 A repo not in the table has no repository skill yet: run the first-contact procedure above, which

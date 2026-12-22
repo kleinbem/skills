@@ -73,6 +73,8 @@ Agent skills from the kleinbem workspace, as a Claude Code plugin marketplace.
 | `netbirdio` | `netbird-contributing` | netbirdio/netbird: Issue Triage form, high-risk areas, `[tag]` titles, PR template docs gate, NixOS build, outside-PR history |
 | `tauri-apps` | `tauri-apps-org` | Tauri organization: AI tool policy (`ai-slop`), signed commits, covector change files, security, repo table |
 | `tauri-apps` | `tauri-contributing` | tauri-apps/tauri: `dev` base, `.changes/*.md`, feature issues first, bundler reviewers, outside-PR history, GStreamer plugin download |
+| `determinatesystems` | `determinatesystems-org` | Determinate Systems organization: no AI policy, CodeRabbit, security reports, channels, repo table |
+| `determinatesystems` | `nix-src-contributing` | DeterminateSystems/nix-src (Determinate Nix): upstream AI policy dropped, `Assisted-by:` trailer, bug template, nix-src versus NixOS/nix, public binary cache, fork CI, outside-issue history |
 | `kleinbem-fleet` | `kleinbem-fleet` | Orientation for the kleinbem NixOS + OpenWrt fleet workspace |
 | `kleinbem-fleet` | `agent-ops` | Long-running work: watching builds and CI, polling without rate limits or YubiKey popups, waiting productively |
 | `kleinbem-fleet` | `jj-workflow` | jj in the fleet: workspaces for concurrent agents, pushing, bookmarks, rebasing PRs with bot commits, signing |
