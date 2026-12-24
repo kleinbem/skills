@@ -198,7 +198,10 @@ merged PRs; numbers are examples):
   recipes still require `sccache` on `PATH` (`with-lld` checks it), so add `nixpkgs#sccache
   nixpkgs#lld`, `nixpkgs#nodejs nixpkgs#pnpm` for `just mesh` (console UI) and
   `nixpkgs#shellcheck` for `just lint`. "mold is
-  unavailable" linker-probe warnings are harmless.
+  unavailable" linker-probe warnings are harmless. Note that `nixpkgs#rustc` / local `rustup`
+  `stable` can lag behind upstream CI's floating `dtolnay/rust-toolchain` `stable` (e.g.
+  `1.100.1` vs `1.101`, which added stricter Clippy rules that broke `Mesh-LLM/mesh-llm#3490`):
+  green local `cargo clippy` on an older toolchain does not guarantee `Lint` is green.
 - Code rules for new code: no new warnings or `#[allow]`; functions under the Clippy line and
   cognitive-complexity limits; the file-size rule from section 1; no generic `utils`/`common`
   modules.
@@ -275,7 +278,9 @@ merged PRs; numbers are examples):
   new upstream lane shows up there. `run.yml` stays for one-off scripts on one platform. A 503 "Egress is over the account limit" from sccache is GitHub's cache
   service, not the change: rerun the failed job later. Take the full SHA from git or the API
   (`gh pr view <N> --json headRefOid`), never type or complete it. CI runs current stable
-  (`dtolnay/rust-toolchain` stable) on every row; match it.
+  (`dtolnay/rust-toolchain` stable) on every row; match it. If local `nixpkgs` / `rustup`
+  `stable` lags behind a recent upstream `Lint` log, run `check.yml -f lanes=rust` (or
+  `rustup update stable`) before opening or updating the PR.
   What stays local: behaviour of a built binary and distribution-specific tests.
   Upstream lints Clippy on Linux only (`Lint` job), and main carried 44 Windows findings
   (2026-11-09, mostly the now-removed `tools/xtask` and tests; none on macOS). For a change to code
