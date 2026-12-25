@@ -13,12 +13,12 @@ where they differ.
 Sources of truth in the repo: `readme.md`, `docs/contribute.md` (only how to run comin locally),
 `docs/{design,howtos,features,release-notes}.md`, `.github/workflows/{go,nix}.yml`, `flake.nix`,
 `nix/{package,go-test,lint}.nix`. No `CONTRIBUTING.md`, no `AGENTS.md`, no PR or issue
-templates, no `CODEOWNERS`, no Dependabot or Renovate. As of 2026-12-01 (main `d4b8e02`, latest
-release v0.14.0).
+templates, no `CODEOWNERS`, no Dependabot or Renovate. As of 2026-12-25 (main `1e11d43`, latest
+release v0.15.0 of 2026-12-15).
 
-MIT, about 1200 stars, one maintainer (`@nlewo`, Antoine Eiche) who reviews and merges
+MIT, about 1300 stars, one maintainer (`@nlewo`, Antoine Eiche) who reviews and merges
 everything, with limited bandwidth: he closes stale PRs to clean his backlog (#221) and says so
-when he can't review (#216).
+when he can't review (#216, #231).
 
 ## 0. Hard rules that decide the agent's role
 
@@ -28,14 +28,16 @@ when he can't review (#216).
   no disclosure (not required).
 - **No issue-first rule.** Outside contributors open PRs directly; most merged fixes had no issue.
 - **SSH signature code:** the maintainer doesn't want to maintain SSH signature verification in
-  comin. He waits for go-git's verifier plugins (go-git/x#13, built on go-git/go-git#2235) to
-  replace comin's own code, and left #216 (jj `change-id` fix in comin's code) unreviewed for
-  that reason. He said: "Once supported by go-git, i will however have no issue at all in bumping
-  our go-git version". So signature fixes go through go-git, and a go-git bump is welcome.
+  comin. He waits for go-git's verifier plugins (go-git/x#13, still open 2026-12-25, built on
+  go-git/go-git#2235) to replace comin's own code, and left #216 (jj `change-id` fix in comin's
+  code) unreviewed for that reason; it was closed 2026-12-08 ("Fixed by #249"). He said: "Once
+  supported by go-git, i will however have no issue at all in bumping our go-git version". So
+  signature fixes go through go-git, and a go-git bump is welcome. #264 (open, no answer yet) moves
+  the check to OpenSSH through `git verify-commit` instead.
 
 ## 1. Before starting
 
-- Search open PRs too: about 20 are open, many old (#35, #41 from 2023). An existing PR for the
+- Search open PRs too: 27 are open, some old (#35, #41 from 2024). An existing PR for the
   same fix exists more often than not (#216 for jj signatures).
   `gh search issues --repo nlewo/comin --include-prs <terms>`.
 - Check the maintainer's own open branches (`gh pr list -R nlewo/comin --author nlewo`): he
@@ -44,7 +46,10 @@ when he can't review (#216).
 ## 2. Designing the change
 
 - Go code in `internal/` (`repository`, `builder`, `deployer`, `manager`, `fetcher`, ...),
-  public API in `pkg/` (protobuf, client, tui), CLI in `cmd/`, Nix module in `nix/module.nix`.
+  public API in `pkg/` (protobuf, client, tui), CLI in `cmd/`, Nix modules in `nix/module.nix` and
+  `nix/darwin-module.nix`, packages in `nix/overlay/` (since #214, 2026-12-22, the modules take the
+  package from the overlay, which users add themselves).
+- One fix per PR: he asks to split a PR with two (#231) or to move a part out (#199).
 - A Nix module option change needs the generated docs: run
   `nix run .#generate-module-options` (CI's `module-options-doc` check compares
   `docs/generated-module-options.md`; commits "Regenerate options doc").
@@ -79,17 +84,19 @@ when he can't review (#216).
 
 ## 6. CI and bots
 
-- Checks on PRs: `build` (go.yml) and `tests` (nix.yml), both GitHub Actions; fork runs may need
-  the maintainer's approval. No branch protection rules visible, no AI reviewer, no stale bot.
+- Checks on PRs: `build` (go.yml) and `tests` (nix.yml), both GitHub Actions; fork runs wait for
+  the maintainer's approval (#239, #243). No branch protection rules visible, no AI reviewer, no stale bot.
 
 ## 7. What the history shows
 
-- Merge times of fork PRs (last 40 merged, 2026-11-24), hours: 4, 4, 10, 15, 24, 25, 40, 57,
-  57, 67, 68, 100, 137, 141, 142, 202, 210, 217, 418, 748.
+- Merge times of fork PRs (last 40 merged, 2026-12-25), hours: 4, 4, 14, 15, 24, 24, 40, 49, 57,
+  57, 66, 67, 68, 71, 104, 137, 141, 142, 170, 217, 538, 617, 658, 748, 1457 (median 68). Small
+  fixes land in days, features and Darwin changes in weeks (#243, #232, #214).
   `gh pr list -R nlewo/comin --state merged --limit 40 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
-- Closed unmerged fork PRs are rare: #221 (backlog cleanup, reopen offered), #147 (agent PR).
-- Review comments are few and concrete: races, shared helpers, "could be moved out of this PR to
-  not block it" (#199).
+- Closed unmerged fork PRs are rare: #221 (backlog cleanup, reopen offered), #147 (agent PR),
+  #219 (withdrawn after his review: a failed deployment needs a retry mechanism, not a redeploy).
+- Review comments are few and concrete: races, shared helpers (#243), state semantics (#250, #269),
+  "could be moved out of this PR to not block it" (#199).
 - Dependency bumps are rare and manual (go.mod history: Go 1.24 in 2025-11, go-git at v5.11.0
   from 2023 until our #241 moved it to v5.18.0, merged 2026-11-29 about four days after it was
   ready; `git log origin/main --since=2026-11-24 --first-parent`).
@@ -98,16 +105,17 @@ when he can't review (#216).
 
 - Fleet: comin deploys nasbook, mac-mini, hass-pi, core-pi and orin-nano from nix-config's
   `production` branch; signature check via `sshAllowedSignersPath`.
-- Known bug (2026-11-24): comin rejects commits made by jj, because go-git v5.11.0 drops the
-  `change-id` header when re-encoding the commit for verification. go-git v5.16.3+ keeps extra
-  headers (go-git/go-git#1578). Affects our `testing-<host>` canaries; production commits are
-  GitHub squashes without `change-id`. Fixed on `main` by ours, #241 (go-git v5.18.0, merged
-  2026-11-29 as `d57893d`), without new signature code; not in a release yet (v0.14.0 is the
-  latest), so the fleet needs a `comin` input at or past `d57893d` — note that revisions at or
-  past `d57893d` hit an SSH fetch regression on hosts that pin only GitHub's ed25519 host key
-  (deploy all additional verified GitHub host keys to `known_hosts` before bumping past `d57893d`,
-  or wait for the fix tracked in nlewo/comin#248). The competing fix in comin's
-  own code, #216, was stalled (see section 0; its state not rechecked 2026-12-01).
+- Fixed in v0.15.0 (2026-12-15): comin rejected commits made by jj, because go-git v5.11.0 dropped
+  the `change-id` header when re-encoding the commit for verification (go-git/go-git#1578). It
+  affected our `testing-<host>` canaries; production commits are GitHub squashes without
+  `change-id`. Ours, #241 (go-git v5.18.0, `d57893d`), fixed it without new signature code; its SSH
+  fetch regression on hosts that pin only GitHub's ed25519 host key (#248) is fixed by #249, also in
+  v0.15.0. nix-config locks `1e11d43` (2026-12-22), which has both.
+- `comin` reports 0.14.0 for v0.15.0 and later (`version` in `nix/package.nix`; #265 is open).
+- Since #214 (2026-12-22, breaking, unreleased) the host config needs
+  `nixpkgs.overlays = [ comin.overlays.default ];`.
+- Our #243 (`comin confirmation accept --for`) merged 2026-12-21, not released yet. Martin offered
+  there to try the maintainer's planned `on-calendar` confirmation mode next.
 - Clone at `~/Develop/github.com/nlewo/comin` with jj, remotes `origin` and `fork`
   (`kleinbem/comin`); one workspace per PR branch in `comin.ws/`.
 

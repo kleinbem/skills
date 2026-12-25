@@ -11,14 +11,17 @@ Layer 2 of 3: read after `upstream-contributing`, before the repository skill; t
 skill wins where they differ. Arch Linux isn't a GitHub organization: its rules live in the
 ArchWiki (wiki.archlinux.org), the developer manual (manual.archlinux.page), the RFCs
 (rfc.archlinux.page) and the service agreements (terms.archlinux.org); code and official
-packaging are on gitlab.archlinux.org. As of 2026-10-22.
+packaging are on gitlab.archlinux.org. As of 2026-10-22; the RFC list and archlinux.org/news rechecked
+2026-12-25. The wiki, GitLab, the mailing lists and the AUR's web pages sit behind Anubis and block
+automated fetches: ask Martin to open them in a browser.
 
 ## 0. AI use: no policy, so our own rule
 
 - **No project-wide AI policy.** An Arch admin (gromit) on the forum, 2026-06-29: "currently there
   is no policy on this topic for the overall project", some subprojects (buildbtw) have their own,
   and "a few people currently are working towards an RFC". An ArchWiki talk page proposes an
-  "AI-assisted packaging tools" section; not adopted. Recheck before every contribution: the RFC
+  "AI-assisted packaging tools" section; not adopted. The published RFCs (up to 0070) hold no AI RFC
+  on 2026-12-25; open drafts weren't readable. Recheck before every contribution: the RFC
   list (rfc.archlinux.page, open MRs on gitlab.archlinux.org/archlinux/rfcs) and the forum.
 - **The community is wary:** forum threads (March 2026) mention AUR mass deletions and distrust of
   PKGBUILDs "verified" by AI. A package that looks generated and unreviewed is easy to delete.
@@ -49,8 +52,8 @@ packaging are on gitlab.archlinux.org. As of 2026-10-22.
   we deal with a wave of automated account creation", no manual queue, requests on the lists
   aren't answered). Closed since the malicious-packages incident of 2026-06-12, except for a
   short reopening that was paused again by October. Existing accounts work normally. Reopening
-  is announced on aur-general and archlinux.org/news. The page sits behind Anubis, so `curl`
-  can't read it: open it in a browser.
+  is announced on aur-general and archlinux.org/news (nothing there by 2026-12-25). New GitLab
+  accounts are also onboarded slowly (news, 2026-12-08).
 
 ## 2. Repositories
 

@@ -11,8 +11,9 @@ Layer 3 of 3: read `upstream-contributing` and `outfoxxed-org` first (as files,
 where they differ.
 
 Sources of truth: `README.md`, `CONTRIBUTING.md`, `HACKING.md`, `.github/pull_request_template.md`,
-`.github/workflows/{build.yml,lint.yml}`, issues #1295, #1104, #941 on `quickshell-mirror/quickshell`. As of 2026-12-01
-(no upstream commit since 2026-10-17).
+`.github/workflows/{build.yml,lint.yml}`, issues #1295, #1104, #941 on `quickshell-mirror/quickshell`. As of 2026-12-25
+(no upstream commit since 2026-10-22, 9b0f339; 89 PRs open). `CONTRIBUTING.md` "Merge timelines" asks you to
+bump a PR that has been ignored for a while.
 
 ## 0. Hard rules that decide the agent's role
 
@@ -43,7 +44,9 @@ Sources of truth: `README.md`, `CONTRIBUTING.md`, `HACKING.md`, `.github/pull_re
   - Do NOT perform blocking or synchronous filesystem scans (`scanDir()`) inside `QsUrlInterceptor::intercept()`.
     Qt may invoke `intercept()` concurrently from both the GUI and QML loader threads; concurrent or recursive
     `scanDir()` calls cause data races, use-after-free crashes, and engine deadlocks during plugin reloads
-    (`Local plugin changed, reloading`).
+    (`Local plugin changed, reloading`). Upstream's `intercept()` doesn't scan. Omarchy's `load_qtquick_611.patch`
+    does, because external plugins need it; there the fix is a lock (omacom/omarchy-pkgs#1667), not dropping
+    the scan (our #2588, closed 2026-12-24).
   - Singletons under Qt 6.12: When intercepting QML modules via `qs:@/...`, ensure singletons are properly
     registered with the QML engine's singleton provider mechanics rather than resolving only as type definitions.
 

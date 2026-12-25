@@ -10,7 +10,7 @@ disable-model-invocation: true
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Noooste is a **personal GitHub account** (owner type `User`), so
 there is no `.github` repo, no org-wide checks and no governance file. Sources: each repo's own
-files and its settings via `gh api`. As of 2026-12-01.
+files and its settings via `gh api`. As of 2026-12-25.
 
 ## 0. Org-wide hard rules
 
@@ -31,7 +31,7 @@ DCO check, no AI policy anywhere.
 
 | Repo | Repository skill | Notes |
 |---|---|---|
-| Noooste/garage-ui | `garage-ui-contributing` | Garage web UI; we package it in nixpkgs (NixOS/nixpkgs#580190) |
+| Noooste/garage-ui | `garage-ui-contributing` | Garage web UI; our nixpkgs package (NixOS/nixpkgs#580190) was closed unmerged 2026-12-02 |
 | Noooste/azuretls-client | none yet | Go HTTP client, ~470 stars |
 
 A repo with "none yet" gets its repository skill before our first contribution

@@ -11,7 +11,7 @@ Layer 3 of 3: read `upstream-contributing` and `omacom-org` first (as files,
 where they differ.
 
 Sources: `README.md`, `.github/workflows/test.yml`, merged and closed PRs (`gh pr list -R
-omacom/hype --state all`). No `CONTRIBUTING.md`, `AGENTS.md` or PR template. As of 2026-11-15.
+omacom/hype --state all`). No `CONTRIBUTING.md`, `AGENTS.md` or PR template. As of 2026-12-25.
 
 ## 0. Before starting
 - Default branch `master`. Search issues and PRs first; small fixes go straight to a PR.
@@ -25,8 +25,12 @@ omacom/hype --state all`). No `CONTRIBUTING.md`, `AGENTS.md` or PR template. As 
 - **Body:** prose: the problem, what changed, how it was tested (outside PRs like #29 give
   measurements). No AI disclosure (not required). No DCO.
 - dhh merges; most changes come from him and from omarchybot, the maintainers' agent. Outside
-  PRs do land (mikkovedru 10 of 13, ssandys 3 of 3 as of 2026-11-15), usually without review
-  comments. Larger features from outside were closed (#36 macOS port, #39, #33).
+  PRs did land (mikkovedru 10 of 13, ssandys 3 of 3), usually without review comments, but none
+  since #34 (2026-10-19): since 2026-11-15 only #65 (dhh) and #80 (omarchybot) merged, and 26 fork
+  PRs are open. Larger features from outside were closed (#36 macOS port, #39, #33).
+- Greptile and omarchybot review here too (`omacom-org`).
+- Our #63 ("Find sleep on PATH in the shutdown test") is open; omarchybot holds it until a `Test`
+  run passes, and that run needs a maintainer's approval.
 
 ## 2. Testing
 - CI (`test.yml`): an `archlinux:latest` container installs the `depends`, `makedepends` and

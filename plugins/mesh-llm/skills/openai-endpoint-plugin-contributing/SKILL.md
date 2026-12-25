@@ -10,10 +10,11 @@ Layer 3 of 3: read `upstream-contributing` and `mesh-llm-org` first (from instal
 This skill holds only what is specific to Mesh-LLM/openai-endpoint-plugin and wins where they differ.
 
 Sources of truth: `README.md` (Compatibility, Development checks, Release Archives),
-`.github/workflows/ci.yml` and `release.yml`. No `CONTRIBUTING.md`, `AGENTS.md`, templates,
-CODEOWNERS or DCO. The repo was `Mesh-LLM/openai-endpoint` (#4). As of 2026-12-01: one small
-crate (`src/lib.rs`, `src/endpoint_settings.rs`, `src/main.rs`, `tests/host_protocol.rs`),
-PR numbers up to #8; maintainers i386 and michaelneale.
+`.github/workflows/ci.yml` and `release.yml`, `docs-site/AGENTS.md` for docs pages (#7). No
+`CONTRIBUTING.md`, root `AGENTS.md`, templates, CODEOWNERS or DCO. The repo was
+`Mesh-LLM/openai-endpoint` (#4). As of 2026-12-25: one small crate (`src/lib.rs`,
+`src/endpoint_settings.rs`, `src/main.rs`, `tests/host_protocol.rs`), PR numbers up to #16,
+latest release v0.3.1 (12-12); maintainers i386 and michaelneale.
 
 ## 0. Hard rules
 
@@ -25,8 +26,9 @@ PR numbers up to #8; maintainers i386 and michaelneale.
 
 ## 1. Before starting
 
-- Two old open PRs touch the same files: #1 (i386, multiple endpoint URLs, draft) and #2
-  (MahdiHedhli, bearer auth, `Cargo.toml` and `Cargo.lock`). Expect lock conflicts with #2.
+- Open PRs (12-25) touch the same files: #1 (i386, multiple endpoint URLs, draft; #9 has since
+  put multiple servers on main), #2 (MahdiHedhli, bearer auth, `Cargo.toml` and `Cargo.lock`)
+  and ours, #6. Expect lock conflicts with both.
 - Plugin repos across the org share the `Mesh-LLM/example-plugin` workflow standard (#5,
   branch `standardize-ci-workflows`); CI changes follow it rather than diverge.
 
@@ -44,9 +46,13 @@ PR numbers up to #8; maintainers i386 and michaelneale.
 - Endpoints are configured through plugin settings (#8, `src/endpoint_settings.rs`): the host
   passes them at initialization, and `release.yml` writes `plugin-manifest.json` into each
   archive with `--print-package-manifest`. A settings change touches both and the README's
-  configuration guide.
+  configuration guide. Several servers are `[[plugin.settings.upstreams]]` entries with unique
+  names (#9); there is no built-in default server: without `url`, `upstreams` or
+  `MESH_LLM_PLUGIN_URL` the plugin starts inert (#14).
 - Docs follow code: README's Compatibility section names the Mesh host version and protocol
-  per adapter release; update it when the release that ships the change is prepared.
+  per adapter release; update it when the release that ships the change is prepared. The
+  `docs-site/` pages summarise the README, which stays the source of record: change both, and a
+  page answers the six questions in `docs-site/AGENTS.md`.
 
 ## 3. Building and validating on NixOS
 
@@ -62,9 +68,10 @@ PR numbers up to #8; maintainers i386 and michaelneale.
 
 ## 4. Commits
 
-- Conventional Commits: `fix: …`, `ci: …`, `chore: …`, `build(deps): …`.
-- Both merge styles were used: #3 squashed, #5 a merge commit. Write every commit message
-  as if it lands on `main`.
+- Conventional Commits: `fix: …`, `ci: …`, `chore: …`, `build(deps): …`; i386's December titles
+  are partly plain sentences.
+- Both merge styles are used: #3, #11, #12 and #14 squashed, #5, #7, #8, #9, #15 and #16 merge
+  commits. Write every commit message as if it lands on `main`.
 
 ## 5. Pull request
 
@@ -77,9 +84,10 @@ PR numbers up to #8; maintainers i386 and michaelneale.
   windows-11-arm)` (fmt, clippy, test, build each) and `E2E openai-endpoint`.
 - CodeRabbit reviews ready PRs (skips drafts); the Codex connector was installed on #2 but out
   of quota. Answer every finding (#2's author listed each one with a ✅).
-- Releases: a maintainer pushes `vX.Y.Z` (older tags lack the `v`); `release.yml` builds and
-  tests five targets and publishes the archives. No changelog file; the version lives in
-  `Cargo.toml` and `plugin.toml` (#3 bumped both in "chore: prepare … release 0.2.0").
+- Releases: a maintainer pushes `vX.Y.Z` (older tags lack the `v`) or dispatches `release.yml`
+  from `main`, which then creates the tag (#16); it builds and tests five targets and publishes
+  the archives. No changelog file; the version lives in `Cargo.toml` and `plugin.toml`, and the
+  release refuses a tag that doesn't match both.
 
 ## 7. What the history shows
 
@@ -91,17 +99,18 @@ gh pr list -R Mesh-LLM/openai-endpoint-plugin --state all --limit 40 \
 
 - 2026-11-18: #3 and #5 merged by their maintainer authors within 5 h; the two outside or
   draft PRs (#1, #2) have been open since July and August without a review.
-- 2026-12-01: #8 (i386) merged by its author on the day of its commit (`git log --merges`);
-  the state of #1 and #2 not rechecked (API rate limit). Expect a slow
+- 2026-12-25: every PR merged since 11-29 is i386's (#7 to #9, #11, #12, #14 to #16). #1, #2 and
+  our #6 (open since 11-18, now conflicting) have had no human review. Expect a slow
   answer to outside PRs; the org's Discord is the channel to ask in.
 
 ## 8. Our setup and current threads
 
 - Clone `~/Develop/github.com/Mesh-LLM/openai-endpoint-plugin`, remotes `origin` (upstream)
   and `fork` (`kleinbem/openai-endpoint-plugin`).
-- nixpkgs: `mesh-llmPlugins.openai-endpoint` (Martin maintains). Its `postPatch` lets
-  mesh-llm-plugin's `build.rs` honour `PROTOC`; drop it with the first release pinning mesh-llm
-  >= v0.79.0 (Mesh-LLM/mesh-llm#2448). Prepared 11-18: branch `preflight-protoc` on the fork.
+- nixpkgs: `mesh-llmPlugins.openai-endpoint` (NixOS/nixpkgs#583565, still open). Its `postPatch`
+  lets mesh-llm-plugin's `build.rs` honour `PROTOC`; the pin on main since #8 (`efd30516`) has
+  Mesh-LLM/mesh-llm#2448, so v0.3.0 and later need no patch, and #6, which moved the pin for
+  that, is overtaken.
 
 ## Review checklist
 

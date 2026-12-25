@@ -21,7 +21,7 @@ Agent skills from the kleinbem workspace, as a Claude Code plugin marketplace.
 | `nixos` | `nix-contributing` | NixOS/nix: human-written texts only (agent prepares facts and code), bug reports on release and master, release notes, CI and merge queue, the Nix team's triage |
 | `block` | `block-org` | Block organization (block/*): DCO and org checks, security, governance, repo table |
 | `block` | `buzz-contributing` | Pull requests to block/buzz: title, DCO, PR template, tests and checks |
-| `block` | `buzz-app-contributing` | Pull requests to block/buzz-app (Buzz 1.0): DCO, Co-authored-by, scope checkpoint, ready checklist, reviewers |
+| `block` | `buzz-app-contributing` | Pull requests to block/buzz-app (Buzz 1.0): DCO, Co-authored-by, PR template, hooks and CI, reviewers |
 | `block` | `berd-contributing` | Issues for block/berd (no outside PRs): the forms, building on NixOS, what the history shows |
 | `block` | `catch-contributing` | block/catch (Berd's macOS sidecar): issue first, the bug template, building with nixpkgs' Swift |
 | `ggml-org` | `ggml-org` | ggml-org organization: AI usage policies (Martin writes every text), where ggml changes go, repo table |
@@ -54,7 +54,7 @@ Agent skills from the kleinbem workspace, as a Claude Code plugin marketplace.
 | `wimpysworld` | `wimpysworld-org` | Wimpy's World: security reports, Tailor rulesets, repo table |
 | `wimpysworld` | `nothing-but-nix-contributing` | wimpysworld/nothing-but-nix: AI policy (no AI co-author, `Assisted-by:`), AGENTS.md as spec, lint script, dispatch-only tests |
 | `anduril` | `anduril-org` | anduril organization: security reports, repo table |
-| `anduril` | `jetpack-nixos-contributing` | anduril/jetpack-nixos: no contribution docs, PR template, CI (eval plus checks), kernel config per L4T release |
+| `anduril` | `jetpack-nixos-contributing` | anduril/jetpack-nixos: AGENTS.md (Simplified Technical English, devkits only), PR template, CI (eval plus checks), kernel config per L4T release |
 | `omacom` | `omacom-org` | omacom organization (was basecamp): AI stance, bots, security reports, channels, repo table |
 | `omacom` | `omarchy-contributing` | omacom/omarchy: bugs-only issues, omarchybot triage, duplicate PRs, PR template, tests |
 | `omacom` | `omarchy-pkgs-contributing` | omacom/omarchy-pkgs: PKGBUILD guidelines, patch maintenance, Greptile AI review, verification |

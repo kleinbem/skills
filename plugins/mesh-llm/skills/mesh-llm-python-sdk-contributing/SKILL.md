@@ -14,10 +14,10 @@ Sources of truth: the repo has no `CONTRIBUTING.md`, `AGENTS.md`, PR or issue te
 `docs/python.md`, `sdk-inputs.json`, and on the mesh-llm side its root `AGENTS.md` ("SDK"
 sections), `tools/xtask/src/automation/python_sdk_source.rs` and
 `.agents/skills/manage-ci/references/current-inventory.md` ("External Python SDK source
-preparation"). As of 2026-11-03: repo created 2026-10-08, 5 PRs, all from org members
-(`i386`, `ndizazzo`), no outside PR yet.
+preparation"). As of 2026-12-25: repo created 2026-10-08, PR numbers up to #8, merged ones only
+from org members (`i386`, `ndizazzo`).
 
-**Moved back into mesh-llm (rechecked 2026-12-01):** on 2026-11-14 mesh-llm took the SDK in-tree
+**Moved back into mesh-llm (rechecked 2026-12-25):** on 2026-11-14 mesh-llm took the SDK in-tree
 under `mesh/sdk/python` (`feat(mesh): move Python SDK into the main repository`, d25f70f3) and
 dropped its pin on this repo (`ci/required-sdk-python/sdk-source.json`). Mesh-LLM/mesh-llm's root
 `AGENTS.md`: "The Python SDK source, tests, locked client environments and generated bindings
@@ -52,7 +52,8 @@ noted.
   repo has its own issues too (#4).
 - Check open PRs for the same files: #2 (thinking efforts) has been open since 2026-10-29 and
   touches `client.py`, `types.py`, `test_client.py` and `sdk-inputs.json`, so any PR here will
-  conflict with it on `sdk-inputs.json`. Rebase and rehash whichever lands second.
+  conflict with it on `sdk-inputs.json`. Rebase and rehash whichever lands second. #7 (matbalez,
+  fork) and #8 (i386) are open since November too.
 - A public API change starts in mesh-llm: its `AGENTS.md` wants all five SDK surfaces to pass
   against the same native revision. Python was a companion PR here (mesh-llm#2703 and #1 here);
   since 2026-11-14 it is part of the same mesh-llm PR, and so are Python-layer fixes (asyncio
@@ -106,13 +107,12 @@ gh pr list -R Mesh-LLM/mesh-llm-python-sdk --state all --limit 40 \
   --jq '.[] | "#\(.number) \(.author.login) cross=\(.isCrossRepository) merged=\(.mergedAt) by=\(.mergedBy.login // "-")"'
 ```
 
-- 2026-11-03: #1, #3, #5 merged within hours by their authors; #2 open; no fork PR yet, so
-  there is no merge-time data for outside PRs.
+- 2026-11-03: #1, #3, #5 merged within hours by their authors.
 - Until 2026-11-14 mesh-llm consumed a fixed SDK commit (`ci/required-sdk-python/sdk-source.json`,
   the `prepare-python-sdk-source` action); both are gone, so a merge here no longer reaches
   mesh-llm at all.
-- 2026-12-01: no commit since #5 (`git log --since=2026-11-03 origin/main` is empty); the state
-  of #2 not rechecked (API rate limit).
+- 2026-12-25: still no commit since #5 (2026-11-01). #2, #7 and #8 are open; no fork PR has been
+  merged. Ours, #6, was closed on 11-18 because the SDK had moved into mesh-llm.
 
 ## 8. Our setup
 
@@ -128,4 +128,4 @@ gh pr list -R Mesh-LLM/mesh-llm-python-sdk --state all --limit 40 \
 - `python3 -I sdk/tests/test_client.py` passes on 3.11 to 3.14 at the head, and a regression test
   fails on main where the bug is version-specific (section 3).
 - Syntax stays 3.10-compatible.
-- Overlap with open PRs (#2) checked; a public API change has its mesh-llm side.
+- Overlap with open PRs (#2, #7, #8) checked; a public API change has its mesh-llm side.

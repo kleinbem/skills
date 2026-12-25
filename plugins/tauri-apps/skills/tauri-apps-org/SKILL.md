@@ -11,7 +11,7 @@ Layer 2 of 3: read after `upstream-contributing`, before the repository skill; t
 skill wins where they differ. Sources: tauri-apps/.github (only `profile/README.md` and a
 release-drafter config: **no org-wide `CONTRIBUTING`, templates or policies**), so every repo
 carries its own `.github/CONTRIBUTING.md`, templates and `SECURITY.md`; compared here for tauri
-and plugins-workspace. As of 2026-12-02.
+and plugins-workspace. As of 2026-12-25.
 
 Tauri is run by the Tauri Programme within The Commons Conservancy (copyright line in every file
 header). Working groups exist as GitHub teams (`@tauri-apps/wg-tauri`, `wg-devops`; CODEOWNERS is
@@ -62,7 +62,7 @@ commented out). Active maintainers who merge outside PRs: `FabianLars`, `Legend-
 | Repo | Repository skill | Notes |
 |---|---|---|
 | tauri-apps/tauri | `tauri-contributing` | core, CLI and bundler; base branch `dev`; nixpkgs `cargo-tauri` and every Tauri app package build with it |
-| tauri-apps/tauri-gstreamer-plugin | none yet (covered by `tauri-contributing` section 8) | `gst-plugin-tauri` crate, the `libgsttauriasset` GStreamer plugin the Linux bundler downloads since tauri 2.13.0; base `main`, 2 stars, maintainer PRs only so far |
+| tauri-apps/tauri-gstreamer-plugin | none yet (covered by `tauri-contributing` section 8) | `gst-plugin-tauri` crate, the `libgsttauriasset` GStreamer plugin the Linux bundler ships (downloaded in tauri-cli 2.13.0, embedded since 2.13.1); base `main`, 2 stars, maintainer PRs only so far |
 | tauri-apps/plugins-workspace | none yet | official plugins; base `v2`; same CONTRIBUTING and AI policy |
 | tauri-apps/wry, tauri-apps/tao | none yet | webview and windowing crates; base `dev`, covector, no own CONTRIBUTING |
 | tauri-apps/tauri-docs | none yet | docs site (v2.tauri.app); base `v2` |

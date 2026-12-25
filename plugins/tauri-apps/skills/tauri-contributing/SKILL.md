@@ -12,20 +12,21 @@ where they differ.
 
 Sources of truth: `.github/CONTRIBUTING.md` (no `AGENTS.md`, `CLAUDE.md` or repo-local skills),
 `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/` (`bug_report.yml`,
-`feature_request.yml`, `docs_report.md`), `.changes/README.md` and `.changes/config.json`,
+`feature_request.yml`, `docs_report.yml`), `.changes/README.md` and `.changes/config.json`,
 `.github/workflows/`, `ARCHITECTURE.md`, `SECURITY.md`, `crates/tauri-cli/ENVIRONMENT_VARIABLES.md`.
-Summary as of 2026-12-02.
+Summary as of 2026-12-25.
 
-Apache-2.0/MIT, about 113k stars. Default and PR base branch **`dev`** (the `1.x` and `2.11`
-branches are for backports). Releases are cut by covector; tauri 2.13.0, tauri-cli 2.13.0 and
-tauri-bundler 2.11.0 shipped 2026-11-28. Busy repo with fast merges for small, clear PRs.
+Apache-2.0/MIT, about 114k stars. Default and PR base branch **`dev`** (the `1.x` and `2.11`
+branches are for backports; `v3` holds the 3.0 alphas, and `dev` is merged into it). Releases are cut
+by covector; tauri 2.13.1, tauri-cli 2.13.1 and
+tauri-bundler 2.11.1 shipped 2026-12-12. Busy repo with fast merges for small, clear PRs.
 
 ## 0. Hard rules that decide the agent's role
 
 - **AI tool policy** (org skill, quoted there): everything submitted is reviewed and tested by
   Martin, and **he answers review comments himself**; the agent supplies facts. Violations are
-  closed with `ai-slop` (20 PRs labelled 2026-08 to 2026-11, e.g. tauri-apps/tauri#16443,
-  #16512, a batch of eight from one author #15851 to #15867). No disclosure required.
+  closed with `ai-slop` (28 PRs opened 2026-08 to 2026-12 carry it, e.g. tauri-apps/tauri#16443,
+  #16512, #16814, a batch of nine from one author #15851 to #15867). No disclosure required.
 - **Features need a greenlit issue first**: "Provide convincing reason to add this feature.
   Ideally you should open a suggestion issue first and have it greenlighted before working on
   it." Bug fixes go straight to a PR with a detailed description or a linked issue.
@@ -60,7 +61,11 @@ tauri-bundler 2.11.0 shipped 2026-11-28. Busy repo with fast merges for small, c
   `// Copyright 2019-2024 Tauri Programme within The Commons Conservancy` plus the two SPDX lines
   (`Apache-2.0`, `MIT`).
 - Code comments: reviewers delete comments that restate the code ("this is clear, no need to
-  extra comments", #16453) and ask to explain *why* instead (#16438).
+  extra comments", #16453) and ask to explain *why* instead (#16438), with a link to the issue the
+  code works around (#16778, #16844).
+- Tests only where they prove something: reviewers have small ones removed ("useless test, remove",
+  #16842; "these tests are really not that useful", #16883; also #16775, #16844, #16878) and heavy
+  ones removed or `#[ignore]`d (#16778).
 
 ## 3. Building and validating on NixOS
 
@@ -100,7 +105,8 @@ tauri-bundler 2.11.0 shipped 2026-11-28. Busy repo with fast merges for small, c
   Every package needs a tag from `.changes/config.json` (`feat`, `enhance`, `bug`, `perf`,
   `changes`, `sec`, `deps`, `breaking`), checked by `check change tags`. Name only the changed
   package; dependents bump automatically. A CLI change lists both `tauri-cli` and
-  `@tauri-apps/cli`. Reviewers fix wrong bumps or tags by suggestion (#16688, #16453, #16439).
+  `@tauri-apps/cli`. Reviewers fix wrong bumps, tags or missing packages by suggestion (#16688,
+  #16453, #16439, #16839, #16844, #16851).
 - Open as draft while in progress (template item 6).
 
 ## 6. CI and bots
@@ -114,11 +120,13 @@ tauri-bundler 2.11.0 shipped 2026-11-28. Busy repo with fast merges for small, c
 
 ## 7. What the history shows
 
-As of 2026-12-02 (section 3 commands of `contribution-skill-authoring`):
-- Merge hours of the last 20 merged fork PRs: 0,0,1,2,2,2,5,5,5,5,9,10,10,15,18,30,45,79,173,213.
+As of 2026-12-25 (section 3 commands of `contribution-skill-authoring`):
+- Merge hours of the last 20 merged fork PRs: 0,0,1,1,1,4,4,6,8,12,12,21,22,31,55,71,81,87,96,122
+  (maintainer `Legend-Master` works from a fork too).
   Big features wait months: the GStreamer plugin PR (#14402, then #15965) took 2060 hours.
-- Mergers of fork PRs (last 80): `Legend-Master` 15, `amrbashir` 6, `FabianLars` 5,
-  `lucasfernog` 3. Bundler reviews (last 40 `bundler` PRs): `FabianLars` 26, `lucasfernog` 16,
+- Mergers of fork PRs (38 merged 2026-12-03 to 12-23): `Legend-Master` 19, `FabianLars` 10,
+  `amrbashir` 4, `lucasfernog` 4, `sftse` 1. Bundler reviews (last 40 `bundler` PRs, 2026-12-02):
+  `FabianLars` 26, `lucasfernog` 16,
   `Legend-Master` 15, `amrbashir` 10. Linux bundler and AppImage: `FabianLars`; Windows
   NSIS/MSI: `Legend-Master`, `amrbashir`; `lucasfernog` merges larger features.
 - Review patterns: wrong change-file bumps or tags fixed by suggestion; requests to generalize a
@@ -131,32 +139,30 @@ As of 2026-12-02 (section 3 commands of `contribution-skill-authoring`):
 
 - No clone or fork yet: clone to `~/Develop/github.com/tauri-apps/tauri` (jj colocated, `origin`
   upstream, `fork` = `kleinbem/tauri`), branch from `dev`.
-- Downstream: nixpkgs `cargo-tauri` (2.12.6 on 2026-12-02) and its `cargo-tauri.hook`, which
+- Downstream: nixpkgs `cargo-tauri` (2.13.0 on 2026-12-25, our NixOS/nixpkgs#596864) and its
+  `cargo-tauri.hook`, which
   builds the `deb` bundle on Linux and copies its `data/usr` into `$out` (buzz-app, berd and other
   Tauri apps).
-- **GStreamer asset plugin download (tauri 2.13.0 / tauri-bundler 2.11.0, #15965):**
-  `crates/tauri-bundler/src/bundle/linux/gst_plugin.rs` (`download` / `download_for_target`)
-  fetches `libgsttauriasset-<arch>.so` from tauri-apps/tauri-gstreamer-plugin release
-  `gst-plugin-tauri-v0.0.2`, pinned by SHA-256, cached in the tools dir (`~/.cache/tauri`, or
-  `<target>/.tauri` with `bundle.useLocalToolsDir`) under `gstreamer-1.0/<arch>/libgsttauriasset.so`.
-  `debian.rs` `copy_gst_plugin` runs it unconditionally for every deb (rpm, pacman and AppImage
-  with `bundleMediaFramework` too) and fails the bundle on error, so a sandboxed build without
-  network fails. A pre-seeded cache file must match the pinned hash, so a locally built plugin is
-  re-downloaded; the mirror variables only change the URL. There is no option or variable to
-  point at a local build.
-  - tauri-apps/tauri#16686 (open, 2026-11-30, no reply yet): asks for an opt-out of the plugin in
-    deb packages (`deb.gstreamerPlugin: false` or reuse `bundleMediaFramework`), mentions the
-    network access at bundle time. Closest existing issue: comment there or build on it rather
-    than filing a duplicate.
+- **GStreamer asset plugin (#15965):** tauri-bundler 2.11.0 (tauri-cli 2.13.0) downloaded a prebuilt
+  `libgsttauriasset-<arch>.so` for every deb, which failed in sandboxed builds. Since 2.11.1
+  (tauri-cli 2.13.1, #16711) the CLI embeds the prebuilt files from
+  `crates/tauri-bundler/src/bundle/linux/gst-plugin/` (tauri-apps/tauri-gstreamer-plugin release
+  `gst-plugin-tauri-v0.0.2`): `gst_plugin.rs` (`extract` / `extract_for_target`) writes them to the
+  tools dir (`~/.cache/tauri`, or `<target>/.tauri` with `bundle.useLocalToolsDir`) under
+  `gstreamer-1.0/<arch>/`, and `debian.rs` `copy_gst_plugin` still copies one into every deb. No
+  network needed anymore, but there is no option or variable to use a locally built plugin, and a
+  different file in the tools dir is overwritten.
+  - nixpkgs builds the plugin from source (`cargo-tauri.gst-plugin`) and patches the bundler
+    (`skip-gst-plugin-download.patch`). The 2.13.1 bump has to rework the patch, not drop it: the
+    embedded files are prebuilt binaries.
+  - tauri-apps/tauri#16686 (closed by #16711, 2026-12-03): Martin's comment there offered an
+    environment variable for a local plugin build; `FabianLars` and `lucasfernog` chose to embed it.
   - tauri-apps/tauri#11468 (open): offline AppImage builds; `FabianLars` suggested pre-filling
     `~/.cache/tauri` as the workaround.
   - tauri-apps/tauri#16523 (open): keep the MSI WebView2 offline installer in the tools dir.
   - tauri-apps/tauri#14402 (closed), #15965 (merged): the plugin's origin; it moved to
     tauri-apps/tauri-gstreamer-plugin (crate `gst-plugin-tauri`, `cargo build --release`, loaded
-    via `GST_PLUGIN_PATH`), which nixpkgs could build from source.
-  - No issue or PR mentions nixpkgs, sandboxed builds or a packager override for this download
-    (searched 2026-12-02: gstreamer plugin, gsttauriasset, offline, sandbox, nixpkgs,
-    `GST_PLUGIN_PATH`, packager, tools directory).
+    via `GST_PLUGIN_PATH`).
 
 ## Review checklist
 
@@ -165,7 +171,8 @@ As of 2026-12-02 (section 3 commands of `contribution-skill-authoring`):
 - `.changes/*.md` exists for a released change, names only the changed packages, each with a
   valid `bump:tag` (section 5).
 - Title is a scoped Conventional Commit, with `(fix #N)` when it fixes an issue (section 5).
-- Diff is the minimal fix: no mixed refactor, no comments restating code (section 2, #16443).
+- Diff is the minimal fix: no mixed refactor, no comments restating code, no test that proves
+  nothing (section 2, #16443, #16842).
 - New config fields regenerated both schemas; new env vars documented in
   `ENVIRONMENT_VARIABLES.md`; new files carry the license header (section 2).
 - fmt, clippy `-D warnings`, taplo and the bundler tests pass (section 3).

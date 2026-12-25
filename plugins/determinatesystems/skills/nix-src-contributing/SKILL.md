@@ -18,9 +18,9 @@ Sources of truth in the repo: `README.md`, `CONTRIBUTING.md`, `AGENTS.md`,
 `.version-determinate`, `doc/manual/source/release-notes-determinate/`. Rulesets:
 `gh api repos/DeterminateSystems/nix-src/rulesets`. No `CODEOWNERS`, no `SECURITY.md`, no
 `CLAUDE.md` (renamed to `AGENTS.md`, ed54370fc), no `.coderabbit.yaml`, no issue-template
-`config.yml` (blank issues allowed). As of 2026-12-22 (`main` 211b699e, latest release v3.25.0).
+`config.yml` (blank issues allowed). As of 2026-12-25 (`main` 9681808, latest release v3.26.0).
 
-LGPL-2.1, a GitHub fork of NixOS/nix, default branch `main`, about 100 stars, 42 open issues, 35
+LGPL-2.1, a GitHub fork of NixOS/nix, default branch `main`, about 100 stars, 45 open issues, 34
 open PRs. `README.md` calls it "a downstream distribution of Nix", "continuously rebased" against
 upstream. In the history upstream arrives through "Sync with upstream <version>" PRs (#792:
 2.35.6, #816: 2.36.1) and cherry-picks; the locked draft PR #165 "Upstream tracking" shows the
@@ -127,13 +127,15 @@ same Checklist; read the file before using one.
   that on the PC. `-j0` makes a cache miss fail instead of build. The options need a trusted
   user. The key is in nix-installer's `src/action/common/place_nix_configuration.rs`.
   `cache.nixos.org` has no such path; `cache.flakehub.com` answers 401 without a login. Checked
-  for the v3.25.0 tag only: other tags, `main` and aarch64 are unverified.
+  for the v3.25.0 tag only: other tags (also v3.26.0, the latest), `main` and aarch64 are
+  unverified.
 - **That is the CLI alone.** No `determinate-nixd`, so `lazy-trees` is `false`
   (`nix config show lazy-trees`); set `NIX_CONFIG='lazy-trees = true'` to match an installed
   Determinate Nix. Evaluation and fetching run in the client, store operations go to the host's
   daemon (upstream Nix on the fleet). Write in the report which client and which daemon ran.
 - **Upstream comparison:** the same command with upstream Nix of the release's base version
-  (v3.25.0: 2.35.6, the fleet's own Nix; map in section 7).
+  (v3.26.0: 2.36.1, `nixpkgs#nixVersions.latest`; v3.25.0: 2.35.6, the fleet's own Nix; map in
+  section 7).
 - **A real Determinate Nix install:** a GitHub runner with
   `DeterminateSystems/determinate-nix-action@v<version>`, or the installer script in a
   `run.yml` dispatch of kleinbem/mesh-llm-ci (`curl … https://install.determinate.systems/nix |
@@ -211,13 +213,13 @@ same-repo PRs) and the public org members.
 - **Closed fork PRs** (5 in the last 200 closed): rebuilt by staff as their own PR and closed
   with thanks (#824 to #834, #764 to #847, #699 to #705), declined with the reason (#772: the
   bug is in the log consumers), opened by mistake (#828).
-- **Releases:** 11 from v3.23.0 (2026-10-01) to v3.25.0 (2026-12-10), about one a week, as
+- **Releases:** 12 from v3.23.0 (2026-10-01) to v3.26.0 (2026-12-23), about one a week, as
   "Release v3.x.y" PRs from `propose-release.yml`. Fixes ship in the next release (#533) and
   reach users through `determinate-nixd upgrade` (#439), the installer and
   determinate-nix-action's tag of the same version.
 - **Version map:** `.version-determinate` is the Determinate Nix version, `.version` the upstream
   base. v3.21.0: 2.34.6; v3.22.0: 2.35.1; v3.23.0: 2.35.2; v3.24.0 and v3.24.1: 2.35.3; v3.24.5
-  and v3.25.0: 2.35.6. `main` is on 2.36.1 since #816 (2026-12-15), unreleased.
+  and v3.25.0: 2.35.6; v3.26.0: 2.36.1 (#816).
   `gh api 'repos/DeterminateSystems/nix-src/contents/.version?ref=<tag>' --jq .content | base64 -d`
 
 ## 8. Our setup and current threads
@@ -239,6 +241,9 @@ same-repo PRs) and the public org members.
   2.36.1 and 2.37pre print the path on the same runner and repo. The dry-run branch of
   `CmdFlakeArchive::run` calls `computeStorePath`, and the root's locked ref has no `narHash`
   here (read from the source, not debugged).
+- **Rerun on v3.26.0 before filing** (released 2026-12-23; staff's first answer is "update").
+  Its release notes don't mention the bug, and the dry-run branch still calls `computeStorePath`
+  on `main` (9681808); no issue for it in nix-src on 2026-12-25.
 - Searches on 2026-12-22 in nix-src and NixOS/nix for the error text, "flake archive" and
   "unlocked input" found no duplicate. Hits that are not duplicates: #354 (merged, provenance for
   unlocked inputs), #98 (merged, input caching in dry-run mode), #579 (open PR, sparse lock files).

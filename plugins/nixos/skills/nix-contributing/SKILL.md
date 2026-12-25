@@ -17,11 +17,11 @@ Sources of truth in the repo: `CONTRIBUTING.md` (with the "Automation/AI policy"
 `.coderabbit.yaml`, `HACKING.md`, `maintainers/{README,backporting,release-process,security-reports}.md`,
 and the manual's `doc/manual/source/development/{contributing,testing,cxx,cli-guideline}.md`.
 Rulesets: `gh api repos/NixOS/nix/rulesets`. No `AGENTS.md`, no issue-template `config.yml`
-(blank issues allowed), no own `SECURITY.md` (the org's applies). Summary as of 2026-11-16, rechecked 2026-12-01.
+(blank issues allowed), no own `SECURITY.md` (the org's applies). Summary as of 2026-12-25.
 
-LGPL-2.1, about 18,000 stars, about 3,000 open issues, default branch `master` (version 2.37 in
-development; latest release 2.36.0, branch `2.36-maintenance`; `2.35-maintenance` still gets
-backports). The Nix team
+LGPL-2.1, about 18,000 stars, about 2,500 open issues and 630 open PRs, default branch `master`
+(version 2.37 in development; latest release 2.36.1 of 2026-12-13, branch `2.36-maintenance`;
+`2.34-maintenance` and `2.35-maintenance` still get backports, #17010). The Nix team
 (`@NixOS/nix-team`, nixos.org/community/teams/nix) triages on a project board in two weekly
 meetings. Sergei Zimmerman (`xokdvium`) answers most issues and reviews or merges most PRs; John
 Ericson (`Ericson2314`, libstore) and Eelco Dolstra (`edolstra`, default code owner) merge too;
@@ -96,7 +96,8 @@ What that means for us:
   CLI changes, `cli-guideline.md`.
 - Use the project's own wrappers and helpers: xokdvium asks for `isTTY`,
   `getStandardInput/Output` (#16711), the chmod wrapper and a clang-tidy disallow entry for the
-  raw call (#16770), `openFileReadonly` over bare `open` (#16770).
+  raw call (#16770), `openFileReadonly` over bare `open` (#16770), `nix::unreachable()` over
+  `assert(false)` (#17042).
 - No unfounded defensive code: a global mutex nobody contends, a race that can't happen, a
   pointless `stat` (#16744, #16734) all get questioned. Fix the cause, keep the diff small.
 - Tests with the fix (`CONTRIBUTING.md` checklist): functional `tests/functional/*.sh`, unit
@@ -111,8 +112,8 @@ What that means for us:
 ## 3. Building and validating on NixOS
 
 - Versions without building: `nix shell nixpkgs#nixVersions.latest` (release,
-  2.36.0; `nixVersions.stable` is still 2.35.6 as of 2026-12-01),
-  `nixpkgs#nixVersions.git` (a master snapshot, `2.37pre20261124_…` as of 2026-12-01),
+  2.36.1; `nixVersions.stable` is still 2.35.6 on nixpkgs `master` as of 2026-12-25),
+  `nixpkgs#nixVersions.git` (a master snapshot, `2.37pre20261220_…` as of 2026-12-25),
   `nixpkgs#nixVersions.nix_2_34` etc. for older series. Current master exactly:
   `nix shell github:NixOS/nix` (builds from source when Hydra's `nix:master` output isn't
   substitutable; heavy, so a GitHub runner or the Orin, not the PC).
@@ -175,16 +176,16 @@ What that means for us:
 
 ## 7. What the history shows
 
-Measured 2026-11-16 (commands in `contribution-skill-authoring`, section 3):
-- Merged PRs are mostly from team branches: 10 of the last 40 came from forks. Fork PRs in the
-  last 200 merged (77, back to 2026-08-31): median about 16 hours, 0 to 1284.
+Measured 2026-12-25 (commands in `contribution-skill-authoring`, section 3):
+- Merged PRs are mostly from team branches: 8 of the last 40 came from forks. Fork PRs in the
+  last 200 merged (51, back to 2026-10-27): median about 12 hours, 1 to 473.
   `gh pr list -R NixOS/nix --state merged --limit 200 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
-- Mergers of the last 40 (2026-11-16): xokdvium 25, Ericson2314 9, the merge queue app 5,
-  edolstra 1. From git on 2026-12-01 (authors of the 39 first-parent merges on `master` since
-  2026-11-16): xokdvium 17, Ericson2314 13, roberth 7, Mic92 2.
-  `git log --since=<date> --merges --first-parent --format=%an origin/master | sort | uniq -c`
-- Closed fork PRs: superseded by a maintainer's own fix (#16617 → #16619, #16625), moved to a
-  team branch (#16771), fixed upstream instead (#16614: boost). Search open PRs before starting.
+- Mergers of the last 40 (since 2026-12-10): xokdvium 20, Ericson2314 7, the `internal-nix-ci`
+  app 6, lisanna-dettwyler 3, edolstra 2, roberth 2.
+  `gh pr list -R NixOS/nix --state merged --limit 40 --json mergedBy --jq 'group_by(.mergedBy.login)[] | "\(.[0].mergedBy.login) \(length)"'`
+- Closed fork PRs: superseded by a maintainer's own fix (#16617 → #16619, #16625, #16653 →
+  #16991, #16446 → #16502), moved to a team branch (#16771), fixed upstream instead (#16614:
+  boost). Search open PRs before starting.
 - Bug issues get a maintainer answer within a day or two, usually xokdvium: a workaround
   (#16737), "intended" with the reason (#16822, #16819), or confirmation with the bisected first
   bad version (#16644). Well-sourced reports with a reproducer and a root cause get fixed fast
@@ -192,8 +193,8 @@ Measured 2026-11-16 (commands in `contribution-skill-authoring`, section 3):
 - Review style: short questions and GitHub suggestions ("Can you reuse isTTY …?", "This seems
   unnecessary"); authors answer each point in one line and push (#16744, #16711).
 - `Assisted-by:` trailers are common in merged commits, from team members too (64ee1277a5,
-  f566910ee8, 9c7f0b8469): 56 of the 99 non-merge commits on `master` from 2026-11-16 to
-  2026-11-30, mostly roberth and Ericson2314 (`git log --since=<date> --no-merges
+  f566910ee8, 9c7f0b8469): 89 of the 193 non-merge commits on `master` since 2026-12-01, mostly
+  Ericson2314 and roberth, none of xokdvium's 88 (`git log --since=<date> --no-merges
   --format='%an %(trailers:key=Assisted-by,valueonly)'`).
 
 ## 8. Our setup and current threads
@@ -202,12 +203,11 @@ Measured 2026-11-16 (commands in `contribution-skill-authoring`, section 3):
   `kleinbem/nix` is taken by a fleet repo (not a fork): fork as `gh repo fork NixOS/nix
   --fork-name nix-upstream` (remote `fork`) when the first PR opens.
 - The fleet runs Nix 2.35.6 from nixpkgs (`nix --version` on nixos-nvme).
-- Current thread: `nix path-info --json --store <binary cache>` errors on a missing path since
-  2.35 (2.34.9 printed `null`); master the same. Facts in
-  `~/.cache/nix-path-info-json-binary-cache-facts.md`; worked around in kleinbem-dev/nix-gantry#52.
-  No issue filed yet; Martin writes it. Searches on 2026-11-16 (`path-info json`,
-  `path-info is not valid`, `narinfo concurrent`) found no duplicate; #13413 (closed) is an
-  older path-info JSON change.
+- No open thread. The planned report (`nix path-info --json --store <binary cache>` errors on a
+  missing path since 2.35) is obsolete: #16956 (0xdeafbeef, merged 2026-12-04, 90 minutes after it
+  opened) fixed it. The fix is in 2.36.1 and on `2.35-maintenance` (#16957), not in 2.35.6, the
+  latest 2.35 release. The workaround in kleinbem-dev/nix-gantry#52 can go once the fleet's Nix has
+  the fix.
 
 ## Review checklist
 

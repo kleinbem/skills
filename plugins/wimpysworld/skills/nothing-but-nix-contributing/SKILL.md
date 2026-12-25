@@ -13,8 +13,9 @@ wins where they differ.
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (long and exact: it documents every
 step, input and test job), `SECURITY.md`, `SUPPORT.md`, `.github/ISSUE_TEMPLATE/{bug_report,feature_request,config}.yml`,
 `.github/workflows/{test,debug}.yaml` (plus Tailor's `tailor-pages.yml`, `tailor-social.yml`, push to
-`main` only), `.github/scripts/`, `.tailor.yml`. No PR template, no `CODEOWNERS`. `CONTRIBUTING.md`
-is Tailor's shared swatch (see `wimpysworld-org`). Summary as of 2026-12-01.
+`main` only, and `rerun-unacquired.yml`, section 3), `.github/scripts/`, `.tailor.yml`. No PR
+template, no `CODEOWNERS`. `CONTRIBUTING.md` is Tailor's shared swatch (see `wimpysworld-org`).
+Summary as of 2026-12-25.
 
 MIT, about 260 stars, one maintainer (`@flexiondotorg`) who writes most changes himself. Releases
 are major tags (`v11`, `v12`), pinned by SHA in our workflows.
@@ -64,7 +65,9 @@ are major tags (`v11`, `v12`), pinned by SHA in our workflows.
   Bash 3.2 only in the macOS purge and The Post (rampage removes Homebrew's Bash 5).
 - `TMPDIR` must stay outside `/nix` (#24, #57).
 - Protocols: holster (0), carve (1), cleave (2), rampage (3); cleave moves `/usr/local` to
-  `/usr/local.purge` and recreates only `bin doc include lib man sbin share src` (#9, #53).
+  `/usr/local.purge` and recreates only `bin doc include lib man sbin share src` (#9, #53), then
+  moves `share/ca-certificates` back (#73). A directory another package owns needs the same care,
+  with a check script in `.github/scripts/` wired into `test.yaml`.
 
 ## 3. Building and validating
 
@@ -72,7 +75,12 @@ are major tags (`v11`, `v12`), pinned by SHA in our workflows.
   the scripts and on every Bash body in `action.yml`).
 - The action can't run locally. Test on runners with `gh workflow run test.yaml` on the fork
   (every protocol, Ubuntu 24.04/26.04 x64 and arm64, macOS); `debug.yaml` for space reports. The
-  `👁️ Sentinel` job sums up the matrix and is the required check.
+  `👁️ Sentinel` job sums up the matrix and is the required check. macOS matrix jobs run two at
+  a time (#75) and a cancelled one fails Sentinel (#72); `rerun-unacquired.yml` retries runs that
+  got no macOS runner, but only for the repo's own branches, not forks (#76).
+- Reviews: `cubic` (AI) comments and `sith-skrye` reviews the head commit (#72, #73, #76; on #72: a
+  fallback that `bash -eo pipefail` never reaches, a temp dir left behind). Answer both;
+  `@flexiondotorg` merges.
 
 ## 4. Commits and pull requests
 
@@ -86,16 +94,18 @@ Measured 2026-11-19 (`gh pr list -R wimpysworld/nothing-but-nix --state merged -
 - Outside PRs merged after 3 h to 62 days (#46 3 h, #30 69 h, #34 95 h, #53 541 h, #52 1495 h).
 - Closed unmerged: #55 (out of scope), #54 (withdrawn).
 - Bug issues get a maintainer fix and a closing comment that states what changed (#57).
-- 2026-12-01 (`git log --since=2026-11-19` on `main` plus `refs/pull/*` heads; PR API not
-  checked, rate limit): no outside PRs; only Dependabot #70 and maintainer commits (Tailor 0.8
-  fitting, landing page).
+- 2026-12-25: no outside PR merged since. #72 (authenticated `rmz` download, x13-me, 2026-12-01)
+  got a review within two days and is still open. The rest are Dependabot (#70, #74) and the
+  maintainer's CI work (#75, #76). Feature issue #77 (disable the job summary, 2026-12-10) has no
+  answer yet.
 
 ## 6. Our setup and current threads
 
 - Used in kleinbem/nix-config `build-nvme.yaml` (`hatchet-protocol: carve`, `root-safe-haven:
   '16384'`) since nix-config#892. Cleave broke our CA install because it deletes
   `/usr/local/share/ca-certificates`, which Ubuntu's `ca-certificates` package ships and
-  `update-ca-certificates` reads; our side is fixed in kleinbem/actions#33.
+  `update-ca-certificates` reads; our side is fixed in kleinbem/actions#33. Upstream fixed our
+  issue #69 with #73 (merged 2026-12-03, not in a release yet: latest is v12, 2026-11-06).
 - No fork or clone yet.
 
 ## Review checklist

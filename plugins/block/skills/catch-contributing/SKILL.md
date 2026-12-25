@@ -12,22 +12,22 @@ This skill holds only what is specific to block/catch and wins where they differ
 Sources of truth in the repo: `AGENTS.md`, `README.md`, `docs/focus-hiding.md` (a spec), `GOVERNANCE.md` (a link to
 Block's), `CODEOWNERS`, `.github/ISSUE_TEMPLATE/{bug-report.md,config.yml}`, `.github/workflows/{build,release}.yml`,
 `script/{build_and_run,package_release}.sh`. No `CONTRIBUTING.md` and no PR template: the org guide (`block-org`) is the
-baseline. Summary as of 2026-10-30.
+baseline. Summary as of 2026-12-25.
 
 Catch is Apache-2.0, a SwiftPM package (`swift-tools-version: 6.2`, `.macOS(.v26)`, no outside dependencies, about
 4,000 lines): the library `CatchKit` and the executable `Catch`. It runs standalone (starts `goose serve` itself) or
 embedded in a host that passes `GOOSE_SERVE_URL` (Berd, for its global shortcut; Berd's
 `scripts/prepare-catch-sidecar.sh` pins `CATCH_VERSION=0.5.1`). Lead: `@square-tomb` (`CODEOWNERS`); commits come from
-Tom Brow and Kalvin Chau. Latest tag v0.5.1 (2026-07-08) is also `main`: the repo has been idle since.
+Tom Brow and Kalvin Chau. Latest tag v0.5.1 (2026-07-08); `main` has only CI housekeeping since (#8, 2026-12-04).
 
 ## 0. Hard rules that decide the agent's role
 
 - **No AI policy and no contribution guide in the repo.** `AGENTS.md` speaks to agents about how to change the code
   (specs, SwiftUI first, test builds), not about who may contribute. So: the agent drafts, Martin reviews and files;
   no attribution rule exists (state it in the PR text if a PR ever goes there).
-- **PRs aren't auto-closed** (no `close-external-prs` workflow, unlike Berd), but no outside PR or issue exists yet and
-  the repo is idle with one lead. **Issue first**, a PR only after the lead responds (the org guide asks to align on
-  substantial changes first).
+- **PRs aren't auto-closed** (no `close-external-prs` workflow, unlike Berd), but no outside PR exists yet, our two
+  issues have no reply (section 6) and the code is idle with one lead. **Issue first**, a PR only after the lead
+  responds (the org guide asks to align on substantial changes first).
 - DCO sign-off on PR commits (`block-org`); the `DCO Check` runs on Catch's PRs (#4, #5).
 
 ## 1. Filing an issue
@@ -37,10 +37,10 @@ Tom Brow and Kalvin Chau. Latest tag v0.5.1 (2026-07-08) is also `main`: the rep
   Keep those headings in that order. Blank issues are allowed (`config.yml` doesn't disable them); use one for
   requests that aren't bugs, with the same plain structure.
 - `config.yml` points questions at Block's Discord; that invite is dead (`block-org`).
-- Search first: `gh search issues --repo block/catch --include-prs <terms>`. As of 2026-10-30 the only issue is
-  Renovate's dashboard (#1).
-- Name the version (`v0.5.1`, = `main`) and how it was built (Xcode, or nixpkgs' open-source toolchain). Catch
-  is mostly used embedded in Berd; say which mode the bug is in.
+- Search first: `gh search issues --repo block/catch --include-prs <terms>`. As of 2026-12-25 the only issues are
+  Renovate's dashboard (#1) and our #6 and #7.
+- Name the version (`v0.5.1`; `main` has the same code) and how it was built (Xcode, or nixpkgs' open-source
+  toolchain). Catch is mostly used embedded in Berd; say which mode the bug is in.
 
 ## 2. Designing a change (AGENTS.md)
 
@@ -55,11 +55,11 @@ Tom Brow and Kalvin Chau. Latest tag v0.5.1 (2026-07-08) is also `main`: the rep
 
 - macOS only; nothing builds on Linux. Upstream CI (`build.yml`): `swift build` and `swift test` on `macos-26`
   with Xcode 26. We build on GitHub's macOS runners (nixpkgs-review-gha, `aarch64-darwin`).
-- nixpkgs package `block-catch` (the attribute `catch` is a removal alias). With nixpkgs' Swift 6.3.3 and
-  `apple-sdk_26` it builds and all 73 tests pass, with these Nix-side settings (2026-10-30):
-  - `#Preview` needs Xcode's `PreviewsMacros` plugin; the open-source toolchain has none, so the build fails
-    (`MainView.swift`). The package's `postPatch` turns the `#Preview("Main View") {` line into a plain
-    `private func`. Upstream-able: it breaks any build without Xcode.
+- nixpkgs package `block-catch` (the attribute `catch` is a removal alias). It builds with nixpkgs' Swift 6.4 and its
+  tests pass, with these Nix-side settings (NixOS/nixpkgs#580909, 2026-12-25):
+  - `#Preview` (`MainView.swift`) needs Xcode's `PreviewsMacros` plugin, which the open-source toolchain lacks; the
+    package gets the macro from nixpkgs' `open-apple-macros` (the earlier `postPatch` is gone). Any other build
+    without Xcode still breaks there (our #6).
   - In the build sandbox `URLComponents.host` is nil for every URL unless `/usr/share/icu` is readable
     (`sandboxProfile`); the embedded-server tests fail otherwise. Unsandboxed it parses fine: not a Catch bug.
   - `FloatingPanelTests` create an `NSPanel`: AppKit needs
@@ -69,7 +69,7 @@ Tom Brow and Kalvin Chau. Latest tag v0.5.1 (2026-07-08) is also `main`: the rep
   - `swift test` in debug signs with the get-task-allow entitlement through `codesign`:
     `--disable-get-task-allow-entitlement`.
 - Standalone Catch looks for goose only in `GOOSE_BINARY` and Homebrew paths, and starts it with a fixed Homebrew
-  `PATH` (`GooseServeClient.swift`, `startServer`); the nixpkgs package sets `GOOSE_BINARY`.
+  `PATH` (`GooseServeClient.swift`, `startServer`); the nixpkgs package sets `GOOSE_BINARY`. The fixed `PATH` is our #7.
 
 ## 4. Commits and PRs
 
@@ -85,8 +85,9 @@ Tom Brow and Kalvin Chau. Latest tag v0.5.1 (2026-07-08) is also `main`: the rep
 
 ## 6. What the history shows
 
-As of 2026-10-30: 4 PRs, all from Block staff (#2 initial import, #3 build check, #4 Berd session deep links, #5
-`macos-26`), merged within a day; no outside PR or issue, so no measured response time. Rerun:
+As of 2026-12-25: 6 PRs, all from Block staff (#2 initial import, #3 build check, #4 Berd session deep links, #5
+`macos-26`, #8 locked action versions, merged within a day; #9 a check for that lock, open since 2026-12-09). No
+outside PR; the only outside issues, our #6 and #7 (2026-10-30), have no reply. Rerun:
 
 ```bash
 gh pr list -R block/catch --state all -L 50 --json number,author,isCrossRepository,createdAt,mergedAt

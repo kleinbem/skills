@@ -11,12 +11,12 @@ Layer 3 of 3: read `upstream-contributing` and `sptapyo-org` first (as files,
 wins where they differ.
 
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (`CLAUDE.md` loads it), `SECURITY.md`,
-`docs/{README,design,testing,repo-layout,packaging}.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
+`docs/{README,design,design-system,testing,repo-layout,packaging}.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
 `.github/ISSUE_TEMPLATE/*.yml`, `.github/workflows/{ci,flake-lock}.yml`, `justfile`,
-`scripts/check-commit-msg.sh`, `.claude/skills/e2e-step`. Summary as of 2026-12-01 (none of these
-files changed since 2026-11-17).
+`scripts/check-commit-msg.sh`, `.claude/skills/e2e-step`. Summary as of 2026-12-25 (no rule file
+changed since 2026-11-17, only docs).
 
-GPL-3.0, created 2026-10-08, at v0.3.0, one maintainer (`@SPTApyo`, sole CODEOWNER) who wrote all
+GPL-3.0, created 2026-10-08, at v0.4.0 (2026-12-21), one maintainer (`@SPTApyo`, sole CODEOWNER) who wrote all
 non-bot commits apart from our #37 and #38. The repo name on GitHub is `Nix-App-Center`; URLs in its own files use
 `nix-app-center` and both resolve.
 
@@ -42,7 +42,7 @@ non-bot commits apart from our #37 and #38. The repo name on GitHub is `Nix-App-
 
 ## 1. Before starting
 
-- Search issues and PRs; as of 2026-11-17 there were no issues, and the only outside PRs are
+- Search issues and PRs; as of 2026-12-25 there are no issues, and the only outside PRs are
   ours (#37, #38).
 - A bug fix within the size guide goes straight to a PR (`CONTRIBUTING.md`: an issue first only
   for "anything bigger than a small fix"). A feature gets an issue first.
@@ -52,6 +52,9 @@ non-bot commits apart from our #37 and #38. The repo name on GitHub is `Nix-App-
 
 - Logic lives in `crates/core` with unit tests next to the code; "the GUI stays thin".
   `docs/repo-layout.md` maps the files, `docs/design.md` says why things work as they do.
+- GUI changes follow `docs/design-system.md` (new in v0.4.0, #60): sizes come from
+  `crates/gui/src/ui/tokens.rs`, "never a number" (tests fail on a raw margin, gap, icon size or
+  corner), and buttons, cards, badges and dialogs from the functions in `crates/gui/src/ui`.
 - Follow the split the code uses: a pure function plus a thin wrapper that runs commands; test
   the pure one (`docs/testing.md` names the models).
 - Comments follow rustdoc, kept short: `//!` one to three lines per module, `///` first line says
@@ -120,11 +123,9 @@ non-bot commits apart from our #37 and #38. The repo name on GitHub is `Nix-App-
 
 ## 7. What the history shows
 
-As of 2026-11-17: 36 PRs, all by the maintainer or bots, none from a fork, no review comments, no
-issues. Since then (2026-12-01, from `git log --since=2026-11-17` on `main` and the `refs/pull/*`
-heads; PR API not checked, rate limit): the first two fork PRs, ours (#37, #38), were opened and
-squash-merged the same day, 2026-11-17, a few hours after the last push, with no change to #37's
-content. Too few for reviewer patterns; rerun to see:
+As of 2026-12-25: 63 PRs, all by the maintainer or bots except the two fork PRs, ours (#37, #38):
+opened and squash-merged the same day, 2026-11-17, within three to six hours, with no change to
+#37's content. No issues. Too few for reviewer patterns; rerun to see:
 
 ```bash
 gh pr list -R SPTApyo/nix-app-center --state all --limit 60 \
@@ -134,7 +135,8 @@ gh pr list -R SPTApyo/nix-app-center --state all --limit 60 \
 
 The maintainer's own PRs show the house style: one topic each, a body that lists each fix in one
 sentence with the user-visible effect (SPTApyo/nix-app-center#31). He sometimes lands a stack of
-his own PRs as one squash (#49 "land the features of PRs #40 to #48"). No release since v0.3.0.
+his own PRs as one squash (#49 "land the features of PRs #40 to #48"). Work comes in bursts:
+nothing between 2026-11-18 and 2026-12-21, then #56 to #63 and v0.4.0 in two hours.
 
 ## 8. Our setup and current threads
 
@@ -142,14 +144,14 @@ his own PRs as one squash (#49 "land the features of PRs #40 to #48"). No releas
   `kleinbem/Nix-App-Center`.
 - SPTApyo/nix-app-center#37 (attach kept out of a flake's own imports list) and #38 (machine name
   as host for flakes that define `nixosConfigurations` outside `flake.nix`): both merged
-  2026-11-17; not in a release yet (latest tag v0.3.0, 2026-12-01).
+  2026-11-17, released in v0.4.0 (2026-12-21).
 - Downstream angle: the fleet's `nix-config` is a flake-parts flake with `nixosConfigurations`
   defined outside `flake.nix`. Found 2026-11-17 on v0.3.0: host detection needs the `host`
   setting there, and `attach` splices its NixOS modules into the flake-parts `imports` list,
-  after which the flake no longer evaluates (`attribute 'pkgs' missing`). Fixed on `main` by
-  #38 and #37; v0.3.0 still has both bugs.
-- Not in nixpkgs yet; the repo carries the recipe it plans to submit (`nix/package.nix`,
-  `docs/packaging.md`).
+  after which the flake no longer evaluates (`attribute 'pkgs' missing`). Fixed in v0.4.0 by
+  #38 and #37.
+- Not in nixpkgs yet: the maintainer's own PR NixOS/nixpkgs#572603 (init at 0.3.0) is open since
+  2026-10-10; the repo carries the recipe (`nix/package.nix`, `docs/packaging.md`).
 
 ## Review checklist
 
@@ -158,6 +160,7 @@ his own PRs as one squash (#49 "land the features of PRs #40 to #48"). No releas
 - The fix has a unit test in `crates/core` that fails without it; error cases covered where
   files are written or commands run as root.
 - No `#[allow(...)]`, no new dependency without need, comments within the length rules.
+- GUI change uses the `ui` functions and size tokens, no raw numbers (section 2).
 - New strings wrapped in `t()` and `po/` regenerated with `just pot`.
 - Docs changed with the behaviour (`README.md`, `docs/design.md`, `docs/user-guide.md`).
 - `nix develop -c just check` and `just cov` ran on the head; e2e named if the UI changed.

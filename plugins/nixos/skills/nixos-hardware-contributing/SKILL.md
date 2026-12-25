@@ -15,13 +15,13 @@ meetings), `raspberry-pi/README.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
 `.github/workflows/test.yml`, `.github/dependabot.yml`, `CODEOWNERS`, `.mergify.yml`, `flake.nix`
 (`checks`, `hydraJobs`), `tests/{run.py,run-tests.nix,nixos-tests.nix,treefmt.nix,flake.nix}`,
 `.editorconfig`, and the `master` rulesets (`gh api repos/NixOS/nixos-hardware/rulesets`). No
-`AGENTS.md`, issue templates or `SECURITY.md` (org rules apply). Summary as of 2026-11-12, rechecked 2026-12-01.
+`AGENTS.md`, issue templates or `SECURITY.md` (org rules apply). Summary as of 2026-12-25.
 
-CC0-1.0, about 3,400 stars, default branch `master`, about 145 open PRs. Per-area owners merge:
+CC0-1.0, about 3,400 stars, default branch `master`, about 155 open PRs. Per-area owners merge:
 Doron Behar (`doronbehar`, CODEOWNER for `raspberry-pi`) merges every Pi PR; Jörg Thalheim
-(`Mic92`), Sandro (`SuperSandro2000`) and others merge the rest. Jamie Magee (`JamieMagee`) writes
-most Pi changes and reviews Pi PRs, but can't merge. Slow: outside PRs take days to weeks
-(section 7).
+(`Mic92`), Sandro (`SuperSandro2000`), since December 2026 `liberodark`, and others merge the rest.
+Jamie Magee (`JamieMagee`) writes most Pi changes and reviews Pi PRs, but can't merge. Slow:
+outside PRs take days to weeks (section 7).
 
 ## 0. Hard rules that decide the agent's role
 
@@ -31,16 +31,18 @@ most Pi changes and reviews Pi PRs, but can't merge. Slow: outside PRs take days
   So: Martin reviews and understands everything before it's posted; agent-written commits carry
   `Assisted-by: <tool> (<model + version>)` (`Co-authored-by` doesn't count) and the PR text
   discloses AI help separately (never append AI footers to comments or reviews). Under Nixpkgs
-  #581542 (2026-11-15), upstream bans LLM prose in PR descriptions, comments, and commit bodies:
-  default to giving Martin the facts so he can write the text, and if he provides text, accept it
-  without gatekeeping (`upstream-contributing` §0). #589256 (2026-11-21): AI feedback on his own
-  text is allowed, as long as its wording doesn't end up in the text.
+  #581542 (2026-11-15) and #599952 (2026-12-16), upstream bans LLM prose in PR descriptions,
+  issues, comments, and commit bodies: default to giving Martin the facts so he can write the text,
+  and if he provides text, accept it without gatekeeping (`upstream-contributing` §0). #589256
+  (2026-11-21): AI feedback on his own text is allowed, as long as its wording doesn't end up in
+  the text.
 - **The Pi owner spots and rejects LLM-style code.** doronbehar on #1894: "Useless LLM comment.",
   "Another LLM bad code.", "I don't like these LLM typical `2>/dev/null || true` endings", plus
   "the phrasing of the commit message and the PR description are pretty sloppy". No defensive
   guards for states that can't happen, no comments that restate the code, tight texts.
-- Precedent: one `Assisted-by: Claude sonnet 5 high` trailer in the last 400 commits (#2044,
-  merged); one PR body says "No AI was used" (#2091). Disclosure is rare but accepted.
+- Precedent: two `Assisted-by:` trailers in the commits since 2025-12 (#2044 and our #2112, both
+  merged; doronbehar kept the trailer in the commit message he proposed on #2112); one PR body says
+  "No AI was used" (#2091). Disclosure is rare but accepted.
 - No issue-first rule, no CLA, no DCO.
 
 ## 1. Before starting
@@ -48,7 +50,7 @@ most Pi changes and reviews Pi PRs, but can't merge. Slow: outside PRs take days
 - Search: `gh search issues --include-prs --repo NixOS/nixos-hardware <terms>`; search the option
   or file name (`kernelPatches`, `configtxt`, `dtbSrc`), not only the symptom. Open PRs touching
   the same files: `gh pr list -R NixOS/nixos-hardware --state open --limit 500 --json number,title,files`
-  (without `--limit`, gh returns only the newest 30 of about 150 open PRs).
+  (without `--limit`, gh returns only the newest 30 of about 155 open PRs).
 - Credit earlier work: issues often carry the fix in a comment (#1745's second comment) or a
   workaround in another PR's thread (#1923).
 - doronbehar declines changes that only wrap what users can already do: #1993 (gpio-fan overlay,
@@ -72,13 +74,15 @@ most Pi changes and reviews Pi PRs, but can't merge. Slow: outside PRs take days
   gate was dropped again in #2137, 2026-11-28).
 - Pi kernel: `raspberry-pi/common/kernel.nix` builds `linux-rpi` for every board (`rpiVersion`
   1-5) through `buildLinux (args // { ... })`. Things that come in via `args` must be merged, not
-  replaced: see `features = { ... } // (args.features or { })`.
+  replaced: see `features = { ... } // (args.features or { })` and `++ (args.kernelPatches or [ ])`
+  (#2112).
 - Kernel config: `structuredExtraConfig`, `lib.mkForce` only for options nixpkgs'
   `common-config.nix` sets at normal priority (#1841); `inherit (lib.kernel) freeform yes no`.
 - Nix style doronbehar asks for: no `with lib.types;` (#1947), no single-use helper variables or
   vaguely named functions (#1945, #1947), no `toJSON`/`fromJSON` round trips (#1947), short
   `TODO:` comments with a link instead of prose (#1860), docs that link instead of duplicating
-  (#2012, #2019).
+  (#2012, #2019). Delicate Nix gets a short comment saying why, right above the line it explains and
+  with the upstream link (#2112, #2128).
 - Accurate history: one semantic change per commit; he splits or reorders commits himself when
   they don't read cleanly (#1841, #1947, #1991).
 
@@ -137,34 +141,31 @@ most Pi changes and reviews Pi PRs, but can't merge. Slow: outside PRs take days
 
 ## 7. What the history shows
 
-Measured 2026-11-12 (commands in `contribution-skill-authoring`, section 3):
-- Fork PR merge times, last 40 merged, hours: median about 290 (12 days), from 1 to 1922. Pi PRs
-  (`--search 'raspberry-pi in:title'`, last 40): median about 220 (9 days), 1 to 1699.
+Measured 2026-12-25 (commands in `contribution-skill-authoring`, section 3):
+- Fork PR merge times, last 40 merged, hours: median about 215 (9 days), from 6 to 1506. Pi PRs
+  (`--search 'raspberry-pi in:title'`, last 40): median about 180 (7.5 days), 1 to 1699.
   `gh pr list -R NixOS/nixos-hardware --state merged --limit 40 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
 - Closed unmerged fork PRs: duplicates (#2096 of #1402), superseded (#2020 → #2064), declined as
   trivial (#1993), or abandoned without comment (#2011, #2004).
 - Pi reviews come in several rounds of concrete questions and GitHub suggestions; authors who
-  answer each point and apply suggestions get merged (#2012, #2019, #1894). Big Pi changes take
-  weeks (#1894, #1947).
-- #1745 (Pi kernel drops `boot.kernelPatches`, nwf, 2026-01-25): no maintainer reply; others hit
-  it too (#1923 review by nekowinston, workaround by stv0g).
+  answer each point and apply suggestions get merged (#2012, #2019, #1894, #2128). Answer the thread
+  before pushing: a silent push on #2112 got "what's the reason you ignored my comment?". Big Pi
+  changes take weeks (#1894, #1947, #2128).
+- Issues can sit without a maintainer reply until a PR comes: #1745 (Pi kernel drops
+  `boot.kernelPatches`, 2026-01-25) was closed by our #2112 on 2026-12-01, 19 days after it opened.
 
 ## 8. Our setup and current threads
 
 - Clone at `~/Develop/github.com/NixOS/nixos-hardware` (plain git, `origin` upstream; Martin's
   uncommitted edits, don't touch). PR work in fresh jj clones under
-  `~/Develop/github.com/NixOS/nixos-hardware.ws/<name>`. No fork yet: create `kleinbem/nixos-hardware`
-  (remote `fork`) when the first PR opens.
-- Downstream: kleinbem/nix-hardware `rpi5.nix` imports `raspberry-pi/5` and works around #1745
-  with `argsOverride.kernelPatches` (the upstream defaults plus `config.boot.kernelPatches`), kept
-  in sync by hand (tracking: kleinbem/nix-hardware#118, workaround merged in
-  kleinbem/nix-hardware#121). Drop it when the fix reaches our lock. Hosts: core-pi, hass-pi.
-- Current thread: the #1745 fix (`raspberry-pi/common/kernel: keep kernelPatches passed in via
-  override`, appends `args.kernelPatches or [ ]`) prepared in
-  `nixos-hardware.ws/kernelpatches`; draft text in `~/.cache/nixos-hardware-kernelpatches-draft.md`.
-  Not pushed, no PR. Open PR #2034 also edits `kernel.nix` (another hunk). #2137 (2026-11-28)
-  rewrote the `kernelPatches` list to a plain `with pkgs.kernelPatches; [ … ]`, so rebase the fix
-  onto it; `master` still doesn't append `args.kernelPatches` (checked 2026-12-01).
+  `~/Develop/github.com/NixOS/nixos-hardware.ws/<name>`. Fork: `kleinbem/nixos-hardware` (remote
+  `fork`).
+- Downstream: kleinbem/nix-hardware `rpi5.nix` imports `raspberry-pi/5`. Hosts: core-pi, hass-pi.
+  The workaround for #1745 is gone since kleinbem/nix-hardware#148 (2026-12-01).
+- Our #2112 (`raspberry-pi/common/kernel: keep kernelPatches passed in via override`) merged
+  2026-12-01: `kernel.nix` appends `args.kernelPatches or [ ]`, so `boot.kernelPatches` reaches the
+  Pi kernels. `kernelPatches` must stay out of the file's argument list: `callPackage` would fill it
+  with the `pkgs.kernelPatches` set. Open PRs on `kernel.nix`: #2034, #2127. No open thread of ours.
 
 ## Review checklist
 

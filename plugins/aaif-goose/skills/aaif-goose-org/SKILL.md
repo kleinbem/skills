@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Sources: `aaif-goose/goose` `GOVERNANCE.md`, `MAINTAINERS.md`,
-`SECURITY.md`, `README.md` (the org has no `.github` repo). As of 2026-10-21.
+`SECURITY.md`, `README.md` (the org has no `.github` repo). As of 2026-12-25.
 
 ## 0. Not Block anymore, but still in transition
 
@@ -41,6 +41,7 @@ skill wins where they differ. Sources: `aaif-goose/goose` `GOVERNANCE.md`, `MAIN
 | aaif-goose/goose | `goose-contributing` | issues first, Ready before a PR |
 | aaif-goose/vscode-goose | none yet | governance file still points to Block |
 | aaif-goose/goose-mobile | none yet | |
+| aaif-goose/oi-kit-inference | none yet | Rust runtime for local models; the oi-kit crates themselves live in goose |
 
 A repo with "none yet" gets its repository skill before our first contribution
 (`upstream-contributing`, "First contact").

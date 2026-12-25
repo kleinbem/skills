@@ -14,10 +14,10 @@ Sources of truth: `CONTRIBUTING.md`, `AGENTS.md` (`CLAUDE.md` points to it; read
 has the code rules), `SUPPORT.md`, `.github/pull_request_template.md`,
 `.github/DISCUSSION_TEMPLATE/issue-triage.yml`, `.github/workflows/` (`pr-title-check.yml`,
 `docs-ack.yml`, `golang-test-*.yml`, `golangci-lint.yml`), `.githooks/`, `.coderabbit.yaml`,
-`Makefile`. Summary as of 2026-12-02.
+`Makefile`. Summary as of 2026-12-25.
 
-BSD-3 (client) and AGPL-3 (management, signal, relay, proxy), about 31k stars, 89 open fork PRs
-(oldest 2026-07-31). Fast-moving: the core team (see `netbirdio-org`) merges its own PRs daily;
+BSD-3 (client) and AGPL-3 (management, signal, relay, proxy), about 32k stars, 197 open fork PRs
+(oldest 2025-06-09). Fast-moving: the core team (see `netbirdio-org`) merges its own PRs daily;
 outside PRs are a small minority.
 
 ## 0. Hard rules that decide the agent's role
@@ -92,7 +92,7 @@ outside PRs are a small minority.
 
 ## 5. Pull request
 
-- Title `[tag] Subject`, tags only from `allowedTags` in `pr-title-check.yml` (2026-12-02:
+- Title `[tag] Subject`, tags only from `allowedTags` in `pr-title-check.yml` (2026-12-25:
   `management client android ios signal proxy relay misc infrastructure self-hosted doc`;
   reread before choosing), comma-separated for several: `[client,ios] …`.
 - Keep the template (`.github/pull_request_template.md`): "Describe your changes", the linked
@@ -109,16 +109,20 @@ outside PRs are a small minority.
   app checks. "We do not start reviewing while CI is red."
 - CodeRabbit (`chill`, auto on non-draft PRs, TS/JS/SVG filtered): answer every thread, push
   back on wrong ones, treat security findings as real until disproved; never resolve unanswered.
+- `cubic-dev-ai` reviews fork PRs too; the Claude review is off for forks until a maintainer
+  comments `@claude review` (netbirdio/netbird#8717, #8845, #8970).
 - Never edit workflows, thresholds or scanner config to pass a check.
 
 ## 7. What the history shows
 
-As of 2026-12-02 (section 3 commands of `contribution-skill-authoring`, last 300 merged/closed):
-- 11 fork PRs merged out of 300, in 0 to 882 hours (median 29 h): small fixes with a
-  clear scope, e.g. netbirdio/netbird#8359 (relay Host header, 29 h), #8178 (teardown callback,
-  15 h), #8183 (Traefik template, 12 h).
-- 14 fork PRs closed unmerged: a batch of seven test PRs from one author closed the same day
-  (netbirdio/netbird#8316 to #8431), others replaced by a core-team branch (#8472 → #8481).
+As of 2026-12-25 (section 3 commands of `contribution-skill-authoring`, last 300 merged):
+- 6 fork PRs merged out of 300, in 5 to 360 hours (median 40 h): small fixes with a
+  clear scope, e.g. netbirdio/netbird#8970 (nameserver limit, 5 h), #8359 (relay Host header,
+  29 h), #8717 (macOS loopback, 360 h).
+- 27 fork PRs closed unmerged since 2026-12-02, 24 of them from two authors: `cayde-6`'s test
+  and route fixes, two overtaken by a core-team fix (netbirdio/netbird#8400, #8401 → #8809),
+  and `MichaelUray`'s stacked connection-mode series, withdrawn after seven months for the
+  core team's own setting (#6081 to #6084 → #8708).
 - Issue Triage discussions get a first reply in hours to days, often from other users; most
   carry no label. DevRel files validated ones as `[Validated]: …` issues
   (netbirdio/netbird#8794, #8797) and labels the thread (`reproduced`, `status: engineering`).
@@ -129,9 +133,9 @@ As of 2026-12-02 (section 3 commands of `contribution-skill-authoring`, last 300
   `origin` upstream), fork `kleinbem/netbird` when a PR needs one.
 - Fleet: every host runs the client against NetBird Cloud; mac-mini enables the embedded VNC
   server (`my.services.netbird.vnc`, nix-config `modules/nixos/networking.nix`).
-- **VNC "New desktop" PATH:** 0.84.1's `buildUserEnv()` (`client/vnc/server/virtual_x11.go`)
-  hardcodes `PATH=/usr/local/sbin:…:/bin`, so `dbus-launch` finds no session command on NixOS.
-  nix-config patches it (tracking: kleinbem/nix-config#1013); the Issue Triage discussion is
+- **VNC "New desktop" PATH:** `buildUserEnv()` (`client/vnc/server/virtual_x11.go`, still so
+  on `main` on 2026-12-25) hardcodes `PATH=/usr/local/sbin:…:/bin`, so `dbus-launch` finds no
+  session command on NixOS. nix-config patches it (tracking: kleinbem/nix-config#1013); the Issue Triage discussion is
   drafted in `~/.cache/netbird-vnc-path-discussion.md`, waiting for a reproduction.
 
 ## Review checklist

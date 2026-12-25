@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Sources: each repo's `CONTRIBUTING.md` and `AGENTS.md` (the org's
-`.github` repo holds only its profile). As of 2026-12-01.
+`.github` repo holds only its profile). As of 2026-12-25.
 
 ## 0. AI usage: the strictest org we contribute to
 
@@ -24,7 +24,8 @@ whisper.cpp keeps the old rules. Read the repo's own `CONTRIBUTING.md` and `AGEN
   AI-generated then edited still counts as AI-generated). Repeated violations can mean a ban.
 - **llama.cpp** (`AGENTS.md` since #33157): AI-generated code allowed; the agent asks Martin before
   each commit, push, PR, comment, review or issue; public texts follow its structure and end with
-  `_Written with <assistant name>_`; no batches of PRs. Details in `llama-cpp-contributing`.
+  `_Written with <assistant name>_`; no batches of PRs; no unsolicited reviews or test reports on
+  other people's PRs (ggml-org/llama.cpp#34282). Details in `llama-cpp-contributing`.
 - Shared: disclose AI use in the PR template's "AI usage disclosure" line, Martin reviews every
   line and can explain it, and fully autonomous agents must not contribute.
 

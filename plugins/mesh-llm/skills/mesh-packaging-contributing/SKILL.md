@@ -13,14 +13,15 @@ Sources of truth: `AGENTS.md`, `README.md`, `TODO.md`, `docs/` (`native-packages
 `matrix.md`, `publishing.md`, `package-signing.md`, `packaging-readiness-gaps.md`,
 `release-checklist.md`), `packaging/images.json`, `.github/workflows/`, and the repo-local skill
 `.skills/distribution-certification/`. There is no `CONTRIBUTING.md`, no PR or issue template
-and no `CODEOWNERS`. As of 2026-11-17: 46 PRs, nearly all from `ndizazzo` (agent-driven
-`codex/*` branches, merged by himself within the hour) and `i386`; 1 star, 4 forks.
+and no `CODEOWNERS`. As of 2026-12-25: PR numbers up to #50, nearly all from `ndizazzo` (agent-driven
+`codex/*` branches, merged by himself within the hour) and `i386`; 1 star, 5 forks.
 
 ## 0. Hard rules
 
 - **Composition only.** The repo never compiles mesh-llm, llama.cpp or the UI. It verifies the
-  published upstream release archives (product-v2 bundle: backend-neutral host plus exactly one
-  native runtime) and repackages those bytes. Packaging Precheck greps workflows and Docker
+  published upstream release archives (since #49 the backend-neutral host from the mesh-llm
+  release and one native runtime from the Skippy release it pins, each against its release's
+  inventory) and repackages those bytes. Packaging Precheck greps workflows and Docker
   files for `git clone`, `cargo build`, `pnpm … build` and self-hosted runners and fails on a
   hit. A source-built channel (Nix, AUR source packages) doesn't belong here; a binary one
   (a `-bin` PKGBUILD, winget) can.
@@ -33,8 +34,8 @@ and no `CODEOWNERS`. As of 2026-11-17: 46 PRs, nearly all from `ndizazzo` (agent
   `QA:` clause and ticks them only after that check ran.
 - New scripts are TypeScript/Node (`node --experimental-strip-types`), shell only for platform
   helpers.
-- Attribution follows `mesh-llm-org`: no agent trailers. No policy file of its own; the recent
-  squashed commits carry none (one older `Co-authored-by` on #35 is a human).
+- Attribution follows `mesh-llm-org`: no agent trailers. No policy file of its own; December's
+  squashed commits carry relay trailers (`Co-authored-by: sunny`).
 - Package repositories (apt, pacman, apk) are blocked on signing by decision
   (`docs/package-signing.md`, `packaging-readiness-gaps.md`): don't propose one before that
   exists. Alpine waits for upstream musl archives, Intel macOS for an x86_64 archive.
@@ -47,18 +48,21 @@ and no `CODEOWNERS`. As of 2026-11-17: 46 PRs, nearly all from `ndizazzo` (agent
   (it left mesh-llm in mesh-llm#3193, 2026-11-28), the host archive and product bundle by
   mesh-llm's release workflow. Only what this repo adds (layout, metadata, dependencies, QA,
   images, formula) is fixed here.
-- The release handoff from mesh-llm is off (rechecked 2026-12-01): mesh-llm's `release.yml`
-  fails on purpose if `MESH_PACKAGING_DISPATCH` is turned on, and the new contract is a draft,
-  "proposed, not in force" (`mesh/docs/design/PACKAGING_HANDOFF.md`, from mesh-llm#3193). No
-  commit here since 2026-11-13.
+- The release handoff from mesh-llm is on since 2026-12-10 (`MESH_PACKAGING_DISPATCH`,
+  mesh-llm#3332): a stable mesh-llm release dispatches `images-release.yml` here with contract v2
+  (tag commit, `release-assets.sha256`, Skippy release and catalog digest;
+  `mesh/docs/design/PACKAGING_HANDOFF.md`, still titled "draft"; #49, #50). v0.81.0
+  (12-11) was the first packaged that way (`packaging-v0.81.0`).
 - The product-v2 schema exists twice (`schemas/product-v2.schema.json` here and in mesh-llm)
   and the release plan byte-compares them at the upstream commit. A contract change is a
   coordinated pair of PRs.
 - Maintainers fold overlapping branches into one of their own: #30 to #33 and the outside #36
-  were closed as "incorporated into merged #38". Expect that for anything touching code they
+  were closed as "incorporated into merged #38", our #47 went into #49 (with a `Co-authored-by`
+  for us). Expect that for anything touching code they
   are reworking; an issue with the evidence can be as useful as the PR.
-- Open threads: #41 (winget channel, Virgile-pct), #42 (Windows guest runner image), #37
-  (0.79 support, kept open for release evidence).
+- Open issues (12-25): #48 (packaging with the pinned Skippy runtime; its comments also agree to
+  move this repo into mesh-llm, not done yet), #41 (winget channel, Virgile-pct), #37 (0.79
+  support, kept open for release evidence), #51 (ours, stale `:latest` image tag). No open PRs.
 
 ## 2. Designing the change
 
@@ -68,9 +72,10 @@ and no `CODEOWNERS`. As of 2026-11-17: 46 PRs, nearly all from `ndizazzo` (agent
   (`gh release download v<ver> -R Mesh-LLM/mesh-llm`). The build script alone misleads:
   `actions/download-artifact` writes every file back as `0644` (the uploaded zip still
   records the modes), so anything passed between jobs as a directory loses its executable bits.
-- Packages are deliberately uniform: name `mesh-llm` for every variant, host in
-  `/usr/local/bin`, product tree in `/usr/local/lib/mesh-llm/<version>/` with a
-  `native-runtimes` symlink beside it. Filenames carry version, distro, arch, backend and
+- Packages are deliberately uniform: name `mesh-llm` for every variant, host and product tree in
+  `/usr/local/lib/mesh-llm/<version>/`, `/usr/local/bin/mesh-llm` a relative symlink to that
+  host (#49: with the host outside the tree, the installed command didn't find its runtime).
+  Filenames carry version, distro, arch, backend and
   backend version. A layout change touches `docker/qa-runtime-image.sh`,
   `scripts/native-package-qa.sh`, `scripts/runtime-discovery-smoke.sh` and the tests.
 - Drivers and devices are never package dependencies; CUDA rows declare no toolkit dependency
@@ -150,8 +155,9 @@ gh pr list -R Mesh-LLM/mesh-packaging --state all --limit 60 \
 2026-11-17:
 - Three outside PRs so far. #25 (Homebrew runtime broken by keg relocation; a reproduced user
   bug with the failing output) merged after 10 days. #36 (keep bundled plugins) was folded
-  into #38 after three weeks. #42 is open with one change requested by `i386`, who reviews
-  against mesh-llm's current pins (sccache version from Mesh-LLM/mesh-llm#3047).
+  into #38 after three weeks. #42 got one change request from `i386`, who reviews
+  against mesh-llm's current pins (sccache version from Mesh-LLM/mesh-llm#3047); its author closed
+  it on 12-06, covered by Mesh-LLM/mesh-llm-runner-images#31.
 - Maintainer PRs merge in minutes to hours, usually without a human review.
 - Demand is small: the 0.79.0 Arch and `.deb` assets have 1 to 6 downloads each
   (`gh api repos/Mesh-LLM/mesh-packaging/releases --jq '.[0:3][] | .tag_name as $t | .assets[] | "\($t) \(.name) \(.download_count)"'`).
@@ -162,7 +168,7 @@ gh pr list -R Mesh-LLM/mesh-packaging --state all --limit 60 \
 - Clone `~/Develop/github.com/Mesh-LLM/mesh-packaging` (jj colocated), remotes `origin`
   (upstream) and `fork` (`kleinbem/mesh-packaging`, Actions enabled), one jj workspace per
   branch in `mesh-packaging.ws/`.
-- Open: #47 (runtime tools lose their executable bit; draft since 2026-11-17).
+- #47 (runtime tools lose their executable bit) was closed 2026-12-10 and landed inside #49.
 - Downstream angle: our source-built packages (nixpkgs `mesh-llm` and `skippy-native-runtime`,
   `kleinbem/aur-packages`) install into `<prefix>/lib/mesh-llm/native-runtimes`, the same
   discovery path these packages use, so layout and dependency findings carry over in both

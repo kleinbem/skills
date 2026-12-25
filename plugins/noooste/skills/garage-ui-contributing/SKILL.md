@@ -13,11 +13,11 @@ where they differ, except for the shared AI-use and human-authority rules in `up
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md`, `README.md`, `docs/{access-control,garage-setup}.md`,
 `config.example.yaml`, `.github/workflows/{test,frontend-test,pr-title,nix,build,release-please,chart-release}.yml`,
 `scripts/coverage-gate.sh`, `Makefile`, `Dockerfile`, `flake.nix`, `nix/{package,module}.nix`. No PR or
-issue templates, no `CODEOWNERS`, no `SECURITY.md`. Summary as of 2026-12-01.
+issue templates, no `CODEOWNERS`, no `SECURITY.md`. Summary as of 2026-12-25.
 
 MIT, about 330 stars, one maintainer (`@Noooste`) who merges everything; Dependabot and a
-release-please bot open the rest. Releases are frequent (0.11.x to 0.14.0 within October 2026) and
-ship as a Docker image (docker.io) and a Helm chart; there are no release binaries.
+release-please bot open the rest. Releases come every few weeks (0.14.0 2026-10-14, 0.15.0
+2026-12-08, 0.15.1 2026-12-24) and ship as a Docker image (docker.io) and a Helm chart; there are no release binaries.
 
 ## 0. Hard rules that decide the agent's role
 
@@ -74,7 +74,7 @@ ship as a Docker image (docker.io) and a Helm chart; there are no release binari
 
 ## 3. Building and validating on NixOS
 
-- nixpkgs package `garage-ui` (NixOS/nixpkgs#580190, ours) builds the frontend with
+- Our nixpkgs package (NixOS/nixpkgs#580190, closed unmerged, section 8) builds the frontend with
   `buildNpmPackage` and the backend with `buildGoModule` (`modRoot = "backend"`, `swag init` in
   `postConfigure`). For a dev shell: `nix shell nixpkgs#go nixpkgs#go-swag nixpkgs#nodejs_22`.
 - Since 2026-11-28 (2c47df2) upstream has its own `flake.nix`: `packages.default`, an overlay and
@@ -95,10 +95,11 @@ ship as a Docker image (docker.io) and a Helm chart; there are no release binari
 ## 4. Commits
 
 - **PRs are squash-merged; only the PR title must follow Conventional Commits**, checked by the
-  `pr-title` workflow. Branch commits are free-form.
+  `pr-title` workflow (the subject starts with a letter and has no final period). Branch commits
+  are free-form.
 - Types: `feat`, `fix`, `feat!`, `perf`, `docs`, `refactor`, `chore`, `test`, `ci`, `build`.
-  Scopes (optional, they route the version bump): `backend`, `frontend`, `helm`, `ci`, `deps`.
-  Example: `feat(backend): add bucket quota enforcement`.
+  Scopes (optional, they route the version bump): `backend`, `frontend`, `helm`, `ci`, `deps`,
+  `deps-dev` (2f93df2); `main` is reserved for release-please PRs (8bf23e6). Example: `feat(backend): add bucket quota enforcement`.
 
 ## 5. Pull request
 
@@ -117,9 +118,10 @@ ship as a Docker image (docker.io) and a Helm chart; there are no release binari
 
 ## 7. What the history shows
 
-Measured 2026-11-01 (`upstream-contributing` / `contribution-skill-authoring` section 3 commands):
-- Fork PR merge times, hours, among the last 40 merged PRs: 5, 16, 86, 95, 146, 258, 795. About
-  half merge within four days. Command:
+Measured 2026-11-01, merge times and PRs 2026-12-25 (`contribution-skill-authoring` section 3
+commands):
+- Fork PR merge times, hours, among the last 40 merged PRs: 5, 16, 86, 95, 136, 146, 258, 795.
+  About half merge within a week. Command:
   `gh pr list -R Noooste/garage-ui --state merged --limit 40 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
 - Closed fork PRs: duplicates of a fix already on `main` (#131), or superseded by the maintainer's
   own PR (#138 → #139).
@@ -127,20 +129,19 @@ Measured 2026-11-01 (`upstream-contributing` / `contribution-skill-authoring` se
   every feature request was built, mostly by the maintainer within days to weeks, and announced
   with the release that has it (#56, #60, #88, #117). The maintainer answers within a day or two
   and asks reporters to confirm and close.
-- 14 outside PRs: 12 merged, 2 closed (#131 duplicate, #138 superseded by #139). Review rounds
-  are concrete and get merged once addressed (#68, #114, #119).
-- 2026-12-01 refresh (from `git log --since=2026-11-01` on `main`; PR API not checked, rate
-  limit): one outside PR merged, ours (#156, opened 2026-11-12, merged 2026-11-18); the
-  rest were Dependabot (#147, #151, #152, #159) and maintainer commits pushed straight to `main`
-  (2026-11-28: flake, `AGENTS.md`, `--healthcheck` flag, dedicated S3 key for the object browser).
-  Two outside docs PRs from 2026-11-13 (#157, #158) are not merged as of 2026-12-01, though the
-  maintainer pushed to `main` on 2026-11-28.
+- 19 outside PRs: 13 merged, 3 closed (#131 duplicate, #138 superseded by #139, #169 closed by its
+  author a day after opening), 3 open. Review rounds are concrete and get merged once addressed
+  (#68, #114, #119).
+- Since 2026-11-01 one outside PR merged, ours (#156, opened 2026-11-12, merged 2026-11-18). The
+  maintainer works in bursts (2026-11-18, 11-28, 12-06, 12-08, 12-24) and is slow on features:
+  #157 and #158 (opt-in config features, 2026-11-13) have no answer after six weeks,
+  #164 got its review after three weeks (null handling, a log line, docs wording).
 
 ## 8. Our setup and current threads
 
-- Downstream: nixpkgs `garage-ui` (NixOS/nixpkgs#580190, ready since 2026-11-01); the fleet
-  previously ran it as a container on nixos-nvme (`nix-presets` `containers/garage-ui.nix`), now
-  replaced by Garage's built-in admin.
+- Downstream: none. Martin closed our nixpkgs package (NixOS/nixpkgs#580190) on 2026-12-02 after
+  moving to Garage's built-in admin; the fleet previously ran garage-ui as a container on
+  nixos-nvme (`nix-presets` `containers/garage-ui.nix`).
 - Clone at `~/Develop/github.com/Noooste/garage-ui` (jj, `origin` upstream); fork
   `kleinbem/garage-ui` (remote `fork`). Fork PRs' CI waits for the maintainer's approval
   (`action_required`) until the first one merges (#156 merged 2026-11-18; whether later
@@ -151,8 +152,8 @@ Measured 2026-11-01 (`upstream-contributing` / `contribution-skill-authoring` se
   `--set-default GARAGE_UI_SERVER_FRONTEND_PATH` wrapper as our nixpkgs package.
 - PRs for Noooste/garage-ui#145 (runtime frontend fallback) and Noooste/garage-ui#146
   (`-version`) were prepared locally in workspaces `garage-ui.ws/frontend-fallback` and
-  `garage-ui.ws/version-flag`; both upstream issues were closed as completed without those
-  specific changes landing.
+  `garage-ui.ws/version-flag`; Martin closed both of his issues on 2026-12-02 with the nixpkgs PR,
+  so nothing is waiting there.
 - Packaging notes (2026-11-01):
   - The wrapper sets `GARAGE_UI_SERVER_FRONTEND_PATH`, because the frontend default is the
     CWD-relative `./frontend/dist` (`internal/routes/routes.go`), and that env var outranks a

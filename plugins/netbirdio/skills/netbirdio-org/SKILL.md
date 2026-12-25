@@ -13,7 +13,7 @@ disable-model-invocation: true
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Sources: netbirdio/netbird `CONTRIBUTING.md` (its "Other project
 repositories" table covers the org), `AGENTS.md`, `SECURITY.md`, `SUPPORT.md`,
-`CONTRIBUTOR_LICENSE_AGREEMENT.md`. The org has no `.github` repo. As of 2026-12-02.
+`CONTRIBUTOR_LICENSE_AGREEMENT.md`. The org has no `.github` repo. As of 2026-12-25.
 
 NetBird GmbH (Berlin) builds a WireGuard-based overlay network with a hosted control plane
 (NetBird Cloud) and a self-hostable one. The monorepo netbirdio/netbird holds the client, CLI,
@@ -56,12 +56,13 @@ repos. Fleet use: every kleinbem host runs the NetBird client against NetBird Cl
 - **Channels:** Discussions (the record), Discord (`docs.netbird.io/discord-url`), forum
   `forum.netbird.io` (release topics, community support). Meta discussions:
   netbirdio/netbird#6074 ("Moving to a discussion-first approach"), #6075.
-- **Releases:** client and management ship together from netbirdio/netbird (0.84.0 on
-  2026-11-27, 0.84.1 on 2026-12-01); the dashboard has its own version line (VNC viewer
-  needed Dashboard 2.100.0).
-- **Core team** (merged the last 60 PRs, 2026-12-02): `pappz`, `pascal-fischer`,
-  `mlsmaycon`, `theodorsm`, `jnfrati`, `lixmal`, `riccardomanfrin`, `bcmmbaga`, `heisbrot`,
-  `braginini`, `TechHutTV`. DevRel validation: `thomashacker`.
+- **Releases:** client and management ship together from netbirdio/netbird, about one a week
+  (0.85.0 on 2026-12-07, 0.85.2 on 2026-12-17, 0.86.0 on 2026-12-24); the dashboard has its
+  own version line (VNC viewer needed Dashboard 2.100.0).
+- **Core team** (merged the 102 PRs of 2026-12-02 to 2026-12-25, most active first):
+  `lixmal`, `mlsmaycon`, `pappz`, `riccardomanfrin`, `pascal-fischer`, `dmitri-netbird`,
+  `theodorsm`, `braginini`, `jnfrati`, `TechHutTV`, `bcmmbaga`, `bison`, `heisbrot`. DevRel
+  validation: `thomashacker`.
 
 ## 2. Repositories
 
