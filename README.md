@@ -82,6 +82,7 @@ Agent skills from the kleinbem workspace, as a Claude Code plugin marketplace.
 | `kleinbem-fleet` | `arch-review` | Manual (`/arch-review`). Strategic architecture and domain-alignment review: glossary/ADRs, hotspot scan for deep modules, boundary tests, merge-danger triage |
 | `kleinbem-fleet` | `steward-findings` | Triaging and fixing CodeRabbit proactive review findings from `coderabbit-steward` via its Bearer API and rolling `cr-findings` issues |
 | `kleinbem-fleet` | `brand-sync` | Coordinating Martin's public brand, 2026 CV, website/blog SSOT, API profile sync, and cross-platform launch copy |
+| `kleinbem-fleet` | `web-audit` | Manual (`/web-audit`). Frontend UI token drift, SEO/OG tags, Lighthouse/pa11y, broken links, and security header checks (adapted from ArjanCodes/agent-baseline, MIT) |
 | `matepad-pro` | `matepad-pro` | Operations, diagnostics, headless APK management, and reverse tunnels for Huawei MatePad Pro |
 | `rust` | `rust-best-practices` | Idiomatic, robust, maintainable Rust (ownership, API design, error handling, two-tier Clippy lints; adapted from morganlinton/BeautifulRust) |
 | `rust` | `rust-review` | Prioritized Rust code review (soundness/UB, error handling, API design, idiom) with concrete fixes |
