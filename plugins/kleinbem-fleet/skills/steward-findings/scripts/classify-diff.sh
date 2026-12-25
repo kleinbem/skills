@@ -81,7 +81,7 @@ if [ -z "$repo" ]; then
   fi
   if [ -n "$remote_url" ]; then
     repo=$(printf '%s\n' "$remote_url" \
-      | sed -E 's#^.*[:/]([^/:]+/[^/]+?)(\.git)?$#\1#')
+      | sed -E 's/\.git$//; s#^.*[:/]([^/:]+/[^/]+)$#\1#')
   fi
 fi
 
@@ -103,8 +103,9 @@ if [ "$vcs" = jj ]; then
     echo "Unknown base revset: $base" >&2
     exit 2
   fi
-  jj --no-pager diff --from "$base" --to @ --git >"$diff_file"
-  jj --no-pager diff --from "$base" --to @ --summary >"$changed_file"
+  from_rev="fork_point($base | @)"
+  jj --no-pager diff --from "$from_rev" --to @ --git >"$diff_file"
+  jj --no-pager diff --from "$from_rev" --to @ --summary >"$changed_file"
   awk '$1 == "D" { sub(/^D /, ""); print }' "$changed_file" >"$deleted_file"
   # Normalize summary into plain file paths (handle renames: R {a => b} or R a => b).
   awk '

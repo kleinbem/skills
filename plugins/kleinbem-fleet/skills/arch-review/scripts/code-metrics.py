@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -175,10 +176,12 @@ def _matches_ignore(rel_path: str, rules: Sequence[tuple[bool, str]]) -> bool:
     for negated, pat in rules:
         matched = False
         if pat.endswith("/"):
-            prefix = pat.rstrip("/")
+            anchored = pat.startswith("/")
+            prefix = pat.strip("/")
             matched = (
                 rel_path.startswith(f"{prefix}/")
-                or f"/{prefix}/" in rel_path
+                if anchored
+                else (rel_path.startswith(f"{prefix}/") or f"/{prefix}/" in rel_path)
             )
         elif "/" in pat:
             matched = fnmatch.fnmatch(rel_path, pat.lstrip("/"))
@@ -228,10 +231,11 @@ def _parse_jj_summary_paths(line: str) -> list[str]:
     status = line[0]
     body = line[2:].strip()
     if status == "R" and " => " in body:
-        if "{" in body and "}" in body:
-            pre, rest = body.split("{", 1)
-            mid, post = rest.split("}", 1)
-            old_part, new_part = mid.split(" => ", 1)
+        brace_match = re.search(r"\{([^{}]*) => ([^{}]*)\}", body)
+        if brace_match is not None:
+            pre = body[: brace_match.start()]
+            post = body[brace_match.end() :]
+            old_part, new_part = brace_match.group(1), brace_match.group(2)
             return [f"{pre}{old_part}{post}", f"{pre}{new_part}{post}"]
         old_p, new_p = body.split(" => ", 1)
         return [old_p, new_p]
@@ -373,7 +377,7 @@ def compute_coupling(
     pair_shared: Counter[tuple[str, str]] = Counter()
 
     for files in commits:
-        if len(files) > max_files or len(files) < 2:
+        if len(files) > max_files:
             continue
         kept = sorted(f for f in files if f in eligible_set)
         for f in kept:
@@ -546,7 +550,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         prefix = prefix.strip("/") or None
 
     rules = _load_ignore_rules(root)
-    tracked = _list_tracked_files(vcs, root, prefix)
+    try:
+        tracked = _list_tracked_files(vcs, root, prefix)
+    except RuntimeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     eligible = [rel for rel in tracked if not _matches_ignore(rel, rules)]
 
     commits: list[list[str]] = []

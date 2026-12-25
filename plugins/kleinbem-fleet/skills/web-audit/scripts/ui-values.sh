@@ -31,7 +31,8 @@ list_files() {
 list=$(mktemp)
 trap 'rm -f "$list"' EXIT
 
-list_files "$@" \
+raw_files=$(list_files "$@")
+printf '%s\n' "$raw_files" \
   | grep -E '\.(css|scss|sass|less|styl|vue|svelte|astro|html|jsx|tsx|js|ts)$' \
   | tr '\n' '\0' >"$list" || true
 

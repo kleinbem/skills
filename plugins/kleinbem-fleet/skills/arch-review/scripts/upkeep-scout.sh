@@ -45,7 +45,7 @@ repo_slug() {
   fi
   case "$url" in
     *github.com*)
-      printf '%s\n' "$url" | sed -E 's#^.*github\.com[:/]([^/:]+/[^/]+?)(\.git)?$#\1#'
+      printf '%s\n' "$url" | sed -E 's/\.git$//; s#^.*github\.com[:/]([^/:]+/[^/]+)$#\1#'
       ;;
   esac
 }
@@ -54,7 +54,8 @@ files_tmp=$(mktemp)
 trap 'rm -f "$files_tmp"' EXIT
 
 # Exclude agent skill docs/scripts and lockfiles so pattern definitions don't self-match.
-list_files \
+raw_files=$(list_files)
+printf '%s\n' "$raw_files" \
   | grep -Ev '^(\.agents/|plugins/[^/]+/skills/)|(^|/)(Cargo\.lock|flake\.lock|package-lock\.json|pnpm-lock\.yaml|uv\.lock|yarn\.lock)$' \
   | tr '\n' '\0' >"$files_tmp" || true
 

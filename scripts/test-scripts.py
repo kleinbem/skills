@@ -112,7 +112,20 @@ class ClassifyDiffTests(unittest.TestCase):
             self.assertEqual(res.returncode, 1, res.stdout + res.stderr)
             self.assertIn("exceeds limit 10", res.stdout)
 
-    def test_jj_workspace_supported(self) -> None:
+    def test_high_blast_repo_from_dot_git_remote_forces_draft(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            init_git_repo(repo)
+            run(["git", "remote", "add", "origin", "git@github.com:kleinbem/nix-config.git"], cwd=repo)
+            (repo / "foo.txt").write_text("hi\n", encoding="utf-8")
+            run(["git", "add", "."], cwd=repo)
+            run(["git", "commit", "-m", "minor"], cwd=repo)
+
+            res = run([str(CLASSIFY)], cwd=repo, check=False)
+            self.assertEqual(res.returncode, 1, res.stdout + res.stderr)
+            self.assertIn("high-blast-radius repo: kleinbem/nix-config", res.stdout)
+
+    def test_jj_workspace_uses_fork_point(self) -> None:
         if not shutil.which("jj"):
             self.skipTest("jj not installed")
         with tempfile.TemporaryDirectory() as td:
@@ -124,6 +137,11 @@ class ClassifyDiffTests(unittest.TestCase):
             (repo / "app.py").write_text("a = 1\n", encoding="utf-8")
             run(["jj", "commit", "-m", "base"], cwd=repo)
             run(["jj", "bookmark", "create", "base", "-r", "@-"], cwd=repo)
+            # Advance base with a protected file change; branch diverged before it.
+            (repo / "AGENTS.md").write_text("# rules\n", encoding="utf-8")
+            run(["jj", "commit", "-m", "main advanced"], cwd=repo)
+            run(["jj", "bookmark", "set", "base", "-r", "@-"], cwd=repo)
+            run(["jj", "new", "base-"], cwd=repo)
             (repo / "app.py").write_text("a = 2\n", encoding="utf-8")
 
             res = run([str(CLASSIFY), "--base", "base", "--repo", "kleinbem/demo"], cwd=repo, check=False)
@@ -135,7 +153,7 @@ class CodeMetricsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td)
             init_git_repo(repo)
-            (repo / ".code-metricsignore").write_text("generated/\n", encoding="utf-8")
+            (repo / ".code-metricsignore").write_text("/generated/\n", encoding="utf-8")
             (repo / "src").mkdir()
             (repo / "generated").mkdir()
             for i in range(4):
@@ -147,6 +165,10 @@ class CodeMetricsTests(unittest.TestCase):
                 (repo / "generated/big.py").write_text("x = 1\n" * 50, encoding="utf-8")
                 run(["git", "add", "."], cwd=repo)
                 run(["git", "commit", "-m", f"rev {i}"], cwd=repo)
+            # Single-file commit on src/a.py must count toward only_first in coupling.
+            (repo / "src/a.py").write_text("def f():\n    return 1\n", encoding="utf-8")
+            run(["git", "add", "."], cwd=repo)
+            run(["git", "commit", "-m", "solo a"], cwd=repo)
 
             res = run([str(CODE_METRICS), "all", "--json"], cwd=repo)
             data = json.loads(res.stdout)
@@ -155,6 +177,7 @@ class CodeMetricsTests(unittest.TestCase):
             self.assertNotIn("generated/big.py", hotspot_paths)
             self.assertEqual(data["coupling"][0]["first"], "src/a.py")
             self.assertEqual(data["coupling"][0]["second"], "src/b.py")
+            self.assertEqual(data["coupling"][0]["only_first"], 1)
             self.assertEqual(data["indentation"][0]["path"], "src/a.py")
             self.assertIn("src/a.py", [r["path"] for r in data["without_tests"]])
 
@@ -170,6 +193,12 @@ class UpkeepAndDocPathTests(unittest.TestCase):
 
             res = run([str(UPKEEP), "--local"], cwd=repo)
             self.assertIn("mod.py:1:x = 1  # noqa: F841", res.stdout)
+
+    def test_outside_repo_exits_2(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            outside = Path(td)
+            self.assertEqual(run([str(UPKEEP), "--local"], cwd=outside, check=False).returncode, 2)
+            self.assertEqual(run([str(UI_VALUES)], cwd=outside, check=False).returncode, 2)
 
     def test_check_doc_paths(self) -> None:
         with tempfile.TemporaryDirectory() as td:
