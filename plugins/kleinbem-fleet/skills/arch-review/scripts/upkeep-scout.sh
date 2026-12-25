@@ -115,7 +115,7 @@ else
     (.closingIssuesReferences[]? | select((.url // "") | startswith("https://github.com/" + $slug + "/")) | .number),
     (
       ((.title // "") + "\n" + (.body // ""))
-      | scan("(?:^|[^A-Za-z0-9_/-])(?:" + ($slug | gsub("([.^$|?*+()\\[\\]{}\\\\])"; "\\\\\\1")) + ")?#([0-9]+)")
+      | scan("(?:^|[^A-Za-z0-9_/-])(?:" + ($slug | gsub("(?<c>[.^$|?*+()\\[\\]{}\\\\])"; "\\\(.c)")) + ")?#([0-9]+)")
       | .[0] | tonumber
     )
   ] | unique')

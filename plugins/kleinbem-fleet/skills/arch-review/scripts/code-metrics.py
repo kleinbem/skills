@@ -133,30 +133,27 @@ def _run(cmd: Sequence[str], *, cwd: Path) -> str:
     return proc.stdout
 
 
+def _probe(cmd: Sequence[str], start: Path) -> str | None:
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=start,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+    except FileNotFoundError:
+        return None
+    return proc.stdout.strip() if proc.returncode == 0 else None
+
+
 def _detect_repo(start: Path) -> tuple[str, Path]:
     """Return ('git' | 'jj', repo_root). Prefers git when .git is present for fast --since."""
-    git_probe = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
-        cwd=start,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    if git_probe.returncode == 0:
-        return "git", Path(git_probe.stdout.strip())
-
-    jj_probe = subprocess.run(
-        ["jj", "--no-pager", "root"],
-        cwd=start,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
-    )
-    if jj_probe.returncode == 0:
-        return "jj", Path(jj_probe.stdout.strip())
-
+    if (top := _probe(["git", "rev-parse", "--show-toplevel"], start)) is not None:
+        return "git", Path(top)
+    if (top := _probe(["jj", "--no-pager", "root"], start)) is not None:
+        return "jj", Path(top)
     raise RuntimeError("Not inside a git or jj repository.")
 
 

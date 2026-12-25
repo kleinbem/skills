@@ -120,7 +120,11 @@ headers)
     https://*) ;;
     *) echo "headers needs the live https:// url, not: $url" >&2; exit 2 ;;
   esac
-  headers=$(curl -sIL "$url/" | tr -d '\r' | awk '/^HTTP\//{block=""} {block=block $0 "\n"} END{printf "%s", block}')
+  if ! raw_headers=$(curl -sSIL "$url/" 2>&1); then
+    echo "failed to fetch $url/: $raw_headers"
+    exit 1
+  fi
+  headers=$(printf '%s\n' "$raw_headers" | tr -d '\r' | awk '/^HTTP\//{block=""} {block=block $0 "\n"} END{printf "%s", block}')
   # Require an active HSTS policy with positive max-age (> 0).
   hsts_line=$(printf '%s\n' "$headers" | grep -iE '^strict-transport-security:' | head -n 1 || true)
   hsts_age=$(printf '%s\n' "$hsts_line" | grep -oiE 'max-age=[0-9]+' | head -n 1 | cut -d= -f2 || true)
@@ -136,8 +140,12 @@ headers)
     }
   done
   host=${url#https://}
-  final=$(curl -sIL -o /dev/null -w '%{url_effective}' "http://$host/")
-  [ "${final%/}" = "$url" ] || { echo "http://$host/ ends at $final, not $url"; status=1; }
+  if final=$(curl -sSIL -o /dev/null -w '%{url_effective}' "http://$host/" 2>&1); then
+    [ "${final%/}" = "$url" ] || { echo "http://$host/ ends at $final, not $url"; status=1; }
+  else
+    echo "http://$host/ unreachable: $final"
+    status=1
+  fi
   ;;
 *)
   echo "usage: site-audit.sh pages|links|headers <url> ..." >&2
