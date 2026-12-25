@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Sources: `NixOS/.github` (`CODE_OF_CONDUCT.md`, `SECURITY.md`,
-`SUPPORT.md`), each repo's `CONTRIBUTING.md`, nixos.org/community. As of 2026-10-21.
+`SUPPORT.md`), each repo's `CONTRIBUTING.md`, nixos.org/community. As of 2026-12-25.
 
 ## 0. Two AI policies: check which one the repo follows
 
@@ -23,7 +23,8 @@ The org has no single policy file; the policies live in the repos, and they diff
   (never append AI footers to PR/issue comments or reviews). Upstream's #581542 (2026-11-15)
   states that prose in PR descriptions, comments, reviews and commit bodies (after the first line)
   must not contain LLM output, "in whole or in part, verbatim or edited", and violating PRs can be
-  closed or hidden. **Default guard:** surface this policy to Martin, give him the facts (what
+  closed or hidden. #599952 (merged 2026-12-16) added issues to that list.
+  **Default guard:** surface this policy to Martin, give him the facts (what
   changed, test runs, links) as notes, and let him write or shape the final text; if he provides
   text or asks for help refining it, accept his text without policing it (per `upstream-contributing` §0).
   #589256 (2026-11-21) adds that AI feedback on his own prose (private review) is fine, as long as

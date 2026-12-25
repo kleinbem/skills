@@ -12,7 +12,7 @@ This skill holds only what is specific to block/berd and wins where they differ.
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (also `CLAUDE.md`), `LAWS/` (`README.md`, `AGENTS.md`,
 `CHAT.md`), `DESIGN.md`, `.github/ISSUE_TEMPLATE/{bug-report,feature-request,config}.yml`,
 `.github/PULL_REQUEST_TEMPLATE.md`, `.github/workflows/{ci,close-external-prs,close-needs-info,release,public-npm-install,unsigned-desktop-build}.yml`,
-`docs/release-and-updates.md`. Read them before acting; this skill summarises them as of 2026-12-01 and adds what
+`docs/release-and-updates.md`. Read them before acting; this skill summarises them as of 2026-12-25 and adds what
 applies to our setup.
 
 Berd is Apache-2.0, built by a small Block team, Tauri 2 + React 19, talking to a `goose serve` sidecar over ACP
@@ -20,7 +20,7 @@ Berd is Apache-2.0, built by a small Block team, Tauri 2 + React 19, talking to 
 release v0.6.5 (2026-11-04, #467). Its release run failed in the macOS job, so the tag has only Linux (AppImage, .deb)
 and Windows assets and the updater feed was not promoted (checked 2026-11-25). `main` moved daily through October (65
 commits on 2026-10-28, mostly `berd-call` voice work) but went quiet after the release: 7 commits in November, the last
-on 2026-11-12 (#475 on 11-06, #431 on 11-12).
+on 2026-11-12 (#475 on 11-06, #431 on 11-12), none since (2026-12-25; staff PRs #491, #493, #494 are open).
 
 ## 0. The one rule: no outside pull requests
 
@@ -113,7 +113,8 @@ it as the problem and today's workaround, and name the non-goal (we don't ask up
   Berd 0.6.4 worked with nixpkgs' `goose-cli` as the `goosed` sidecar (tested 2026-10-19 with the bundled pin, 1.49.0
   and 1.55.0: same `goose serve` interface). Reproduce bugs in the package build before reporting.
 - The voice crate is `berd-call` since #338 (in 0.6.5). Its default `static` feature downloads prebuilt sherpa-onnx;
-  `static` and `shared` can't be combined, so a package swaps the dependency line (#449). Each release is meant to
+  `static` and `shared` can't be combined, so a package swaps the dependency line (#449). Its bindings are pinned at
+  1.12.40 and segfault against sherpa-onnx 2.x (#495). Each release is meant to
   attach `berd-call_X.Y.Z_darwin-aarch64.tar.gz` (#435); 0.6.5 has none because its macOS job failed.
 - The goose pin moved to a personal fork in #446 and back to upstream aaif-goose in #459 (still aaif-goose at
   v0.6.5); check the lock's `repo` before building `main`. #475 removed the retired Block Academy provider.
@@ -145,20 +146,20 @@ it as the problem and today's workaround, and name the non-goal (we don't ask up
 - Releases: `just release-prepare X.Y.Z` opens a release PR (#467 for 0.6.5); release notes name the goose backend
   since #458. A fix that needs newer goose comes through a goose-lock bump, not through Berd code.
 
-## 5. What the history shows (2026-08-12 to 2026-11-25, 114 issues)
+## 5. What the history shows (2026-08-12 to 2026-12-25, 115 issues)
 
 Staff = anyone who authored a merged PR (26 people; most read as `CONTRIBUTOR` or `NONE` because membership is
 private, and `collaborators/<login>/permission` needs push access).
 - **PRs:** zero outside PRs merged, none attempted after the policy except Renovate's (as of 2026-10-19; unchanged).
-- **Issues:** 10 from staff (#256–#259, #302, #303, #320, #321, #367, #473), 104 from outside. 90 outside issues are
+- **Issues:** 10 from staff (#256–#259, #302, #303, #320, #321, #367, #473), 105 from outside. 91 outside issues are
   open. The only labels ever used are the forms' own `bug` and `enhancement`; `needs-info` and `closing-soon` have
   never been applied. Staff have commented on 5 issues in total (#100, #138, #303, #316, #456).
 - **Closures:** 14 outside issues closed as completed (#100, #116, #129, #138, #154, #168, #225–#228, #240, #316,
   #452, #456; #452 closed by us), none closed as not planned or duplicate. The two not-planned closures (#302, #303)
   were staff closing their own ideas.
-- **Since 2026-11-01:** 15 new issues (one reporter filed 11 dictation items, #480–#490, in one day), 2 closed (both
-  ours), no triage labels, one staff reply: #456 closed 11-19 with "Starting with v0.6.5, the release notes say which
-  goose each release was built with".
+- **Since 2026-11-01:** 16 new issues (one reporter filed 11 dictation items, #480–#490, in one day; only our #495 in
+  December), 2 closed (both ours), no triage labels, one staff reply: #456 closed 11-19 with "Starting with v0.6.5,
+  the release notes say which goose each release was built with".
 - **What got acted on:** single-topic reports with a concrete ask in an area the team was working on anyway, fixed
   by a PR that references the issue, often closed only after the release. #456 (name the goose commit) was fixed by
   #458 the day it was filed and closed three weeks later; #225–#228 (four berdctl bugs, one reporter) fixed within a
@@ -178,20 +179,20 @@ gh api --paginate 'repos/block/berd/issues/comments?since=<date>T00:00:00Z&per_p
   --jq '.[]|select(.html_url|contains("/issues/"))|"\(.html_url|split("/")|last) \(.user.login) \(.created_at[0:10])"'
 ```
 
-## 6. Our setup and current threads (2026-11-25)
+## 6. Our setup and current threads (2026-12-25)
 
 - Package: nixpkgs `pkgs/by-name/be/berd`, NixOS/nixpkgs#580616 (`berd: init at 0.6.5`, branch `berd` on
   kleinbem/nixpkgs), with block-catch in #580909 (`block-catch: init at 0.5.1`, Catch 0.5.1 is what 0.6.5's
   `prepare-catch-sidecar.sh` expects). Both rebased onto master with Swift 6.4.2 on 2026-11-25, both reviewed by
-  reckenrode. `kleinbem/nix-packages` has no berd package anymore.
-- The package uses nixpkgs' `goose-cli` as `goosed`, shared sherpa-onnx (#449), and skips the move-to-Applications
-  prompt (#457). On Darwin it carries `add-plugin-path-for-swift-macros.patch` (reckenrode's, 2026-11-19) because
-  swift-rs can't pass Swift macro plugin paths; tracked in Brendonovich/swift-rs#87 (`swift-rs-contributing`) and
-  NixOS/nixpkgs#590363 (closed).
+  reckenrode, both still open. `kleinbem/nix-packages` has no berd package anymore.
+- The package uses nixpkgs' `goose-cli` as `goosed`, shared sherpa-onnx (#449) with the bindings moved to 2.0.4
+  (`sherpa-onnx-2.patch`, #495), and skips the move-to-Applications prompt (#457). On Darwin it carries
+  `add-plugin-path-for-swift-macros.patch` (reckenrode's, 2026-11-19) because swift-rs can't pass Swift macro plugin
+  paths; tracked in Brendonovich/swift-rs#87 (`swift-rs-contributing`) and NixOS/nixpkgs#590363 (closed).
 - Our issues: #449 shared sherpa-onnx, #450 empty `Categories=`, #451 deep links and no single instance on Linux,
-  #455 notification-listener rejection, #457 move-to-Applications build switch, #462 `goose serve` survives SIGTERM:
-  open, no reply. #456 closed completed by johnmatthewtennant (2026-11-19); #452 (release with #272) closed by us
-  after 0.6.5 shipped it (2026-11-25). Also block/catch#6, #7 (`catch-contributing`).
+  #455 notification-listener rejection, #457 move-to-Applications build switch, #462 `goose serve` survives SIGTERM,
+  #495 `berd-call` crash with sherpa-onnx 2.x (2026-12-20): open, no reply. #456 closed completed by
+  johnmatthewtennant (2026-11-19); #452 (release with #272) closed by us after 0.6.5 shipped it (2026-11-25). Also block/catch#6, #7 (`catch-contributing`).
 - Possible next issue (not filed, check first): v0.6.5 has no macOS assets and no updater promotion (release run
   41919286617, macOS job failed).
 

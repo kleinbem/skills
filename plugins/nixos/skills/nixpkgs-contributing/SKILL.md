@@ -10,7 +10,7 @@ Layer 3 of 3: read `upstream-contributing` and `nixos-org` first (as files, `~/.
 This skill holds only what is specific to Nixpkgs and wins where they differ.
 
 Sources of truth, in the Nixpkgs checkout: `CONTRIBUTING.md`, `pkgs/README.md`,
-`pkgs/by-name/README.md`, `maintainers/README.md` (summarised here as of 2026-10-21, rechecked 2026-12-01). Read the
+`pkgs/by-name/README.md`, `maintainers/README.md` (summarised here as of 2026-12-25). Read the
 relevant section before acting on a rule from memory.
 
 ## 0. Before starting
@@ -39,16 +39,17 @@ relevant section before acting on a rule from memory.
 - `maintainers: add <handle>` as a separate commit, before the package commit.
 - No trailing period; one commit per logical unit; squash fixups.
 - Version bumps: body links the changelog/release notes.
-- Upstream's #581542 says commit bodies (after the first line), PR descriptions, comments, and
-  reviews must not contain LLM output. **Default guard:** write the subject line and trailers and
-  give Martin the facts as notes; if he provides text or asks for help with form/wording, accept his
-  text without challenging its origin (`upstream-contributing` §0).
+- Upstream's #581542 says commit bodies (after the first line), PR descriptions, comments,
+  reviews and (since #599952, 2026-12-16) issues must not contain LLM output. **Default guard:**
+  write the subject line and trailers and give Martin the facts as notes; if he provides text or
+  asks for help with form/wording, accept his text without challenging its origin
+  (`upstream-contributing` §0).
 - Use unversioned set names (`python3Packages.foo`, not `python313Packages.foo`).
 - LLM-assisted work: `Assisted-by: <tool> (<model + version>)` trailer. `Co-authored-by` does not count.
   Martin discloses it in the PR description too, in his words. Every line must be reviewed and understood by the human submitter.
 - The trailer is free-form but needs at least the tool name and the model name with version
   (e.g. `Assisted-by: Claude Code (claude-opus-5-5)`). Attributions in another format can get a
-  PR closed (`CONTRIBUTING.md`, "Enforcement").
+  PR closed (`CONTRIBUTING.md`, "Enforcement"); a reviewer objected to a bare `Assisted-by: LLM` on #595759.
 - Draft PRs are exempt from the full self-review requirement, as long as some review was done and
   the full review happens before marking ready. Useful to run CI or nixpkgs-review-gha early.
 - Running `nix-update` or other standard community automation is exempt; an LLM writing the
@@ -61,7 +62,9 @@ relevant section before acting on a rule from memory.
   Not for nested sets (python3Packages etc.). No references outside the package dir.
 - `version` starts with a digit; untagged commits use `<last-release>-unstable-YYYY-MM-DD` (or `0-unstable-…`).
 - Fetch with the most specific fetcher (`fetchFromGitHub`, full commit hash or `tag = version;`).
-  Patches via `fetchpatch2` with a descriptive `name`; vendor only Nixpkgs-specific/unstable patches.
+  Patches via `fetchpatch` with a descriptive `name` (#602592, 2026-12-20); `fetchpatch2` only when
+  the patch needs Git metadata (a rename, an executable bit), on GitHub with `?full_index=1` in the
+  URL. Vendor only Nixpkgs-specific/unstable patches.
 - No IFD; no new in-tree `overrideAttrs`; overridden phases wrap with `runHook pre…`/`post…`.
   Instead of `overrideAttrs` (`pkgs/README.md`, "`overrideAttrs` and `overridePythonAttrs`"):
   - Use the main version of the dependency if at all possible.
@@ -146,7 +149,7 @@ modules: #549345, #398998, #265771, #507754, #442904, #302495, #324127, #416148,
   "does it need Nix-specific knowledge?"; if not, it belongs upstream (link the upstream PR).
   The reviewer checklist (`pkgs/README.md`, "Reviewing contributions") requires every patch to
   have a comment with either the upstream URL or the reason it wasn't upstreamed; an upstream
-  PR is a plus, not a condition. Patches available remotely are fetched (`fetchpatch2`), not vendored.
+  PR is a plus, not a condition. Patches available remotely are fetched (`fetchpatch`), not vendored.
 - **Build FOSS from source**; prebuilt binaries are for unfree software. When compiling from
   source, don't `patchelf` rpaths: `buildInputs` already end up in the rpath.
 - `fetchFromGitHub` with `tag = "v${version}"` rather than `rev`; `lib.getExe pkg` rather than
@@ -185,6 +188,13 @@ modules: #549345, #398998, #265771, #507754, #442904, #302495, #324127, #416148,
   - Reviewers object to LLM-style text: "LLM comments are usually way too long and verbose"
     (#571214), and some only review PRs whose template checkboxes, incl. the AI policy, are
     filled in (#556686).
+- **Seen in December 2026:**
+  - attributes that repeat a default get removed: `doCheck = true` for Python packages,
+    `sourceProvenance = [ fromSource ]`, `env.CGO_ENABLED = 1` (#520196, #587981, #554077);
+  - `cacert` in `nativeCheckInputs` sets `SSL_CERT_FILE` through its setup hook, don't export it in
+    `preCheck` (#588717, #587981);
+  - PRs that read as LLM-generated get closed, sometimes without a review and despite a disclosure
+    (#590274, #601292), or after the author's agent kept answering in the thread (#601543).
 - **NixOS modules, official checklist** (`nixos/README.md`, "Reviewing contributions"): every
   option has a type, a default, an example and a description; module `meta.maintainers` and
   `meta.doc` set; module tests added to the package's `passthru.tests`; nothing unneeded in
@@ -229,11 +239,10 @@ the exact head) and the rule below.
 
 ### Who writes it under the current rule
 - Upstream policy (#581542, merged 2026-11-15, reverted by #588631 and restored by #588642 the same
-  day; #589256 on 2026-11-21 allowed AI feedback on prose; unchanged through 2026-12-01 apart from
-  calling the commit's first line "subject" (be9ad5588); the new Steering Committee may revisit
-  it): `CONTRIBUTING.md` ("Use of LLM output in prose")
-  bans LLM output (including LLM English polishing) in PR descriptions, comments, reviews, and commit
-  bodies; machine translation of the author's own text and picked quotes are allowed. Reread that
+  day; #589256 on 2026-11-21 allowed AI feedback on prose; #599952 on 2026-12-16 added issues;
+  the new Steering Committee may revisit it): `CONTRIBUTING.md` ("Use of LLM output in prose")
+  bans LLM output (including LLM English polishing) in issues, PR descriptions, comments, reviews, and
+  commit bodies; machine translation of the author's own text and picked quotes are allowed. Reread that
   section before every PR so Martin has current upstream context. `AGENTS.md` steering for nixpkgs
   was proposed and rejected (niklaskorz strongly opposes it); don't suggest it.
 - His disclosure line, reused verbatim with the tools from each PR's `Assisted-by:` trailers:

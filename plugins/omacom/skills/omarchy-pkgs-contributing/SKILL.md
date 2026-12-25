@@ -15,25 +15,28 @@ Sources of truth in the repo: `AGENTS.md` (for writing and shell style it defers
 `docs/rebuild-triggers.md`, `tests/pinned-sources.sh`, `tests/pgp-keys-vendored.sh`,
 `.github/VOUCHED.td`, `.greptile/config.json`,
 `.github/workflows/{build-pr.yml,test.yml,approve-pr.yml,auto-merge-pr.yml,check-shadowed.yml}`.
-Summary as of 2026-12-01.
+Summary as of 2026-12-25 (`AGENTS.md` was rewritten on 2026-12-02, 856811a).
 
 ## 0. Hard rules that decide the agent's role
 
 - **AI Policy:** no written policy; AI-assisted contributions are reviewed normally. No disclosure
   (not required).
 - **PR Titles:** Clear free-form description prefixed with the package name: `<package>: <summary>`
-  (e.g., `quickshell: drop synchronous scanDir to avoid Qt 6.11 plugin reload deadlock`).
+  (e.g., `quickshell: serialize OmarchyLoadPatch scanner access across QML threads`, #1667).
 - **Commits:** Conventional git commit messages; signed commits encouraged.
+- **No unrequested third-party apps** (`AGENTS.md`).
 - **Reviewers & Bots:** `Greptile Review` runs automatically on PRs. Maintainers review and approve.
-  Merges 2026-11-12 to 2026-12-01: Ryan Hughes 536, the omarchy-pkgs-merge bot 357, Emir Beganović
-  60, dhh 4 (`git log origin/master --first-parent --since=2026-11-12 --grep='^Merge pull request'
-  --format=%an | sort | uniq -c`).
+  Since 2026-12-01: 1921 PRs merged (1418 by the sync bot), 137 closed unmerged. Of the last 200
+  merged non-sync PRs, 107 came from forks (median 19 h, longest 621 h); mergers birkskyum 74,
+  maralcbr 37, dhh 31, emirb 28, kwilczynski 15.
 
 ## 1. Before starting
 
 - Search open and closed issues and PRs: `gh search issues --repo omacom/omarchy-pkgs --include-prs <terms>`.
 - Check open PRs touching the same package directory: `gh pr list --repo omacom/omarchy-pkgs --search "quickshell"`.
 - Ensure changes maintain strict patch cleanliness: patches must apply with `--fuzz=0`.
+- quickshell's load patch: our #2588 (drop `scanDir()`) was closed 2026-12-24 for #1667, which locks
+  the scanner instead. Dropping the scan breaks the patch for external plugins. #1667 and #4802 are open.
 
 ## 2. Designing the change for PKGBUILDs
 
@@ -46,28 +49,38 @@ Summary as of 2026-12-01.
     context, and the fix.
   - Test that `git apply --check` or `patch -p1 --fuzz=0` applies cleanly without fuzz.
 - PKGBUILD updates:
+  - Packages with `.omarchy/` tracking get new versions from Sync Upstream; don't hand-bump them
+    (`AGENTS.md`).
+  - Pinned sources only, no `$startdir`, no `epoch` without a reason; a package's own tests go in
+    `pkgbuilds/<package>/test.sh` (`AGENTS.md`).
   - If a patch is modified or added, update the `sha256sums` or `b2sums` array in `PKGBUILD`.
   - Increment `pkgrel` by 1 when bumping packaging changes for the same upstream version; a recipe
-    change without a `pkgver` or `pkgrel` bump doesn't rebuild (`AGENTS.md`).
+    change without a `pkgver` or `pkgrel` bump doesn't rebuild (`AGENTS.md`). Another PR may take
+    your `pkgrel` first, and then the build is skipped: merge `master` and go above it right before
+    the merge (#2349, #2868, #3180, #6407).
   - Adding or changing a `pkgname`, `pkgbase`, `provides`, `replaces` or `arch` needs its line in
     `release/owners.json`: run `bin/release-owners <package>` on Arch and commit the result, never
     hand-edit it, never add an `approved` line yourself (`AGENTS.md`, #2590; `self-tests` fails
-    otherwise).
+    otherwise). New packages often miss it (#2394, #2574).
   - Signing keys: no key fetching in builds or PKGBUILDs; every `validpgpkeys` fingerprint ships as
     `pkgbuilds/<package>/keys/pgp/<FINGERPRINT>.asc`, taken from the owner and checked
     (`AGENTS.md`, `tests/pgp-keys-vendored.sh`).
 
 ## 3. Verification & CI
 
+- Run the fast checks first (`AGENTS.md`): `python3 tests/recipe-hygiene.py`,
+  `tests/pinned-sources.sh`, `tests/package-metadata.sh`, `tests/pkgname-unique.sh`,
+  `tests/pgp-keys-vendored.sh`.
 - GitHub Actions (`build-pr.yml`) builds changed packages on `x86_64` and `aarch64` runner containers.
   Builds from new/unvouched contributors (not collaborators, not listed in `.github/VOUCHED.td`)
-  wait for a maintainer to apply `build-approved`; since #3943 (2026-11-29) the label is cleared on
-  every new commit or reopen, so each push needs a fresh approval. Push complete changes at once.
+  wait for a maintainer to apply `build-approved`, which also releases GitHub's own approval hold.
+  Since #3943 (2026-11-29) the label is cleared on every new commit or reopen, so each push needs a
+  fresh approval. Push complete changes at once.
 - PR CI runs build tooling from `master` and takes only `pkgbuilds/` from the PR; changes to
   `build/`, `bin/` or `helpers/` are proven locally (`bin/build --package <name>`) (`AGENTS.md`).
 - Required checks: `result`, `self-tests`, `build-isolation` and `check-shadowed` (required since
-  2026-11-28, `760c60fa`). Non-draft `pkgbuilds/`-only PRs from collaborators, vouched authors and
-  bots auto-merge and publish once green (`auto-merge-pr.yml`); ours are merged by a maintainer.
+  2026-11-28, `760c60fa`). Since #5239 (2026-12-09) only bot PRs auto-merge (`auto-merge-pr.yml`); a
+  maintainer merges every human PR, vouched or not.
 - Greptile's `.greptile/config.json` has repo-specific rules for kernels, boot chain and publishing
   (`c33445e9`, 2026-11-30).
 - Local verification can be done with Podman/Docker or directly via Nix derivations in `nix-omarchy`.

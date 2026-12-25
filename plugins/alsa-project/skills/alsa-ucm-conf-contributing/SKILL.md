@@ -11,7 +11,7 @@ Layer 3 of 3: read `upstream-contributing` and `alsa-project-org` first (as file
 where they differ.
 
 Sources of truth: `README.md`, `ucm2/README.md`, `DCO.txt`, `.github/workflows/{validate.yml,pr-validation.yml,label-automation.yml}`,
-recent PRs #900, #905, #906. As of 2026-12-01.
+recent PRs #862, #879, #914. As of 2026-12-25.
 
 ## 0. Hard rules that decide the agent's role
 
@@ -19,12 +19,19 @@ recent PRs #900, #905, #906. As of 2026-12-01.
 - **Commits:** One logical machine/profile per commit: `ucm2: Qualcomm: x1e80100: add <Model> profile`.
   Sign-off (`Signed-off-by: Martin Kleinberger <martin.kleinberger@gmail.com>`) included; `pr-validation.yml`
   runs the org's `sob-validator` on every commit of the PR (`DCO.txt` in the repo root).
+- **How PRs land:** perexg applies the commits by hand and the PR shows as closed (`alsa-project-org`; no GitHub
+  merge here since 2026-01-08), often with a follow-up fix of his own. A PR can sit for weeks (#879:
+  2026-10-13 to 12-21). Every commit lands, so squash fixups yourself (#659).
 - **PR Titles:** Clear imperative summary: `ucm2: Qualcomm: x1e80100: add Acer Aspire 16 AI, ASUS ProArt PZ13 and Surface Laptop 13 profiles`.
 
 ## 1. Before starting
 
 - Check existing tree under `ucm2/Qualcomm/x1e80100/` for conflicting DMI matches or existing profiles.
-- Verify DMI regex match strings against actual `/sys/class/dmi/id/` attributes.
+- Verify DMI regex match strings against actual `/sys/class/dmi/id/` attributes, and keep them narrow: `Ideapad.*5.*`
+  also matched the Slim 3 15Q8X10 and had to be narrowed (2d04998, #879).
+- Our #909 (Acer Aspire 16 AI, ASUS ProArt PZ13, Surface Laptop 13) is open, sign-off check green, no review
+  yet (2026-12-25). Its Aspire profile still has the old "HiFi quality Music." comment and all three
+  DisplayPort/HDMI outputs on `MultiMedia1`; the ProArt profile has no DisplayPort (section 2).
 
 ## 2. Profile Structure for Qualcomm Snapdragon X Elite (x1e80100)
 
@@ -36,9 +43,16 @@ recent PRs #900, #905, #906. As of 2026-12-01.
   - Verb comment is plain `Comment "HiFi (default)"`, not "HiFi quality Music." (perexg changed every
     profile on 2026-11-30, e.g. f3f6d45 for `Dell-Xps-9345.conf`: sound servers consume UCM, so the comment
     doesn't describe direction or purpose).
+  - HDMI/DisplayPort outputs are commented `HDMI / DisplayPort`, `HDMI` or `DisplayPort`, with an index when
+    there are several (65cdcc4, 2026-12-08); the x1e80100 USB-C DisplayPort-Alt entries keep their text.
 - HiFi conf (`<Device>-HiFi.conf`):
   - Defines `SectionVerb` (boot/shutdown sequence, mixer controls).
-  - Defines `SectionDevice` for Speaker, Mic, Headset, DisplayPort.
+  - Defines `SectionDevice` for Speaker, Mic, Headset, DisplayPort. Srinivas-Kandagatla, who
+    reviews the Qualcomm profiles, asks for missing DisplayPort and Headset devices (#879, #881) and wants
+    each DisplayPort on its own `MultiMedia` frontend, so they play independently (#916, #928). Don't copy
+    `T14s-HiFi.conf` there: it still routes headphones and every DisplayPort through `MultiMedia1`.
+  - Give hardware volumes to the sound server with the volume and mixer-element values (`CaptureMixerElem`,
+    `PlaybackVolume`) instead of setting fixed levels in an enable sequence (#862, #914).
 
 ## 3. Validation
 

@@ -13,7 +13,8 @@ Sources of truth (read the relevant ones fully before acting): ArchWiki "AUR sub
 guidelines", "Arch package guidelines", "PKGBUILD", "Creating packages", ".SRCINFO", "namcap",
 "Arch User Repository"; the developer manual's package guidelines (manual.archlinux.page:
 `package-guidelines/rust`, `/nodejs`, `/security`, `/vcs`); `man PKGBUILD`, `man makepkg`.
-As of 2026-10-22.
+As of 2026-10-22; the Rust page, archlinux.org/news and section 8 rechecked 2026-12-25 (the wiki blocks
+automated fetches).
 
 The AUR has no pull requests, reviews or CI. Every pkgbase is its own git repo
 (`ssh://aur@aur.archlinux.org/<pkgbase>.git`, `master` only); whoever maintains it pushes
@@ -57,11 +58,13 @@ directly, and "packages that violate the rules may be deleted without warning".
   Rust and Node.js guidelines show, so builds are reproducible and work in a clean chroot.
   Rust: `cargo fetch --locked --target host-tuple` in `prepare()`, then
   `cargo build --frozen --release` and `cargo test --frozen` (no `--release` in tests; add
-  `--workspace` for workspaces). Set `RUSTUP_TOOLCHAIN=stable` and `CARGO_TARGET_DIR=target` for
-  users building outside a chroot. Mixed Rust/C/C++ projects: `options=('!lto')`. Unbundle `-sys`
+  `--workspace` for workspaces; the Rust page also passes `--all-features` to both). Set
+  `RUSTUP_TOOLCHAIN=stable` and `CARGO_TARGET_DIR=target` for users building outside a chroot. Mixed Rust/C/C++ projects: `options=('!lto')`. Unbundle `-sys`
   crates where possible (`OPENSSL_NO_VENDOR=1`, `ZSTD_SYS_USE_PKG_CONFIG=1`, ...).
-- `depends` lists runtime libraries only (`glibc`, `gcc-libs`, the GPU runtime libraries, not a
-  whole SDK); build tools go to `makedepends`; tests' tools to `checkdepends`.
+- `depends` lists runtime libraries only (`glibc`, `libgcc`, `libstdc++`, the GPU runtime libraries,
+  not a whole SDK); build tools go to `makedepends`; tests' tools to `checkdepends`. Don't use
+  `gcc-libs`: it goes away with the next gcc release, replaced by split packages (`libgcc`,
+  `libstdc++`, `libgomp`, …; archlinux.org/news, 2026-12-24).
 - **Split packages:** one `pkgbase`, `pkgname=(a a-cuda ...)`, a `package_<name>()` per package
   with its own `depends`/`provides`/`conflicts`. Model for GPU variants: `extra/ollama`
   (`pkgname=(ollama ollama-rocm ollama-cuda ollama-vulkan ollama-docs)`, `options=('!lto')`;
@@ -73,8 +76,11 @@ directly, and "packages that violate the rules may be deleted without warning".
 
 - Our repo **kleinbem/aur-packages**: one directory per pkgbase, mirroring its AUR repo.
   `just build <pkg>` builds in a fresh `archlinux:base-devel` podman container as an unprivileged
-  user with `makepkg --syncdeps --cleanbuild`, then runs namcap; packages land in `out/<pkg>/`.
+  user with `makepkg --syncdeps --cleanbuild`, then runs namcap (an `E:` finding fails the build,
+  kleinbem/aur-packages#23); packages land in `out/<pkg>/`.
   `just srcinfo <pkg>` regenerates `.SRCINFO`. A fresh container catches missing `makedepends`.
+  `just chroot <pkg>` builds as an Arch package maintainer does, with `pkgctl` in a clean devtools
+  chroot (needs root podman; kleinbem/aur-packages#25).
 - Heavy or repeated builds go to GitHub's runners (free for public repos): the same container in a
   workflow, so the workstation stays free. Run what can run there; keep GPU and hardware tests
   local.
@@ -136,7 +142,7 @@ directly, and "packages that violate the rules may be deleted without warning".
   - pkgbase `mesh-llm`: only the binary, release build, `depends` on
     `skippy-native-runtime=<pin>`; `prepare()` fails if the pin differs from `_skippy`.
   - pkgbase `skippy`: `skippy`, `skippy-native-runtime` (CPU), `skippy-native-runtime-vulkan`;
-    pkgbases `skippy-native-runtime-cuda` and `-rocm` on their own (x86_64 only). All are built from the
+    pkgbases `skippy-native-runtime-cuda` and `-rocm` on their own. All are x86_64 only (#18) and built from the
     Skippy tag with its pinned llama.cpp (`bNNNNN` tag of `llama_cpp/upstream.txt`) and
     whisper.cpp; `prepare()` checks both pins.
   - Runtimes install to `/usr/lib/skippy/native-runtimes/`, which both binaries search relative
@@ -146,7 +152,13 @@ directly, and "packages that violate the rules may be deleted without warning".
     `skippy-native-runtime`: GPU runtimes conflict with `skippy-native-runtime<>$pkgver`.
   - `just build mesh-llm` builds `skippy` first and installs it in the container
     (`scripts/local-deps.sh`), since `makepkg --syncdeps` can't get it from the Arch repos.
-  - CI durations on GitHub runners: `skippy` ~30 min, CUDA ~2h40, ROCm ~1h40.
+  - `-bin` pkgbases (`mesh-llm-bin`, `skippy-bin`, `skippy-native-runtime{,-vulkan,-cuda,-rocm}-bin`)
+    repackage upstream's release archives unchanged and conflict with the source builds (#17).
+  - `mesh-llm` ships a sandboxed system service with options in `/etc/conf.d/mesh-llm` (#20);
+    `just service-test mesh-llm 9337 3131` starts it from the built packages.
+  - CI durations on GitHub runners: `skippy` ~30 min, CUDA ~2h40, ROCm ~1h40. Scheduled runs: all
+    packages every Monday (#23) and in the chroot every Wednesday (#25), `mesh-llm` and `skippy` from
+    upstream `main` every night (`canary.yml`, #24).
   - On a bump: read the Skippy pin from mesh-llm's `scripts/skippy-pin.sh` and bump the three
     Skippy pkgbases to it.
 - **Skippy build gotchas** (`scripts/package-native-runtime.sh --build`):

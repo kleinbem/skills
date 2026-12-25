@@ -1,6 +1,6 @@
 ---
 name: buzz-contributing
-description: Use when preparing, updating, or reviewing a pull request to block/buzz (Buzz relay, desktop, CLI, agent crates) to follow its title, DCO, PR template, testing, and code-style rules and to run the checks before pushing.
+description: Use when preparing, updating, or reviewing a pull request to block/buzz (Buzz relay, `buzz` CLI, shared crates, NIP specs) to follow its title, DCO, PR template, testing, and code-style rules and to run the checks before pushing.
 disable-model-invocation: true
 ---
 
@@ -10,8 +10,14 @@ Layer 3 of 3: read `upstream-contributing` and `block-org` first (as files, `~/.
 This skill holds only what is specific to block/buzz and wins where they differ.
 
 Source of truth: `CONTRIBUTING.md`, `AGENTS.md` and `.github/PULL_REQUEST_TEMPLATE.md` in the
-repo, summarised here as of 2026-12-01. Read them before acting on a rule from memory; they change. `AGENTS.md` holds the product
+repo, summarised here as of 2026-12-25. Read them before acting on a rule from memory; they change. `AGENTS.md` holds the product
 contract, the ready-for-review checklist and upstream's own "Review-Proven Rules".
+
+**The repo shrank in 2026-12** to the relay and the web pages it serves, the NIP specs, shared
+crates and the `buzz` CLI. The desktop app (#9563), the mobile app (#9901) and `buzz-acp`,
+`buzz-agent` and `buzz-dev-mcp` (#10347) are gone, and open PRs against them were closed (#9778,
+#10166, #10136). Desktop and agent-harness work goes to block/buzz-app (`buzz-app-contributing`),
+mobile work to block/buzz-mobile (no skill yet; its bugs are filed in block/buzz).
 
 ## 0. Before writing code
 - Search open PRs and issues for duplicates. The PR must link the closest one, or say "none found".
@@ -23,11 +29,16 @@ contract, the ready-for-review checklist and upstream's own "Review-Proven Rules
   (`AGENTS.md`, "Product Contract").
 - Changes to `migrations/`, `schema/` or schema-dependent `buzz-db` queries: read
   `docs/database.md` first. No new triggers, functions or foreign keys, no data backfills in
-  migrations, update every schema location, and stay compatible with the deployed relay (#8273).
-  CI now fails a migration after `0104` or a `schema/` file that adds a trigger, function, rule
-  or foreign key (#9812). Run `./bin/pgschema apply` from the repo root, or a re-apply drops
-  runtime partitions (#8487). `migrations/`, `schema/`, `crates/buzz-relay/` and `crates/buzz-db/`
-  need approval from one of five relay schema owners in `CODEOWNERS` (#9708, #9728).
+  migrations, never refuse a populated table, update every schema location, and stay compatible
+  with the deployed relay (#8273). New migrations get a UTC timestamp name from
+  `just new-migration <name>`; sequential numbers are frozen (#10284). `just migration-lint`
+  (#10176) fails on a trigger, function, rule, foreign key, row write, missing `lock_timeout` or
+  bad name; `just scope-lint-check` on a tenant statement without `community_id` (#10194). Run
+  `./bin/pgschema apply` from the repo root, or a re-apply drops runtime partitions (#8487).
+  `migrations/`, `schema/`, `crates/buzz-relay/` and `crates/buzz-db/` need approval from one of
+  six relay owners in `CODEOWNERS` (#9708, #9728, #10204).
+- Changes to how media is uploaded, resized, served or loaded: read `docs/media-handling.md` and
+  update it in the same change (`AGENTS.md`, #10393).
 - Apply `AGENTS.md`'s **Review-Proven Rules** before writing code; upstream mined them from its
   own review threads, and authors fix 70–100% of these findings once flagged:
   1. every caught failure leaves a durable retry record or propagates (no catch-log-succeed);
@@ -45,12 +56,10 @@ contract, the ready-for-review checklist and upstream's own "Review-Proven Rules
 - **Open-source boundary** (`AGENTS.md`, since #9114): nothing that only makes sense inside
   Block (its communities and hosts, private repos, internal hosts, accounts, tickets, people).
   A feature must be generic; distributor-specific values go into release or deployment
-  configuration through generic settings. Review judges purpose, not only strings.
-- `desktop/` is legacy, being replaced by block/buzz-app: never use it as a reference for
-  `mobile/`, but keep mobile's event payloads wire-compatible with the other clients (#8868).
-  Mobile changes, and relay or push-gateway behaviour the app relies on, are also reviewed
-  against `mobile/REVIEWING.md` (#9298): say in the PR why the change is a Pareto improvement
-  (better somewhere, worse nowhere).
+  configuration through generic settings. Review judges purpose, not only strings. The one
+  exception: `buzz://` links made only of opaque IDs may be cited (#10573).
+- Every NIP spec lives here in `docs/nips/`, its formal models in `docs/formal/nip-<name>/`, also
+  for what only the apps use (#10481). Protocol changes start here; the apps follow.
 - Architecture conventions (`AGENTS.md`, "Key Patterns"): prefer a new Nostr event kind
   (`buzz-core/src/kind.rs`, handler in `buzz-relay`) over a new HTTP endpoint; channels scope by
   `h` tag; agent-facing operations go into `buzz-cli` first.
@@ -68,28 +77,35 @@ contract, the ready-for-review checklist and upstream's own "Review-Proven Rules
 - **Tests:** new behaviour has tests; a bug fix has a regression test that fails without the fix.
   Prove it by running the test on `main` (fails) and on the branch (passes). If a test is
   impractical, say why in the description.
-- **Docs:** new config variables documented. Desktop/agent env vars go in `README.md`
-  (e.g. `BUZZ_SHELL`); relay settings in `.env.example`. New event kinds, MCP tools, APIs per
-  the CONTRIBUTING how-tos.
-- **UI changes:** before/after screenshots or a short recording.
+- **Docs:** new config variables documented. Relay settings are defined in
+  `crates/buzz-relay/src/settings/mod.rs`; regenerate `docs/relay-settings.md` with
+  `just relay-settings-doc`, a unit test compares them (#10351). New event kinds and HTTP
+  endpoints per the CONTRIBUTING how-tos.
+- **UI changes** (web): before/after screenshots or a short recording.
 - **Description** follows the template: `## Summary`, `### Related issue` (link or "none found"),
   `### Testing` (exactly what was run). Also the key decisions/trade-offs and any deferred
-  follow-up.
+  follow-up. When an upgrade needs operator action, add an **Upgrade notes** section before
+  asking for review: who is affected, what to do and when, how to verify (#10441).
 
 ## 3. Code style
 - `cargo fmt --all` (default rustfmt). `cargo clippy --all-targets --all-features -- -D warnings`.
 - `#![deny(unsafe_code)]` everywhere; `thiserror` for libraries, `anyhow` in binaries;
   no `unwrap()`/`expect()` outside tests; `tracing` with structured fields.
+- `clippy.toml` bans raw calls review kept catching (default `reqwest` clients,
+  `redis::Client::open`, unbounded channels, `std::thread::sleep`, `todo!`); each error names the
+  replacement. An exception is `#[expect(clippy::disallowed_methods, reason = "...")]`, never
+  `#[allow]`; a new file under `tests/` starts with the `#![allow(...)]` line of its neighbours
+  (#10077).
 
 ## 4. Pre-push gate
 1. `cargo fmt -p <crate> -- --check` for every touched crate. Run it on the crate, not on single
    files: standalone `rustfmt` fails on files with `mod …;` and reports false alarms.
 2. `cargo clippy -p <crate> --all-targets --no-deps -- -D warnings`. The repo pins Rust in
-   `rust-toolchain.toml` (1.98.1 as of 2026-11-01, #8598); a newer clippy flags existing code. Before
+   `rust-toolchain.toml` (1.98.1 as of 2026-12-25, #8598); a newer clippy flags existing code. Before
    blaming the change, check whether the warning is in files the PR touches, and say so in the PR.
 3. The touched crates' tests, including the regression test (see 2).
-4. `just ci` is the full gate ("PRs that fail `just ci` will not be merged"). If it can't run
-   locally, state precisely which parts did run.
+4. `just ci` (`check`, `test-unit`, `web-build`) is the full gate ("PRs that fail `just ci` will
+   not be merged"). If it can't run locally, state precisely which parts did run.
 
 Environment notes (NixOS):
 - Hermit runs here (nix-ld): `. ./bin/activate-hermit`, or call `bin/cargo` (1.98.1), `bin/just`
@@ -106,8 +122,9 @@ Environment notes (NixOS):
   `bin/cargo test` on this host (#9530).
 - jj doesn't run git hooks, and lefthook's pre-commit lanes act on staged files, which jj never
   stages: `bin/lefthook run pre-commit` checks nothing. Run the recipes those lanes run for the
-  paths the change touches (Rust: `just fmt-check`, `just clippy`; `just file-size-check`
-  always), and the DCO check by hand.
+  paths the change touches (Rust: `just fmt-check`, `just test-unit`, plus CI's `just clippy`;
+  migrations and `schema/`: `just migration-lint`; `just file-size-check` always), and the DCO
+  check by hand.
 - Gates that build a lot go to a GitHub runner, not the PC. Proven script (buzz#8071,
   2026-11-09: fmt-check 5 s, clippy 332 s, file-size-check 4 s, test-unit 25 min) in
   `~/.cache/buzz-gates-runner.sh`. The runner inherits nothing from your shell, so the script
@@ -125,21 +142,15 @@ Environment notes (NixOS):
   ```
   Dispatch: `gh workflow run run.yml -R kleinbem/mesh-llm-ci -f repo=kleinbem/buzz
   -f ref=<head SHA> -f platform=linux -f toolchain=1.98.1 -f script="$(cat <script>)"`.
-  The rest of `just ci` (desktop, web, Flutter mobile) needs pnpm dependencies and Flutter: run
-  it when the change touches those, and say in the PR which parts ran. The desktop crate isn't in
-  the root workspace, so `just clippy` misses it. lefthook's pre-push `desktop-tauri-checks` lane
-  runs `just desktop-tauri-clippy && just desktop-tauri-test` for any change under
-  `desktop/src-tauri/**`, `crates/**`, `migrations/**`, `schema/**`, or to `Cargo.toml`,
-  `Cargo.lock`, `rust-toolchain.toml`, `deny.toml`, `scripts/run-tests.sh` or `Justfile`, whether
-  or not the desktop depends on the changed crate: run them for those changes too (they need
-  GTK/WebKitGTK).
-- The desktop crate needs GTK/WebKitGTK and the built frontend (`desktop/dist`); test it in a
-  Tauri build shell (`nix-shell -p pkg-config gtk3 webkitgtk_4_1 libsoup_3 librsvg openssl`, then `pnpm build`).
+  The rest of `just ci` is `sqlx-boundary-check`, `migration-lint`, `scope-lint-check`,
+  `security-review-check`, `web-check` and `web-build` (the web ones need pnpm dependencies): add
+  the ones the change touches, and say in the PR which parts ran.
 
 ## 5. Ready for review
 `AGENTS.md`: open work as a **draft** and mark it ready only when, scaled to the change:
 1. an agent review ran and its blockers were fixed or explicitly declined by the human;
-2. an agent exercised the changed behaviour (app flow, local relay, or the changed command);
+2. an agent exercised the changed behaviour (a local relay with the changed events or endpoints,
+   or the changed command);
 3. **the human tested it themselves**. The agent gives exact steps and what working looks like,
    then waits for explicit confirmation; never mark this step done for them;
 4. then `buzz-review-completed` goes into the PR description. Automated reviewers may skip a PR
@@ -148,10 +159,12 @@ Environment notes (NixOS):
 
 ## 6. What the reviewers check
 Most reviews are automated agents run by the maintainers: `chatgpt-codex-connector`, "Jude's
-code review agent" (jedwards27), "Carl"/"Star Lord" (wesbillman) and wpfleger96's 🤖 reviews.
+code review agent" (jedwards27), "Carl"/"Star Lord" (wesbillman), and the 🤖 reviews of
+kalvinnchau, wpfleger96, ravarora2 and nathan-thillairajah.
 They review the exact head commit, rate findings P0–P3, block on P1/P2, and re-review after
 every push. Per `AGENTS.md` they post findings as comments, never as Request Changes, so a
 comment saying "Blocking" or "recommend blocking" is a blocker without a formal review state.
+Only wpfleger96 also requests changes (7 of the last 100 merged PRs, e.g. #10464, #10484).
 Recurring findings (#7991, #7121, #4741, #6583, #7261, #7756, #2633, #2968):
 - **Edge-case correctness:** races, lifecycle (work outliving teardown), two processes or turns
   overwriting each other's state, recovery paths that delete newer data.
@@ -162,8 +175,11 @@ Recurring findings (#7991, #7121, #4741, #6583, #7261, #7756, #2633, #2968):
 - **Subprocesses:** check exit status and stderr, not only stdout.
 - **Required CI on every platform** (incl. Windows) green; the PR's own new tests failing blocks.
 - **`unsafe`:** needs explicit maintainer authorization, and SECURITY.md/CONTRIBUTING must match.
-- **Big PRs** get "structurally blocked" (e.g. migration-number collisions with `main`); keep
-  them focused and rebased.
+- **Rolling upgrades:** old relay pods and older clients against the new schema, event or lease
+  format, and what a rollback does (#10430, #10436, #10562).
+- **Bounded database work:** queries that scan past their limit on real partitions, or rescan per
+  channel or delivery (#10477, #10593, #10598).
+- **Big PRs** get "structurally blocked"; keep them focused and rebased.
 
 Etiquette among contributors: don't open a competing PR. If someone already has one, build on
 it (a PR against their branch, or a review comment), keep their authorship, and credit them.
@@ -173,20 +189,26 @@ Downstream (nixpkgs) can carry their commits with `fetchpatch2` meanwhile.
 - Advisory `Flake check (…)` lanes rerun the tests a PR changed ten times with retries off
   (`CONTRIBUTING.md`, #8613). Not required to merge, but a failing repetition is usually a race
   worth fixing before review.
-- Outside PRs only get the DCO, Semgrep, zizmor and security-authorisation checks. The main CI
-  (builds, tests, desktop E2E) starts when a maintainer authorises it, often by closing and
-  reopening the PR (#5997, #7216). That is normal, not a failure.
-- Expect weeks to months. Of the last 300 merged PRs, 12 came from outside contributors (not bots or Block staff); they
-  took 6 days to 75 days to merge (median about 8 weeks), while internal PRs often merge within
-  hours. The maintainer triaging outside PRs (ngthuydiem) validates the fix before and after
-  with concrete commands (#7998, #2669, #7619), so put copy-paste reproduction steps and the
-  expected before/after output in `### Testing`.
+- Outside PRs only get the DCO, Semgrep and zizmor checks. The main CI (builds, tests, relay E2E)
+  sits in `action_required` until a maintainer approves it (#10617, #10644), although
+  `CONTRIBUTING.md` says it runs automatically. The Codex security review needs a comment
+  `@buzz-security-review <head SHA>` from someone with write access (#8071). That is normal, not a
+  failure.
+- Merging (`main` rulesets, 2026-12-25): a code owner approves after the last push, the org's
+  latest-commit approval check passes (`block-org`), then the merge queue squashes (#10232).
+- Expect weeks to months, or nothing. None of the last 300 merged PRs (since 2026-12-02) came from
+  outside; the 5 from forks were by people with write access. In the sample before, 12 of 300 did
+  and took 6 to 75 days (median about 8 weeks). Internal PRs merge in a median of 17 hours. The
+  maintainer triaging outside PRs (ngthuydiem) validates the fix before and after with concrete
+  commands (#7998, #2669, #7619), so put copy-paste reproduction steps and the expected
+  before/after output in `### Testing`.
 - Independent confirmation helps: a linked issue where others reproduced the bug on their
   platform (#3700, #5600).
 - Don't ping individuals or teams. If nothing moves for a couple of weeks, open one issue
   that lists the related PRs and asks for triage.
 - Official channel: the **Buzz community** (a Buzz community, not Discord; invite link in
-  `README.md`, section "Community"; it replaced the feedback community on 2026-11-20, #9797). Block's Discord invite is
+  `README.md`, section "Community"; it replaced the feedback community on 2026-11-20, #9797).
+  block/buzz-app#6056 reports that invite expired (2026-12-21, no staff reply). Block's Discord invite is
   dead (2026-10-22). One short message there, sent by Martin, after the triage issue.
 - Keep the PR mergeable: rebase when it conflicts with `main` (triagers resolve conflicts
   otherwise, #2255). Before any review, force-pushing is fine; **once a review started, push new
@@ -201,11 +223,12 @@ For the review before ready (`upstream-contributing`, section 6; `AGENTS.md` req
   URL) is validated against that program's rules, with a test through the real program
   (`upstream-contributing`, section 2; #8071: a path with a space passed config and broke the
   hook).
-- Docs: new config variables in `README.md` or `.env.example`; event kinds, MCP tools, APIs per
-  the CONTRIBUTING how-tos.
-- Migrations and schema: `docs/database.md` rules, every schema location updated.
+- Docs: a new relay setting shows up in the regenerated `docs/relay-settings.md`; event kinds and
+  endpoints per the CONTRIBUTING how-tos; Upgrade notes when operators must act (section 2).
+- Migrations and schema: `docs/database.md` rules, timestamp name, every schema location updated,
+  `just migration-lint` and `just scope-lint-check` clean, old relays safe during a rollout.
 - Style (section 3): no `unwrap()`/`expect()` outside tests, `#![deny(unsafe_code)]`, `thiserror`
-  vs `anyhow`, `tracing` fields; fmt and clippy per touched crate.
+  vs `anyhow`, `tracing` fields, no banned raw calls; fmt and clippy per touched crate.
 - Commits: Conventional Commits, DCO sign-off only after Martin's review.
 - Body: Summary, Related issue ("none found" if so), Testing with copy-paste steps and expected
   before/after output; `buzz-review-completed` only after Martin tested it himself (section 5).

@@ -12,8 +12,9 @@ PR and issue numbers (`#108`) refer to `Mesh-LLM/skippy` unless another reposito
 
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
 `.github/workflows/pr-checks.yml`, `.github/workflows/ci-pr.yml`, `.github/scripts/pr-checks.cjs`,
-`clippy.toml`, `rust-toolchain.toml`, `Justfile`, and `.agents/skills/` (`strong-types`, `manage-ci`).
-Summary as of 2026-11-22; rules, CI and history rechecked 2026-12-01; title rule 2026-12-17. The repository was transferred from `general-inference/skippy` to
+`SECURITY.md` (#468), `clippy.toml`, `rust-toolchain.toml`, `Justfile`, and `.agents/skills/`
+(`strong-types`, `manage-ci`, `skippy-scheduler`, `trace-history`, `gpu-counters`, `release-notes`).
+Summary as of 2026-12-25. The repository was transferred from `general-inference/skippy` to
 `Mesh-LLM/skippy` and made public in #108; active maintainers are `i386` (James Dumay), `jaredwy`,
 and `michaelneale`.
 
@@ -36,7 +37,9 @@ and `michaelneale`.
 ## 1. Before starting
 
 1. Read `AGENTS.md` and `CONTRIBUTING.md`, plus `.agents/skills/strong-types/SKILL.md` before adding
-   domain types in `crates/` (or `skippy_api/AGENTS.md` and `skippy_api/TYPE-RULES.md` for C++).
+   domain types in `crates/` (or `skippy_api/AGENTS.md` and `skippy_api/TYPE-RULES.md` for C++),
+   `skippy-scheduler` before changing step scheduling or cache eviction, `trace-history` before a
+   performance fix. `just hooks-install` once per clone checks commit subjects locally.
 2. Search `Mesh-LLM/skippy` AND `Mesh-LLM/mesh-llm` for existing issues/PRs: Skippy was split out of
    `Mesh-LLM/mesh-llm` (consumed externally in `Mesh-LLM/mesh-llm#3193`), so older discussions or
    open PRs may still live in `Mesh-LLM/mesh-llm`.
@@ -44,13 +47,15 @@ and `michaelneale`.
    into `skippy-cli`).
 4. A MeshLLM change that needs a Skippy change: Mesh-LLM/mesh-llm builds against a Skippy checkout
    or ref with `scripts/skippy-source.sh`, and its CI tests one with a `Skippy-Ref: pull/<N>` line
-   in the Mesh PR body (test-only; mesh-llm#3224). The Mesh PR merges after this repo releases and
-   mesh-llm bumps its crates.io pin.
+   in the Mesh PR body (test-only; mesh-llm#3224). The Mesh PR merges after the change is on this
+   repo's `main` and mesh-llm's `Cargo.lock` moves to it: mesh-llm follows `main` by git since
+   mesh-llm#3410 (2026-12-16), no release needed.
 
 ## 2. Designing the change
 
-- **Layout:** root Cargo workspace owns `crates/*` and `tools/process-supervision`. `skippy-api-rs/`
-  is a separate Rust facade workspace checked independently; `skippy_api/` is the C++ facade.
+- **Layout:** root Cargo workspace owns `crates/*`, `tools/process-supervision` and, since #463,
+  the Rust facade crates in `skippy-api-rs/` (`AGENTS.md` still calls it a separate workspace);
+  `skippy_api/` is the C++ facade.
   Native `llama.cpp` source is pinned in `llama_cpp/upstream.txt` with ordered patch queues under
   `llama_cpp/patches/`.
 - **Clippy limits (`clippy.toml`):** `cognitive-complexity-threshold = 20`,
@@ -62,6 +67,18 @@ and `michaelneale`.
 - **Native ABI & patches (`AGENTS.md`):** keep `llama_cpp/upstream.txt`, patch queues, ABI
   declarations, Rust bindings/version constants, and generated docs in lockstep. Model-specific
   behavior belongs in model builders, not family-name branches in shared stage machinery.
+  A patch added or changed moves the queue digest: rebase on `main`'s queue first (patch numbers
+  collide between open PRs), then regenerate `crates/skippy-api/src/native-recipe.json`
+  (`scripts/lib/native_recipe.py`). i386 recomputes it on every such PR (#233, #340, #341, #404,
+  #471).
+- **Source comments (`AGENTS.md`, #380):** say what the code is and why, understandable in a fresh
+  checkout; no reviewer handles, review rounds, planning labels or "used to" stories (those go in
+  the PR body), and an issue link only when a reader needs its content.
+- **What i386's reviews keep asking for** (December): a fusion or kernel matcher proves everything
+  its kernel ignores: weight scales, reshaped rows, a second consumer of a view (#316, #469, #587,
+  #608); arithmetic holds at the extremes: `i32::MAX`, `f32::MAX`, huge logits (#312, #317, #475,
+  #490); a scheduler or cache change links its benchmark against a matched baseline (#383, #470,
+  #523).
 - **Build scripts (`AGENTS.md`):** prefer shell for simple orchestration and Python for structured
   manifest parsing / verification under `scripts/`. Honor supplied native source inputs without
   downloading replacements.
@@ -72,7 +89,7 @@ and `michaelneale`.
 
 ## 3. Building and validating on NixOS
 
-- **Toolchain (`rust-toolchain.toml`):** Rust `1.99.1` (`clippy`, `rustfmt`). Use `Just` (`just build`,
+- **Toolchain (`rust-toolchain.toml`):** Rust `1.100.1` (#493; `clippy`, `rustfmt`). Use `Just` (`just build`,
   `just test`, `just lint`) or run Cargo serially in each checkout (`AGENTS.md`: never run concurrent
   Cargo commands in one checkout).
 - **Changed Rust crates (`AGENTS.md`):** run `cargo fmt --check`, focused `cargo check`,
@@ -94,7 +111,9 @@ and `michaelneale`.
   so the PR title becomes the commit subject on main, and the `Commit convention` job in
   `pr-checks.yml` checks it with `scripts/check-conventional-commit.py` (type decides the
   release-notes section; subject at most 100 characters). Check a title locally with
-  `python3 scripts/check-conventional-commit.py --message "<title>"`. Scopes are free-form and
+  `python3 scripts/check-conventional-commit.py --message "<title>"`. A `Release-Notes: <Section>`
+  trailer in the PR body overrides the section, `BREAKING CHANGE: <what>` marks a breaking change.
+  Scopes are free-form and
   lowercase: `fix(serving)`, `fix(ci)`, `fix(runtime)` are common; `fix(build)` for build and
   packaging scripts (#467), `fix(release)` for the release workflow. Before #410 titles were
   plain imperative sentences.
@@ -130,8 +149,12 @@ and `michaelneale`.
   after approval, and `PR checks` shows an unapproved run as pending, not failed (49c81e7).
   Maintainers review the whole candidate, workflow changes included, before approving
   (`manage-ci`).
-- **No CodeRabbit / GI bot:** GI code review agent config was removed in #148; `main` requires
-  `PR checks` and one approving review (#108).
+- **New CI since December:** `deny.yml` (#397), cargo-machete (#354), and an inference performance
+  comparison on request (`inference-performance-pr.yml`, `/perf`, #474). A job that calls a recipe
+  the branch doesn't have yet fails until the branch takes `main` in (#461).
+- **CodeRabbit** comments on most PRs since December (e.g. #461, #498, #602, #615) and CodeQL on
+  some (#404, #621); answer both as in mesh-llm. The GI code review agent is gone (#148).
+- `main` requires `PR checks` and one approving review (#108).
 
 ## 7. What the history shows
 
@@ -147,8 +170,12 @@ Measured 2026-11-22 (`gh pr list -R Mesh-LLM/skippy --state merged --limit 40 --
 - **2026-12-01, since 11-22:** 88 PRs merged (`git log --since=2026-11-22 --first-parent
   --format=%s origin/main | grep -c '#'`), 20 of them from forks: `Virgile-pct` 12, `kleinbem` 4
   (#170, #171, #194, #203), `iamthesvn` 2, `danielwinterw` 1, `benthecarman` 1 (from the
-  "Merge pull request #N from <owner>/…" subjects). Outside PRs are now routine. Merge times and
-  review comments not measured (API rate limit).
+  "Merge pull request #N from <owner>/…" subjects). Outside PRs are now routine.
+- **2026-12-25, since 12-01:** 205 PRs merged (`jaredwy` 78, `i386` 69, `Virgile-pct` 18,
+  `michaelneale` 13, `kleinbem` 4), 35 of them from forks: median 68 h from opening to merge,
+  a quarter within 10 h, a quarter over a week. `i386` merges most.
+- **Closed without merging:** mostly PRs replaced by a rebased one; #469 (Tenstorrent backend)
+  because the maintainers don't have the hardware to maintain it.
 
 ## 8. Our setup and current threads
 
@@ -162,6 +189,10 @@ Measured 2026-11-22 (`gh pr list -R Mesh-LLM/skippy --state merged --limit 40 --
   `skippy-correctness` (#171, from `Mesh-LLM/mesh-llm#3138`/`#2740`), opened as drafts on
   2026-11-22, both merged 2026-11-28; also merged: #194 (offline catalog refresh, 11-28) and
   #203 (prefer CUDA 13, 11-26).
+- **December:** merged #293 (12-12), #467 (12-14), #468 (12-15) and #461 (12-16, replaced #460);
+  open #580 (batches the patch queue, waiting for review) and #589 (draft, `Date` headers). On
+  #461 i386 asked for the Vulkan device to be enumerated through the loader instead of inferred
+  from the GPU and the ICD manifest separately: check the thing itself, not two hints for it.
 
 ## Review checklist
 
@@ -175,5 +206,6 @@ Measured 2026-11-22 (`gh pr list -R Mesh-LLM/skippy --state merged --limit 40 --
   `clippy.toml`'s complexity 20 / 200-line thresholds), and offline `cargo test` without network,
   CA bundle, or writable `HOME` (`AGENTS.md`, section 2–3)?
 - If touching `crates/`, were `.agents/skills/strong-types/SKILL.md` rules checked?
-- If touching `llama_cpp/` or ABI, were `upstream.txt`, patch queues, ABI constants, and generated
-  docs updated in lockstep (`AGENTS.md`)?
+- If touching `llama_cpp/` or ABI, were `upstream.txt`, patch queues, ABI constants, generated
+  docs and `native-recipe.json` updated in lockstep on top of current `main` (`AGENTS.md`)?
+- Do new comments describe the code, without review or fix history (section 2)?

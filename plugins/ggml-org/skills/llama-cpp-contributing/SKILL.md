@@ -12,13 +12,14 @@ This skill holds only what is specific to llama.cpp and wins where they differ.
 Its AI rules (section 0, `AGENTS.md`) add to the shared workflow: Martin confirms every commit,
 push, PR, comment and issue one by one, and every public text ends with a `Written with` footer.
 
-Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (`CLAUDE.md` only points at it),
+Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (`CLAUDE.md` was removed in #34198),
 `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/` (six forms), the repo-local skills in
-`skills/` (`code-review`, `add-new-model`, `slice-model`, `update-fusion-table`, `ui-demo`), `docs/build.md`,
+`skills/` (`code-review`, `add-new-model`, `slice-model`, `test-backend-ops`, `update-fusion-table`,
+`ui-demo`), `docs/build.md`,
 `ci/README.md`, `CODEOWNERS`, `SECURITY.md`. Read `AGENTS.md` and `CONTRIBUTING.md` in full before
-anything else; this skill summarises them as of 2026-12-01 and adds what applies to our setup.
+anything else; this skill summarises them as of 2026-12-25 and adds what applies to our setup.
 
-The project moves fast (about 200 merges a week in November 2026) and is maintained by a small
+The project moves fast (about 230 merges a week in December 2026) and is maintained by a small
 team (see the `ggml-org/*` groups at the top of `CODEOWNERS`, which since #31316 also own
 `examples/`, `src/` and `src/models/`: ggerganov, ngxson, CISC,
 JohannesGaessler, am17an, 0cc4m, danbev and others). The README links no chat channel;
@@ -36,8 +37,10 @@ rules live in `AGENTS.md` ("Rules"), quoted or paraphrased closely:
   `gh pr create`, `gh pr comment`, `gh pr review`, `gh issue create`, `gh issue comment`."
 - Commit messages use `Assisted-by: <assistant name>`, never `Co-authored-by:` (the review skill
   treats it as blocking).
-- "Do NOT push a large amount of PRs in a short amount of time, including draft PRs. Automated or
-  batch submissions are spam and can result in a ban."
+- "Do NOT push a large amount of PRs in a short amount of time, including draft PRs."
+- No unsolicited reviews or test reports on other people's PRs (#34282): "Only maintainers and the
+  OP should initiate automated code reviews", and a test report only when it shows "a concrete
+  problem introduced by the PR". Breaking any of these rules "can result in a ban".
 - Any public text (PR description, issue, comment, review reply) follows `AGENTS.md`, "Writing PR
   descriptions and comments", and ends with a footer naming the agent: `_Written with <assistant
   name>_`.
@@ -57,8 +60,8 @@ description or commit message, which `AGENTS.md` (newer) overrides. What this me
   template sections. Link code in this repo by a permanent link (commit SHA plus line range); wrap
   links to other projects in a named markdown link. End with `_Written with <assistant>_` naming the
   assistant that actually did the work. The
-  checker's `AI_DETECTED` notice (section 1) predates #33157; keep drafts plain, and Martin reads
-  and owns every one before it goes out.
+  checker flags long or generated-looking descriptions (`VERBOSE_DESCRIPTION`, section 1); keep
+  drafts plain, and Martin reads and owns every one before it goes out.
 - **Every action needs Martin's yes**, one at a time: commit, push, PR, comment, review, issue.
   With his yes the commit carries `Assisted-by: <assistant> (<model>)` naming the assistant that
   actually did the work and nothing else.
@@ -67,11 +70,12 @@ description or commit message, which `AGENTS.md` (newer) overrides. What this me
   stop and tell Martin why ("Fail-closed"). A large change or new pattern: pause and ask him;
   large changes without an issue are likely rejected.
 - Before pushing (`AGENTS.md`, "Before pushing"): run `skills/code-review/SKILL.md` on the full
-  diff and fix what it finds, remove stray files (notes, plans, logs), one logical change per PR,
-  and as a new contributor only one open PR (`gh pr list --repo ggml-org/llama.cpp --author @me
-  --state all`), no drafts to get around it.
+  diff and fix what it finds, remove stray files (notes, plans, logs), one logical change per PR
+  with the smallest scope (section 1 lists what must be split). The one-open-PR limit for new
+  contributors no longer applies to Martin (#30981 merged 2026-10-22).
 - Short and plain; ASCII only in code and comments (no em dash, no unicode arrows, `x`, `...`);
-  comments in simple wording ("ASD-STE100 Simplified Technical English").
+  comments in simple wording ("ASD-STE100 Simplified Technical English"), never hard-wrapped to a
+  column: the checker flags the exact lines (section 1).
 
 ## 1. Before starting
 
@@ -94,17 +98,25 @@ description or commit message, which `AGENTS.md` (newer) overrides. What this me
   `set_target_properties(llama PROPERTIES UNITY_BUILD OFF)` or one `g++ -c` call.
 - New CLI flags or public API (`include/llama.h`) carry a higher bar (`skills/code-review`): say
   why no existing mechanism does the job. Model-specific CLI arguments are not allowed; model behaviour comes from GGUF
-  metadata.
+  metadata. A new CLI tool (a binary under `tools/` or `examples/`) is "a no-go without a prior
+  discussion with maintainers" (#34445); extend an existing one.
 - New contributors (no merged PR yet): at most 1 open PR, no trivial fixes (typos, formatting).
 - One PR per feature or fix. New model or feature support: CPU backend only in the first PR, other
-  backends as follow-ups. A new `ggml_type` needs the full package from `CONTRIBUTING.md`
+  backends as follow-ups. Since #34445 also split: `llama-server` changes out of a new-model PR,
+  Jinja engine changes (`common/jinja`) into their own PR, and save/load, perf, memory work or
+  refactors after the model's first PR. A new `ggml_type` needs the full package from `CONTRIBUTING.md`
   (GGUF sample on Hugging Face, perplexity, KL divergence, CPU performance data).
 - The `ggml-gh-bot` "automated PR checker" comments on opening and the PR is closed when it hits:
   more than one open PR from a new contributor (`PR_LIMIT`), several backends in one PR
   (`DUAL_BACKEND`), a large change without prior discussion (`LARGE_CHANGE`) (#30908, #30907,
   #30763, #30690, #30650), template sections missing (`PR_TEMPLATE`, #31017, #31122), "Allow
   edits by maintainers" off (`MAINTAINER_CAN_MODIFY`, #31017, #31135), or a description that reads
-  AI-written (`AI_DETECTED`, #31017, #31122).
+  like pasted AI output (`VERBOSE_DESCRIPTION`, which replaced `AI_DETECTED` around 2026-11-29, #33313): it
+  lists what it counted, such as 279 words outside code blocks, headings, bullets starting in
+  bold, em dashes or text hard-wrapped at a fixed width (#35552, #35719, #35832).
+- The bot also posts "Your AI agent does not seem to follow AGENTS.md" (`AGENTS_MD`)
+  and names the violation: hard-wrapped code comments by file and line (#35694, #35719, #35832), or
+  a `Co-authored-by:` trailer of an assistant (#35684).
 
 ## 2. Designing and writing the change
 
@@ -139,8 +151,15 @@ output is private notes for Martin. The rules reviewers cite most:
   `t_logits`/`t_embd` (#31375).
 - Tests: into an existing test file, no new test system, nothing time-sensitive, nothing that
   inflates CI time or downloads big models. A changed or new ggml operator gets `test-backend-ops`
-  cases and must agree across at least two backends; also update `docs/ops.md` and the backend's
+  cases (in the op group's file under `tests/test-backend-ops/`, fusions in `fusion.cpp`; split in
+  #35075) and must agree across at least two backends; also update `docs/ops.md` and the backend's
   `docs/ops/*.csv`. New kernels come with throughput numbers.
+- Code shared by several models (graph helpers, KV cache, model loading, sampling, chat parsing):
+  check every caller, test the affected models with real weights or a slice (`skills/slice-model`)
+  and name the tested models in the PR description; a missing test or statement is a blocking
+  finding (#34445).
+- Extend an existing source file before adding one, no `mutable` to work around `const`, and in the
+  server keep feature logic out of `server.cpp` (it goes into the matching `server-*.cpp`) (#34445).
 - Minja does not exist here; the Jinja engine is `common/jinja`.
 - Security pass on every diff: GGUF metadata, tensor shapes, tokenizer input, server and RPC fields
   are attacker-controlled; bound them before use (the skill lists the patterns). Recursion over
@@ -161,7 +180,7 @@ output is private notes for Martin. The rules reviewers cite most:
   package needs `allowUnfree`. A Jetson example (`cudaCapabilities = [ "7.2" ]`) is in the flake's
   comments.
 - Plain CMake inside a shell: `nix shell nixpkgs#cmake nixpkgs#ninja nixpkgs#gcc nixpkgs#pkg-config`
-  (add `nixpkgs#shaderc` for Vulkan), then `cmake -B build -DGGML_NATIVE=OFF` and
+  (add `nixpkgs#python3` for Vulkan), then `cmake -B build -DGGML_NATIVE=OFF` and
   `cmake --build build -j`; tests with `ctest --test-dir build`. Take the configure flags from
   nixpkgs' `llama-cpp` package when a backend is involved. `nix shell` doesn't set CMake's search
   path, so `find_package(Vulkan)` fails: pass the store paths, with
@@ -169,6 +188,10 @@ output is private notes for Martin. The rules reviewers cite most:
   `VL=$(nix build --no-link --print-out-paths nixpkgs#vulkan-loader)`, as
   `-DGGML_VULKAN=ON -DVulkan_INCLUDE_DIR=$VH/include -DVulkan_LIBRARY=$VL/lib/libvulkan.so`. Use a
   separate build dir (`build-vk`); `/build*` is gitignored.
+- Since #33639 (2026-12-14) the Vulkan backend builds a pinned Shaderc from source (Python 3, CMake
+  3.22.1+) and compiles shaders at run time; `glslc` and SPIRV-Headers are no longer used. A
+  sandboxed build passes unpacked sources with `-DGGML_VULKAN_SHADERC_SOURCE_DIR=<dir>`, as
+  `.devops/nix/package.nix` does.
 - After a rebase, rebuild every target you run. A test binary from the old base, run against the
   new `libllama`, segfaulted in `test-kv-cache` (#32951); after a rebuild it passed. The local
   `ctest -L behavior` also needs the tools and `mtmd` enabled (`test-chat` includes `mtmd.h`), and
@@ -214,9 +237,11 @@ output is private notes for Martin. The rules reviewers cite most:
   line agreeing to the contributing guidelines and `AI usage disclosure: YES/NO` with how AI was
   used. The agent may draft it in `AGENTS.md`'s shape with the `_Written with ..._` footer;
   Martin confirms before `gh pr create` (section 0).
+- A perf change carries reproducible steps, the full `llama-bench`/`llama-perplexity` output in a
+  `<details>` block and the hardware and backend, "with no headline-style claims" (#34445).
 - Keep "Allow edits by maintainers" on; maintainers push to contributor branches.
 - A stale PR gets attention again by rebasing it onto current `master`.
-- Fork CI waits for a maintainer while Martin has no merged PR. After every push, all nine
+- Fork CI waits for a maintainer, also with a merged PR (#30981). After every push, all nine
   workflows show `action_required` and only the two labeler bots run (#32951, 2026-12-14). Don't
   hold a reply until CI passes: post it after the local checks. A watcher on
   `repos/ggml-org/llama.cpp/actions/runs?head_sha=<sha>` sees when the runs get approved.
@@ -243,11 +268,11 @@ output is private notes for Martin. The rules reviewers cite most:
   2026-10-21) that the private disclosure program is disabled and fixes go in as public PRs; emails
   are ignored. Findings "an autonomous AI agent can surface on its own add little".
 
-## 7. What the history shows (2026-10-25)
+## 7. What the history shows (2026-12-25)
 
-- Of the last 40 merged PRs (2026-10-22 to 10-25), 20 came from forks. Hours from opening to
-  merge for those: 1, 1, 1, 2, 2, 2, 3, 3, 15, 18, 25, 25, 27, 29, 34, 43, 49, 50, 60, 71
-  (2026-10-21: 27 of 40, 0 to 81 h); a focused fix usually lands within a day or two.
+- Of the 40 newest merged PRs (merged 2026-12-22 to 12-24), 32 came from forks. Hours from opening
+  to merge for those: 0 (7 times), 1, 1, 1, 2, 2, 2, 5, 5, 5, 6, 7, 7, 8, 12, 14, 14, 15, 15, 16,
+  17, 18, 22, 24, 34, 40 (2026-10-25: 20 of 40, 1 to 71 h); a focused fix usually lands within a day.
 - Of the recently closed fork PRs: five were closed after the automated checker's notice (PR limit,
   several backends, large change); one as "out-of-scope" by a maintainer (#30772); one for an
   approach a maintainer called ugly, with the maintainer doing it properly himself (#30849); one as
@@ -255,10 +280,13 @@ output is private notes for Martin. The rules reviewers cite most:
   would break builds without a toolchain (#30842). Closed 2026-10-21 to 10-25: four more after
   the checker's notice (#31017, #31122, #31135, #31159), two self-closed to stay within the
   new-contributor limit (#31020, #31024), three superseded by other PRs (#28550, #30226, #30916).
-- 2026-12-01: merge times not rerun (GitHub API rate limit). Of the 25 most recently closed
-  unmerged PRs (2026-11-28 to 12-01), several were closed by their authors after a maintainer
-  landed or pointed to another fix (#33257 for #33314, #33031 redone in #33367 because it
-  hand-edited `vendor/`); the checker's `PR Template not respected` notice still fires (#33031).
+- Closed 2026-11-28 to 12-01: several by their authors after a maintainer landed or pointed to
+  another fix (#33257 for #33314, #33031 redone in #33367 because it hand-edited `vendor/`).
+- Closed 2026-12-21 to 12-25 (28 fork PRs): six by their authors to stay within the new-contributor
+  limit (#35475, #35650, #35673, #35674, #35677, #35424), others because a maintainer had or
+  preferred another fix (#35428, #35432), because the bug came only from fuzzing ("Please don't
+  submit PRs for fabricated issues", #35466), or for sheer size ("+26k lines ... in one PR is not
+  acceptable", #35528).
 - Merged fork PRs are small and specific: one backend, one model, one op, one server fix.
 
 ## 8. Our setup and current threads
@@ -266,17 +294,18 @@ output is private notes for Martin. The rules reviewers cite most:
 - Fork `kleinbem/llama.cpp` (create it on first use); clone to
   `~/Develop/github.com/ggml-org/llama.cpp` with jj colocated, remotes `origin` = upstream,
   `fork` = kleinbem. Branches go to `fork`; Martin opens the PR from there against `master`.
-- llama.cpp reaches us twice: through nixpkgs' `llama-cpp`, and through MeshLLM, which pins a
-  llama.cpp tag in `skippy/llama_cpp/upstream.txt` and applies its own patch queue on top; a fix
-  merged upstream reaches MeshLLM with the next pin bump (Mesh-LLM/mesh-llm#2472 style). Until then
+- llama.cpp reaches us twice: through nixpkgs' `llama-cpp`, and through MeshLLM's Skippy, which pins a
+  llama.cpp commit in `llama_cpp/upstream.txt` of Mesh-LLM/skippy and applies its own patch queue on
+  top; a fix merged upstream reaches MeshLLM with the next pin bump. Until then
   the nixpkgs `skippy-native-runtime` package carries a patch with a comment naming the upstream PR.
-- SME variants (`GGML_CPU_ALL_VARIANTS` on aarch64 with GCC 13, issue #17403): solved upstream by
-  #26103 (probes every ARM variant's march flags); nixpkgs' `skippy-native-runtime` fetches its two
-  commits via `fetchpatch2` until MeshLLM's pin includes it. Our own draft is superseded.
-- Open thread: `src/models/clef.cpp` misses `#include <algorithm>` (hidden by the unity build;
-  MeshLLM builds model files per file, llama.rn carries its own patch). Change prepared in the jj
-  workspace `llama.cpp.ws/clef-include`; facts and steps in the Obsidian note
-  "llama.cpp clef include facts". The PR opens only on Martin's yes (section 0).
+- SME variants (`GGML_CPU_ALL_VARIANTS` on aarch64 with GCC 13, issue #17403): #26103 (probes every
+  ARM variant's march flags) fixes it but is still open; nixpkgs' `skippy-native-runtime` fetches
+  its two commits via `fetchpatch2` until MeshLLM's pin includes it. Our own draft is superseded.
+- Merged: our #30981, the missing `#include <algorithm>` in `src/models/clef.cpp` (hidden by the
+  unity build); `CISC` merged it after 3 h (2026-10-22).
+- Open (2026-12-25), both labelled `testing` and without a maintainer review: #32951 (tensor
+  enumeration and per-layer KV geometry in `llama.h`) and #32893 (context memory for a `no_alloc`
+  model with bound weights).
 
 ## Review checklist
 For the review before ready (`upstream-contributing`, section 6). Its output stays private.
@@ -287,6 +316,8 @@ For the review before ready (`upstream-contributing`, section 6). Its output sta
   ASCII only.
 - Tests in existing files; operator changes have `test-backend-ops` cases on two backends,
   `docs/ops.md` and the CSVs updated, throughput numbers for kernels.
+- Shared model code: every caller checked, the tested models named in the PR description; a perf
+  claim has steps, full output, hardware and backend (sections 2, 5).
 - Size: Martin can review it line by line in the time the policy expects (an hour per 200-400
   LOC).
 - The PR text keeps `## Requirements` with an honest `AI usage disclosure` line (section 5),

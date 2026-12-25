@@ -9,10 +9,10 @@ disable-model-invocation: true
 
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. `wimpysworld` is a GitHub organization run by one maintainer
-(`@flexiondotorg`). Its `.github` repo holds a README, a licence, `dependabot.yml` and, since
-2026-11-24 (78dd928), a `profile/README.md` mirrored daily by `sync-profile.yml`: no org-wide
-`CONTRIBUTING.md` or templates. Sources: each repo's own files and `wimpysworld/tailor`'s
-`swatches/`. As of 2026-12-01.
+(`@flexiondotorg`). Its `.github` repo holds a README, a licence, `dependabot.yml`, since
+2026-11-24 (78dd928) a `profile/README.md` mirrored by `sync-profile.yml`, and the reusable
+`rerun-unacquired.yml` (retries jobs that got no runner): no org-wide `CONTRIBUTING.md` or
+templates. Sources: each repo's own files and `wimpysworld/tailor`'s `swatches/`. As of 2026-12-25.
 
 ## 0. Org-wide hard rules
 
@@ -23,7 +23,10 @@ skill wins where they differ. `wimpysworld` is a GitHub organization run by one 
   maintainer-accepted issue before a feature PR, one change per PR, no unsolicited rewrites;
   breaking them gets the issue or PR closed without review. Details in the repo skills.
 - Repo settings come from the maintainer's own tool `wimpysworld/tailor` (`.tailor.yml` in each
-  repo): rulesets named `Tailor`, required checks set there.
+  repo): rulesets named `Tailor`, required checks set there. Tailor can now also limit PR creation
+  to collaborators (wimpysworld/tailor#186); the shared default stays `all`.
+- PRs are reviewed by `cubic` (AI) and by the accounts `sith-skrye` and `sith-zannah`
+  (nothing-but-nix#72, #76, tailor#186).
 
 ## 1. Org-wide facts
 

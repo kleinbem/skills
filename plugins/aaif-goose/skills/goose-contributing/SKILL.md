@@ -12,7 +12,7 @@ This skill holds only what is specific to goose and wins where they differ.
 
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (also `CLAUDE.md`), `.github/pull_request_template.md`,
 `.github/ISSUE_TEMPLATE/` (bug report, feature request) and `.github/workflows/ci.yml`. Read them before acting; this
-skill summarises them as of 2026-12-01 and adds what applies to our setup.
+skill summarises them as of 2026-12-25 and adds what applies to our setup.
 
 Local setup (kleinbem): clone `~/Develop/github.com/aaif-goose/goose` (jj, colocated), remotes `origin` = upstream and
 `fork` = `kleinbem/goose`. Branches go to `fork`; PRs go from the fork to `aaif-goose/goose:main`.
@@ -31,6 +31,8 @@ Local setup (kleinbem): clone `~/Develop/github.com/aaif-goose/goose` (jj, coloc
   trade-offs, and an agreed **verification plan**. Co-authorship is recognised for that work too.
 - Feature requests describe a broadly useful problem; features that add complexity for little general benefit get
   declined.
+- No scanner sweeps for bugs that don't show up in production (`AGENTS.md`, "Bug scanners", #14495). A scan for one
+  specific bug pattern is fine: one issue for the pattern and its impact on users, then PRs once it is Ready.
 - In October only, commenting `.take` on an issue assigns it to you (`take.yml`).
 
 ## 1. Designing the change
@@ -48,6 +50,8 @@ Follow `AGENTS.md`; reviewers and the AI reviewer check against it:
   published APIs; `goose` and `goose-cli` have no stable public API.
 - Don't add third-party servers to `documentation/static/servers.json` (retired in favour of the MCP Registry).
   LLM services publish a custom-provider JSON file instead of a built-in provider.
+- No hardcoded chat model lists or default models: they come from discovery and the models.dev catalog (#14122, #14184;
+  `ProviderMetadata.known_models` and `default_model` are gone).
 - Tests go into `tests/` folders (e.g. `crates/goose/tests/`). `goose-self-test.yaml` and the rule to update it were
   removed (#13337, 2026-11-05).
 - Watch for the agent failure modes CONTRIBUTING lists: trivial tests, widened or optional types, swallowed errors,
@@ -87,8 +91,8 @@ Either way, Hermit pins tools, not system libraries or test settings:
 - Don't open many PRs at once: submit in order of preference and wait for them to land.
 - An AI reviewer (Codex) comments on PRs. **Answer every comment**: fix it, or reply in one line why it isn't an
   issue. Unanswered AI review comments can get the PR closed.
-- Merge times for fork PRs vary from hours to weeks: the 12 merged 2026-10-18 to 10-25 took 1 h to 23 days,
-  half of them over two weeks.
+- Merge times for fork PRs vary from hours to months: the 76 merged 2026-12-01 to 12-24 took 0 h to 91 days, half of
+  them over nine days (2026-10-18 to 10-25: 12 merged, 1 h to 23 days).
 
 ## 5. For nixpkgs
 
@@ -101,13 +105,18 @@ From the last 80 closed or merged pull requests from forks (2026-10, 37 merged, 
 - **Most closed PRs never got a review.** 26 of 43 got the automated issue-first notice (`buzz:issue-first`) and were
   closed because their issue wasn't Ready (#12414, #12415: "Issue #12413 is not Ready yet, so I'm closing this PR").
   18 added a server to the retired MCP directory. Waiting for Ready is the single most important rule.
+  2026-12-01 to 12-25: 66 fork PRs closed, 25 with the notice (now marked `github-issue-manager:issue-first`), about 20
+  for the retired directory; of the 76 merged ones, 74 were linked to the issue they close. A PR can also just get no
+  answer: three were closed by their authors for that (#14008, #14135, #14138).
 - **Duplicates and stale fixes get closed:** check open PRs and `main` for the same fix first (#12500 closed as a
   duplicate of #12509; #12654 "should be fixed on main now"). If a maintainer can't reproduce the problem, the
   discussion moves to the issue (#12584).
 - **Scope is enforced:** reviewers ask to remove what the issue didn't agree on, including extra tests (#12528: "remove
   this provider-specific wiring test to keep the PR within the agreed scope") and costly live tests whose data
-  changes over time (#12823). Smaller is better: unneeded parameters and flags get removed (#12629).
-- **Provider data is checked against the live service:** model IDs, context limits and prices must match the
+  changes over time (#12823). Smaller is better: unneeded parameters and flags get removed (#12629), and maintainers ask
+  for the shorter version ("can you make this all less verbose?", #14063; back to an earlier, smaller commit, #14052;
+  drop a helper and its check, #14010).
+- **Provider data is checked against the live service:** context limits and prices must match the
   provider's catalog, and custom providers that can list their models set `"dynamic_models": true` (#12528).
 - **Tests must prove the fix:** a regression test that fails against the previous implementation, all-target Clippy
   and green CI are what approvals cite (#12710).
@@ -117,8 +126,9 @@ From the last 80 closed or merged pull requests from forks (2026-10, 37 merged, 
   in tests, missing `goose-self-test.yaml` coverage for a feature, and regressions in behaviour that has to survive a
   change (vision support across provider updates, cancel through the submission path). It commented on only 4 of the
   37 merged PRs then, but on 13 of the 37 merged 2026-10-18 to 10-25 (3 of 12 from forks: #12619, #12914, #13024,
-  11 findings on #13024), again citing `goose-self-test.yaml` (#12946; the file is gone since #13337). Expect findings and plan time to
-  answer them.
+  11 findings on #13024), again citing `goose-self-test.yaml` (#12946; the file is gone since #13337), and on 26 of the
+  76 fork PRs merged in December. It also flags a PR whose issue isn't Ready as P1 (#14514). Expect findings and plan
+  time to answer them.
 - **Maintainers push fixes to contributors' branches** (#12236) and help with signing or platform builds (#12869);
   keep "Allow edits by maintainers" on and fetch the fork before every push.
 - **Known pre-existing CI failures** (for example MCP conformance) don't block a merge when the maintainer confirms

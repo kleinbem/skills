@@ -12,12 +12,13 @@ where they differ.
 
 Sources of truth in the repo: `AGENTS.md` (commands, architecture, code style, "Update Protocol"),
 `README.md`, `docs/`, `.github/workflows/{ci,release}.yml`, `.github/dependabot.yml`, `.agents/setup`.
-No `CONTRIBUTING.md`, no PR or issue templates, no `CODEOWNERS`, no `SECURITY.md`. As of 2026-12-01
-(main `6d5b506`, release v0.13.0 of 2026-11-15; no rule files changed since 2026-11-11).
+No `CONTRIBUTING.md`, no PR or issue templates, no `CODEOWNERS`, no `SECURITY.md`. As of 2026-12-25
+(main `1d6407a`, release v0.14.0 of 2026-12-25; `AGENTS.md` gained two test rules, section 3).
 
 Apache-2.0, about 100 stars, one maintainer (`@tao12345666333`, Jintao Zhang) who merges
 everything; much of main comes from Amp agent sessions (`ampagent` commits) and Dependabot.
-Releases are frequent (v0.11.0 and v0.12.0 two days apart) and publish to npm.
+Releases come irregularly (v0.11.0 and v0.12.0 a day apart, v0.13.0 to v0.14.0 forty days) and
+publish to npm.
 
 ## 0. Hard rules that decide the agent's role
 
@@ -32,6 +33,7 @@ Releases are frequent (v0.11.0 and v0.12.0 two days apart) and publish to npm.
   `gh search issues --repo tao12345666333/amp-acp --include-prs <terms>`.
 - `AGENTS.md`'s "Update Protocol" table says which docs change with which kind of change
   (README for user-facing capability, the architecture list in `AGENTS.md`, `docs/mcp-passthrough.md`).
+  Larger outside fixes also add their own `CHANGELOG.md` entry (#113, #128).
 
 ## 2. Designing the change
 
@@ -46,14 +48,19 @@ Releases are frequent (v0.11.0 and v0.12.0 two days apart) and publish to npm.
 - In `nix shell nixpkgs#bun`: `bun install --frozen-lockfile`, `bun run lint`, `bun test src/`,
   `bun run test:binary` (what `ci.yml` runs on ubuntu-latest). `test:e2e:live` needs an
   authenticated Amp CLI and spends Amp credits: only with Martin's OK.
+- Test isolation (`AGENTS.md`, since #118): `test/preload.ts` points `AMP_ACP_STATE_DIR` at a temp
+  dir (a test that overrides it restores the old value, not deletes it), and unit tests that build
+  `AmpAcpAgent` inject `discoverModels` and `discoverPluginModes` so they never spawn the real `amp`.
 - Timing: fake-CLI tests that wait a fixed delay can fail under CPU load while passing idle.
   Repeat a suspect test with `stress-ng --cpu 24` running before trusting it (v0.12.0's
   "delivers delayed initialization …" failed 5/25 that way; fixed in v0.13.0 by #105).
 
 ## 4. Commits and 5. Pull request
 
-- Conventional Commits titles (`fix:`, `feat:`, `deps:`, `chore:`); PRs land as one commit with
-  `(#N)` in the title. No template: `## Problem`, `## Change`, tests run.
+- Conventional Commits titles (`fix:`, `feat:`, `deps:`, `chore:`). Until #113 (2026-12-02) PRs
+  landed as one commit with `(#N)` in the title; since 2026-12-23 they land as merge commits
+  (#118 to #134), so every branch commit keeps its title and trailers (#127 kept
+  `Co-Authored-By: Claude …`). No template: `## Problem`, `## Change`, tests run.
 - Voice and disclosure as in `upstream-contributing`.
 
 ## 6. CI and bots
@@ -64,20 +71,22 @@ Releases are frequent (v0.11.0 and v0.12.0 two days apart) and publish to npm.
 
 ## 7. What the history shows
 
-Merge times of fork PRs (last 40 merged, 2026-11-11): 2, 2, 3, 8, 8, 8 h for a regular
-contributor's fixes, 183–1086 h for older one-off PRs. Our #105 (a test fix) took 38 h.
+Merge times of fork PRs in hours (last 40 merged, 2026-12-25):
+2,2,2,2,2,3,8,8,8,14,35,38,121,140,237,306,306,306. The maintainer merges in bursts: on 2026-12-23
+eight outside PRs landed, five after 6 to 13 days (#118 to #121, #124), three after two hours
+(#125 to #127).
 `gh pr list -R tao12345666333/amp-acp --state merged --limit 40 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
-Closed unmerged outside PRs are rare (#72, #103, both superseded by maintainer work).
-Since 2026-11-11 (`git log --since=2026-11-11` on `main`; PR API not checked, rate limit): two
-outside PRs merged, our #105 and #106 (a feature; it updated `AGENTS.md`'s architecture list and
-README per the Update Protocol), plus Dependabot #101, #104; main has been quiet since v0.13.0 (Dependabot #110–#112 and an
-outside test PR #113 from 2026-11-26/27 not merged as of 2026-12-01).
+Closed unmerged outside PRs are rare (#72, #103, both superseded by maintainer work). Every outside
+PR since 2026-11-11 merged (#105, #106, #113, #118 to #121, #124 to #128), features included.
+The maintainer runs the build in real clients (T3 Code, Zed) before merging and posts the results
+(#113, #128); findings come as `[P2]`/`[P3]` with the race or stale state behind them (#113), non-blocking
+ones are left as follow-ups (#128).
 
 ## 8. Our setup and current threads
 
 - Clone: `~/.cache/acp-bridges/amp-acp` (read-only reference; make a jj clone under
   `~/Develop/github.com/tao12345666333/amp-acp` with a `fork` remote before the first PR).
-- nixpkgs: `amp-acp` (NixOS/nixpkgs#584499, Martin maintains): bundled `@ampcode/cli` binaries
+- nixpkgs: `amp-acp` (NixOS/nixpkgs#584499, ours, still open at 0.13.0 on 2026-12-25): bundled `@ampcode/cli` binaries
   removed, `AMP_CLI_PATH` defaults to nixpkgs' `amp-cli`; since 0.13.0 no test is skipped.
 - Berd (block/berd) offers Amp through `amp-acp`; Berd's install recipe is `npm install -g amp-acp`.
 
@@ -85,5 +94,6 @@ outside test PR #113 from 2026-11-26/27 not merged as of 2026-12-01).
 
 - The change follows the "Update Protocol" doc table (`AGENTS.md`).
 - A fix comes with a deterministic fake-CLI test that fails without it (section 2).
-- `bun run lint`, `bun test src/` and `bun run test:binary` pass locally (section 3).
+- `bun run lint`, `bun test src/` and `bun run test:binary` pass locally; new unit tests stay out of
+  the real state dir and never spawn `amp` (section 3).
 - Conventional Commits title; body states Problem and Change (section 4).

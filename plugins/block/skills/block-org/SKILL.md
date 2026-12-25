@@ -12,7 +12,8 @@ skill wins where they differ.
 
 Sources of truth: `block/.github` (`CONTRIBUTING.md`, `GOVERNANCE.md`, `SECURITY.md`,
 `CODE_OF_CONDUCT.md`) and each repo's own `CONTRIBUTING.md`/`AGENTS.md`. The org guide itself
-says projects may add to or supersede it. Summary as of 2026-12-01 (`block/.github` unchanged since 2025-08-15).
+says projects may add to or supersede it. Summary as of 2026-12-25 (last change to
+`block/.github`: "Approval of the latest commit" in `CONTRIBUTING.md`, 2026-12-08, block/.github#3).
 
 **Not Block (anymore):** goose moved to `aaif-goose/goose` (Agentic AI Foundation), so this skill
 doesn't apply to it; see `aaif-goose-org`. Mesh-LLM is its own organization. Block's other
@@ -39,7 +40,7 @@ proto-at-block, ...) are listed in `block/.github/profile/README.md`; this skill
   `open-source-governance@block.xyz`. Block doesn't disclose by default and asks for no disclosure
   until a fix is approved. Martin files these himself.
 - **AI use:** the org guide has no AI policy. Repos with an `AGENTS.md` address agents directly
-  (buzz, berd, buzz-app, aittributor, ai-rules, lhm, codecrucible, review, catch); read it, and
+  (buzz, berd, buzz-app, buzz-mobile, aittributor, ai-rules, lhm, codecrucible, review, catch); read it, and
   follow the repository skill's switches row in `upstream-contributing`.
 
 ## 1. Checks every block/* PR gets
@@ -49,6 +50,11 @@ Besides the repo's own CI, outside PRs get org-level checks:
 - `Semgrep OSS` and `zizmor` (GitHub Advanced Security): static analysis and GitHub Actions
   security. A workflow change must pass zizmor (pinned actions, no template injection, least
   permissions).
+- `github-security/external-pr-head-approved` (org guide, 2026-12-08): stays pending until a member of
+  the `block` org with write access approves the **latest commit**, and every push needs a new
+  approval. Fork PRs always need it. Required to merge on buzz, buzz-app, buzz-mobile and
+  buzz-plugins; not on berd, catch or aittributor (rulesets, 2026-12-25). So after an approval,
+  push only what is needed, and expect to wait for another one.
 
 Fork PRs often wait for a maintainer to authorise CI before the repo's own jobs run; until then
 only these org checks show. That is normal, not a failure (buzz: maintainers close and reopen).
@@ -79,9 +85,11 @@ only these org checks show. That is normal, not a failure (buzz: maintainers clo
 - **Most Block staff keep their org membership private**, so GitHub labels them `CONTRIBUTOR`.
   When measuring "outside" PRs, check profiles and PR counts, not only `author_association`.
 - Outside merges are rare (newest ≤300 merged PRs per repo, 2026-10-19, upper bounds): aittributor
-  54% (13 of 24, two people), buzz-app about 0.3% (at most 3 of 1,154 merged PRs since 2026-09-10 from non-staff forks, 2026-10-23), buzz 6% (about four real outsiders), ai-rules 3%, berd
-  none (every merged author has write access; it now closes outside PRs). Internal PRs often merge within hours; outside ones in weeks
-  (buzz median about 8 weeks). Prefer a precise issue when a PR is unlikely to land.
+  54% (13 of 24, two people), ai-rules 3%, berd none (every merged author has write access; it now
+  closes outside PRs). Remeasured 2026-12-25: buzz none of the last 300 (6% in October, about four
+  real outsiders), buzz-app no clear outsider among the 48 fork PRs in the last 1,000 (at most 3 of
+  the first 1,154). Internal PRs often merge within hours; outside ones in weeks (buzz median about
+  8 weeks). Prefer a precise issue when a PR is unlikely to land.
 - Recurring cross-repo issues worth one issue each (seen while packaging, 2026-10-20): Rust CLIs
   whose release never bumps `Cargo.toml` (aittributor 0.8.1 reports 0.4.0, lhm 0.14.1 reports
   0.1.0); repos without release tags (review, braindump, codecrucible). Drafts live in Obsidian
@@ -91,10 +99,12 @@ only these org checks show. That is normal, not a failure (buzz: maintainers clo
 
 | Repo | Repository skill | Notes |
 |---|---|---|
-| block/buzz | `buzz-contributing` | PRs accepted; DCO, agent reviewers, `buzz-review-completed` |
+| block/buzz | `buzz-contributing` | relay, `buzz` CLI, shared crates, NIP specs (desktop, mobile and agent crates left in 2026-12); PRs accepted; DCO, agent reviewers, `buzz-review-completed` |
 | block/berd | `berd-contributing` | **issues only**, outside PRs auto-closed |
-| block/catch | `catch-contributing` | macOS Swift app, Berd's `catch` sidecar; idle since 2026-07, issue first |
+| block/catch | `catch-contributing` | macOS Swift app, Berd's `catch` sidecar; code idle since 2026-07, issue first |
 | block/buzz-app | `buzz-app-contributing` | Buzz 1.0; PRs accepted but outside merges rare; DCO, `Co-authored-by` for agents, code-owner approval |
+| block/buzz-mobile | none yet | Buzz's iOS/Android app (Flutter), split from block/buzz; own `CONTRIBUTING.md`, `AGENTS.md`, `REVIEWING.md`; takes no issues, bugs go to block/buzz |
+| block/buzz-plugins | none yet | plugin directory for buzz-app; a listing is one line in `sources.txt` or the issue form |
 | block/aittributor, ai-rules, lhm, agent-task-queue, braindump, codecrucible, review, trailblaze | none yet | write the repository skill before our first contribution (`upstream-contributing`, "First contact") |
 
 When a repository skill is added, update its row here and add its rows in `upstream-contributing`
