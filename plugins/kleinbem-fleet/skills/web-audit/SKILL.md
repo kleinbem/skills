@@ -10,7 +10,9 @@ disable-model-invocation: true
 
 Run after layout, stylesheet, `<head>`, image, or font changes on frontend/web
 repos (`kleinbem-site`, `attic-ui`, `foyer`, `meet-cue`), or before shipping a
-site update.
+site update. Bundled scripts live under `~/.agents/skills/web-audit/scripts/`
+(fleet home-manager install) or this skill's `scripts/` directory (Claude Code
+plugin marketplace install).
 
 ## 1. UI token & style consistency
 

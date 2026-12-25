@@ -109,6 +109,14 @@ class WithoutTestsRow:
     total_commits: int
 
 
+@dataclass(frozen=True, slots=True)
+class IgnoreRule:
+    negated: bool
+    dir_only: bool
+    anchored: bool
+    regex: re.Pattern[str]
+
+
 def _run(cmd: Sequence[str], *, cwd: Path) -> str:
     proc = subprocess.run(
         cmd,
@@ -152,12 +160,50 @@ def _detect_repo(start: Path) -> tuple[str, Path]:
     raise RuntimeError("Not inside a git or jj repository.")
 
 
-def _load_ignore_rules(root: Path) -> list[tuple[bool, str]]:
-    """Load root .code-metricsignore patterns as (is_negated, pattern)."""
+def _glob_to_regex(pattern: str) -> str:
+    """Convert a gitignore-style glob (single-segment * and recursive **) to regex."""
+    out: list[str] = []
+    i = 0
+    n = len(pattern)
+    while i < n:
+        ch = pattern[i]
+        if ch == "*":
+            if i + 1 < n and pattern[i + 1] == "*":
+                if i + 2 < n and pattern[i + 2] == "/":
+                    out.append("(?:.*/)?")
+                    i += 3
+                else:
+                    out.append(".*")
+                    i += 2
+            else:
+                out.append("[^/]*")
+                i += 1
+        elif ch == "?":
+            out.append("[^/]")
+            i += 1
+        elif ch == "[":
+            end = pattern.find("]", i + 1)
+            if end == -1:
+                out.append(re.escape(ch))
+                i += 1
+            else:
+                cls = pattern[i + 1 : end]
+                if cls.startswith("!"):
+                    cls = "^" + cls[1:]
+                out.append(f"[{cls}]")
+                i = end + 1
+        else:
+            out.append(re.escape(ch))
+            i += 1
+    return "".join(out)
+
+
+def _load_ignore_rules(root: Path) -> list[IgnoreRule]:
+    """Load root .code-metricsignore patterns using gitignore matching rules."""
     ignore_file = root / ".code-metricsignore"
     if not ignore_file.is_file():
         return []
-    rules: list[tuple[bool, str]] = []
+    rules: list[IgnoreRule] = []
     for raw in ignore_file.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -165,30 +211,36 @@ def _load_ignore_rules(root: Path) -> list[tuple[bool, str]]:
         negated = line.startswith("!")
         if negated:
             line = line[1:].strip()
-        if line:
-            rules.append((negated, line))
+        if not line:
+            continue
+        dir_only = line.endswith("/")
+        body = line[:-1] if dir_only else line
+        anchored = body.startswith("/") or "/" in body
+        body = body.lstrip("/")
+        if not body:
+            continue
+        pat_re = _glob_to_regex(body)
+        if anchored:
+            # Match the path itself or (for directories / non-dir-only names) descendants.
+            full = f"^{pat_re}/" if dir_only else f"^{pat_re}(?:/|$)"
+        else:
+            full = f"(?:^|/){pat_re}/" if dir_only else f"(?:^|/){pat_re}(?:/|$)"
+        rules.append(
+            IgnoreRule(
+                negated=negated,
+                dir_only=dir_only,
+                anchored=anchored,
+                regex=re.compile(full),
+            )
+        )
     return rules
 
 
-def _matches_ignore(rel_path: str, rules: Sequence[tuple[bool, str]]) -> bool:
+def _matches_ignore(rel_path: str, rules: Sequence[IgnoreRule]) -> bool:
     ignored = False
-    name = Path(rel_path).name
-    for negated, pat in rules:
-        matched = False
-        if pat.endswith("/"):
-            anchored = pat.startswith("/")
-            prefix = pat.strip("/")
-            matched = (
-                rel_path.startswith(f"{prefix}/")
-                if anchored
-                else (rel_path.startswith(f"{prefix}/") or f"/{prefix}/" in rel_path)
-            )
-        elif "/" in pat:
-            matched = fnmatch.fnmatch(rel_path, pat.lstrip("/"))
-        else:
-            matched = fnmatch.fnmatch(name, pat) or fnmatch.fnmatch(rel_path, pat)
-        if matched:
-            ignored = not negated
+    for rule in rules:
+        if rule.regex.search(rel_path):
+            ignored = not rule.negated
     return ignored
 
 
@@ -203,20 +255,20 @@ def _is_binary(path: Path) -> bool:
 
 def _list_tracked_files(vcs: str, root: Path, prefix: str | None) -> list[str]:
     if vcs == "git":
-        cmd = ["git", "ls-files"]
+        cmd = ["git", "-c", "core.quotepath=off", "ls-files", "-z"]
         if prefix:
             cmd.extend(["--", prefix])
         out = _run(cmd, cwd=root)
+        raw_paths = [p for p in out.split("\0") if p]
     else:
         cmd = ["jj", "--no-pager", "file", "list"]
         if prefix:
             cmd.append(prefix)
         out = _run(cmd, cwd=root)
+        raw_paths = [line for line in out.splitlines() if line]
+
     files: list[str] = []
-    for line in out.splitlines():
-        rel = line.strip()
-        if not rel:
-            continue
+    for rel in raw_paths:
         if Path(rel).name in LOCKFILES:
             continue
         full = root / rel
@@ -229,14 +281,16 @@ def _parse_jj_summary_paths(line: str) -> list[str]:
     if len(line) < 3 or line[1] != " ":
         return []
     status = line[0]
-    body = line[2:].strip()
+    body = line[2:]
     if status == "R" and " => " in body:
         brace_match = re.search(r"\{([^{}]*) => ([^{}]*)\}", body)
         if brace_match is not None:
             pre = body[: brace_match.start()]
             post = body[brace_match.end() :]
             old_part, new_part = brace_match.group(1), brace_match.group(2)
-            return [f"{pre}{old_part}{post}", f"{pre}{new_part}{post}"]
+            old_path = re.sub(r"/{2,}", "/", f"{pre}{old_part}{post}").strip("/")
+            new_path = re.sub(r"/{2,}", "/", f"{pre}{new_part}{post}").strip("/")
+            return [p for p in (old_path, new_path) if p]
         old_p, new_p = body.split(" => ", 1)
         return [old_p, new_p]
     return [body]
@@ -252,10 +306,14 @@ def _read_commits(
     """Return list of commits, each as a unique list of changed repo-relative paths."""
     commits: list[list[str]] = []
     if vcs == "git":
+        # -z puts NUL after each filename and between commit marker and files.
         out = _run(
             [
                 "git",
+                "-c",
+                "core.quotepath=off",
                 "log",
+                "-z",
                 f"--since={since}",
                 f"--max-count={limit}",
                 "--no-merges",
@@ -265,27 +323,41 @@ def _read_commits(
             cwd=root,
         )
         current: set[str] | None = None
-        for line in out.splitlines():
-            if line == "===COMMIT===":
-                if current:
-                    commits.append(sorted(current))
-                current = set()
-            elif current is not None:
-                rel = line.strip()
-                if rel and Path(rel).name not in LOCKFILES:
-                    current.add(rel)
+        for token in out.split("\0"):
+            if not token:
+                continue
+            # git log -z separates the commit format line from the first path with '\n'
+            # (or emits '\n===COMMIT===' for subsequent commits).
+            if "===COMMIT===" in token:
+                parts = token.split("===COMMIT===")
+                if parts[0]:
+                    lead = parts[0].strip("\n")
+                    if current is not None and lead and Path(lead).name not in LOCKFILES:
+                        current.add(lead)
+                for chunk in parts[1:]:
+                    if current:
+                        commits.append(sorted(current))
+                    current = set()
+                    tail = chunk.lstrip("\n")
+                    if tail and Path(tail).name not in LOCKFILES:
+                        current.add(tail)
+            elif current is not None and Path(token).name not in LOCKFILES:
+                current.add(token)
         if current:
             commits.append(sorted(current))
         return commits
 
+    revset = f"ancestors(@) & ~merges() & committer_date(after:{json.dumps(since)})"
     out = _run(
         [
             "jj",
             "--no-pager",
             "log",
             "--no-graph",
+            "--limit",
+            str(limit),
             "-r",
-            f"ancestors(@, {limit})",
+            revset,
             "--summary",
             "-T",
             '"===COMMIT===\n"',
@@ -312,7 +384,7 @@ def _is_test_file(rel_path: str, custom_patterns: Sequence[str]) -> bool:
         name = Path(rel_path).name
         for pat in custom_patterns:
             if pat.endswith("/"):
-                prefix = pat.rstrip("/")
+                prefix = pat.strip("/")
                 if rel_path.startswith(f"{prefix}/") or f"/{prefix}/" in rel_path:
                     return True
             elif fnmatch.fnmatch(rel_path, pat) or fnmatch.fnmatch(name, pat):
@@ -510,8 +582,13 @@ def _print_without_tests(rows: Sequence[WithoutTestsRow]) -> None:
 
 def _build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--top", type=int, default=20, help="Max rows to show (default: 20)")
-    common.add_argument("--since", default="1 year ago", help="Git log --since window (default: '1 year ago')")
+    common.add_argument(
+        "--top",
+        type=int,
+        default=None,
+        help="Max rows to show (default: 20, or 10 for 'all')",
+    )
+    common.add_argument("--since", default="1 year ago", help="History window (default: '1 year ago')")
     common.add_argument("--limit", type=int, default=500, help="Max commits to inspect (default: 500)")
     common.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
     common.add_argument("path", nargs="?", default=None, help="Optional subdirectory prefix")
@@ -565,8 +642,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"error: {exc}", file=sys.stderr)
             return 2
 
+    top_default = 10 if args.command == "all" else 20
+    top = top_default if args.top is None else args.top
+
     if args.command == "hotspots":
-        rows = compute_hotspots(root, eligible, commits, top=args.top)
+        rows = compute_hotspots(root, eligible, commits, top=top)
         if args.as_json:
             print(json.dumps([asdict(r) for r in rows], indent=2))
         else:
@@ -577,7 +657,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         rows = compute_coupling(
             eligible,
             commits,
-            top=args.top,
+            top=top,
             min_shared=args.min_shared,
             max_files=args.max_files,
         )
@@ -588,7 +668,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.command == "indentation":
-        rows = compute_indentation(root, eligible, top=args.top)
+        rows = compute_indentation(root, eligible, top=top)
         if args.as_json:
             print(json.dumps([asdict(r) for r in rows], indent=2))
         else:
@@ -599,7 +679,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         rows = compute_without_tests(
             eligible,
             commits,
-            top=args.top,
+            top=top,
             test_patterns=args.tests,
         )
         if args.as_json:
@@ -609,7 +689,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.command == "all":
-        top = min(args.top, 10) if args.top == 20 else args.top
         h_rows = compute_hotspots(root, eligible, commits, top=top)
         c_rows = compute_coupling(
             eligible,

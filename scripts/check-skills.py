@@ -21,7 +21,6 @@
 
 from __future__ import annotations
 
-import ast
 import json
 import os
 import re
@@ -42,26 +41,53 @@ def err(path: Path, msg: str) -> None:
     errors.append(f"{path.relative_to(root)}: {msg}")
 
 
+def _detect_script_kind(script: Path) -> str | None:
+    suffix = script.suffix.lower()
+    if suffix == ".sh":
+        return "bash"
+    if suffix == ".py":
+        return "python"
+    if suffix in {".mjs", ".js"}:
+        return "node"
+    try:
+        first_line = script.read_text(encoding="utf-8", errors="replace").splitlines()[:1]
+    except OSError:
+        return None
+    if not first_line or not first_line[0].startswith("#!"):
+        return None
+    shebang = first_line[0]
+    if "bash" in shebang:
+        return "bash"
+    if re.search(r"\bsh\b", shebang):
+        return "sh"
+    if "python" in shebang:
+        return "python"
+    if "node" in shebang:
+        return "node"
+    return None
+
+
 def check_script(script: Path) -> None:
     if not os.access(script, os.X_OK):
         err(script, "script under scripts/ is not executable (+x)")
-    suffix = script.suffix.lower()
-    if suffix == ".sh":
+    kind = _detect_script_kind(script)
+    if kind in {"bash", "sh"}:
+        shell = "bash" if kind == "bash" else "sh"
         proc = subprocess.run(
-            ["bash", "-n", str(script)],
+            [shell, "-n", str(script)],
             capture_output=True,
             text=True,
             encoding="utf-8",
             check=False,
         )
         if proc.returncode != 0:
-            err(script, f"bash -n failed: {proc.stderr.strip()}")
-    elif suffix == ".py":
+            err(script, f"{shell} -n failed: {proc.stderr.strip()}")
+    elif kind == "python":
         try:
-            ast.parse(script.read_text(encoding="utf-8"), filename=str(script))
+            compile(script.read_text(encoding="utf-8"), str(script), "exec")
         except SyntaxError as exc:
             err(script, f"python syntax error: {exc.msg} (line {exc.lineno})")
-    elif suffix in {".mjs", ".js"} and shutil.which("node"):
+    elif kind == "node" and shutil.which("node"):
         proc = subprocess.run(
             ["node", "--check", str(script)],
             capture_output=True,
@@ -123,7 +149,12 @@ for skill_dir in sorted(skills.values()):
             set(re.findall(r"~/\.agents/skills/([a-z0-9-]+)/([A-Za-z0-9_./-]+)", text))
         ):
             clean_rel = rel.rstrip(".,;:)")
-            if not (skills.get(skill) and (skills[skill] / clean_rel).is_file()):
+            target_path = skills[skill] / clean_rel if skill in skills else None
+            ok = (
+                target_path is not None
+                and (target_path.is_dir() if clean_rel.endswith("/") else target_path.is_file())
+            )
+            if not ok:
                 err(md, f"~/.agents/skills/{skill}/{clean_rel} does not exist in this repo")
         # Verify relative Markdown links outside code blocks/inline code resolve to real files.
         prose = re.sub(r"```.*?```", "", text, flags=re.DOTALL)

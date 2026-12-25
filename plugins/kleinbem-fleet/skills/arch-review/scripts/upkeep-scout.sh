@@ -25,11 +25,24 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-list_files() {
+write_tracked_nul() {
+  local out=$1
   if [ -d .jj ] || jj root >/dev/null 2>&1; then
-    jj --no-pager file list
+    local listed
+    if ! listed=$(jj --no-pager file list); then
+      echo "jj file list failed." >&2
+      exit 2
+    fi
+    if [ -n "$listed" ]; then
+      printf '%s\n' "$listed" | tr '\n' '\0' >"$out"
+    else
+      : >"$out"
+    fi
   elif git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    git ls-files
+    if ! git -c core.quotepath=off ls-files -z >"$out"; then
+      echo "git ls-files failed." >&2
+      exit 2
+    fi
   else
     echo "Not inside a jj or git repository." >&2
     exit 2
@@ -50,20 +63,23 @@ repo_slug() {
   esac
 }
 
+raw_tmp=$(mktemp)
 files_tmp=$(mktemp)
-trap 'rm -f "$files_tmp"' EXIT
+trap 'rm -f "$raw_tmp" "$files_tmp"' EXIT
+
+write_tracked_nul "$raw_tmp"
 
 # Exclude agent skill docs/scripts and lockfiles so pattern definitions don't self-match.
-raw_files=$(list_files)
-printf '%s\n' "$raw_files" \
-  | grep -Ev '^(\.agents/|plugins/[^/]+/skills/)|(^|/)(Cargo\.lock|flake\.lock|package-lock\.json|pnpm-lock\.yaml|uv\.lock|yarn\.lock)$' \
-  | tr '\n' '\0' >"$files_tmp" || true
+if [ -s "$raw_tmp" ]; then
+  grep -zEv '^(\.agents/|plugins/[^/]+/skills/)|(^|/)(Cargo\.lock|flake\.lock|package-lock\.json|pnpm-lock\.yaml|uv\.lock|yarn\.lock)$' \
+    <"$raw_tmp" >"$files_tmp" || true
+fi
 
 suppression_re='eslint-disable|@ts-(ignore|expect-error|nocheck)|# *noqa|# *type: *ignore|# *pragma: *no cover|pylint: *disable|nolint|rubocop:disable|#\[allow\(|@SuppressWarnings|biome-ignore|prettier-ignore|(^|[^A-Za-z0-9_$.])(it|test|describe)\.skip\(|(^|[^A-Za-z0-9_$.])x(it|describe)\(|pytest\.mark\.(skip|xfail)|@unittest\.skip|#\[ignore\]|t\.Skip\('
 
 echo "== Lint & test suppressions (test-remove in a throwaway jj workspace)"
 if [ -s "$files_tmp" ]; then
-  hits=$(xargs -0 grep -nEI -- "$suppression_re" <"$files_tmp" 2>/dev/null || true)
+  hits=$(xargs -0 grep -nEHI -- "$suppression_re" <"$files_tmp" 2>/dev/null || true)
   if [ -n "$hits" ]; then
     printf '%s\n' "$hits"
   else
@@ -86,24 +102,41 @@ fi
 
 echo
 echo "== Open issues referenced or closed by merged PRs ($slug)"
-merged=$(gh pr list --repo "$slug" --state merged --limit 300 \
-  --json closingIssuesReferences,title,body \
-  --jq '[.[] | (.closingIssuesReferences[].number),
-    ((.title + " " + (.body // "")) | scan("#([0-9]+)") | .[0] | tonumber)] | unique' 2>/dev/null || echo '[]')
-open_hits=$(gh issue list --repo "$slug" --state open --limit 500 --json number,title 2>/dev/null \
-  | jq -r --argjson merged "$merged" '.[] | select(.number | IN($merged[])) | "  #\(.number) \(.title)"' || true)
-if [ -n "$open_hits" ]; then
-  printf '%s\n' "$open_hits"
+if ! pr_json=$(gh pr list --repo "$slug" --state merged --limit 300 \
+  --json closingIssuesReferences,title,body 2>&1); then
+  echo "  (failed to query merged PRs: $pr_json)"
+elif ! open_json=$(gh issue list --repo "$slug" --state open --limit 500 \
+  --json number,title 2>&1); then
+  echo "  (failed to query open issues: $open_json)"
 else
-  echo "  (none)"
+  # Only count closingIssuesReferences in this repo and unqualified or same-repo #N refs.
+  merged=$(printf '%s\n' "$pr_json" | jq --arg slug "$slug" '[
+    .[] |
+    (.closingIssuesReferences[]? | select((.url // "") | startswith("https://github.com/" + $slug + "/")) | .number),
+    (
+      ((.title // "") + "\n" + (.body // ""))
+      | scan("(?:^|[^A-Za-z0-9_/-])(?:" + ($slug | gsub("([.^$|?*+()\\[\\]{}\\\\])"; "\\\\\\1")) + ")?#([0-9]+)")
+      | .[0] | tonumber
+    )
+  ] | unique')
+  open_hits=$(printf '%s\n' "$open_json" \
+    | jq -r --argjson merged "$merged" '.[] | select(.number | IN($merged[])) | "  #\(.number) \(.title)"')
+  if [ -n "$open_hits" ]; then
+    printf '%s\n' "$open_hits"
+  else
+    echo "  (none)"
+  fi
 fi
 
 echo
 echo "== Open Dependabot alerts ($slug)"
-alerts=$(gh api --paginate "repos/$slug/dependabot/alerts?state=open" \
-  --jq '.[] | "  \(.security_advisory.severity)  \(.dependency.package.name)  \(.dependency.manifest_path)  \(.security_advisory.summary)"' 2>/dev/null || true)
-if [ -n "$alerts" ]; then
-  printf '%s\n' "$alerts"
+if alerts_out=$(gh api --paginate "repos/$slug/dependabot/alerts?state=open" \
+  --jq '.[] | "  \(.security_advisory.severity)  \(.dependency.package.name)  \(.dependency.manifest_path)  \(.security_advisory.summary)"' 2>&1); then
+  if [ -n "$alerts_out" ]; then
+    printf '%s\n' "$alerts_out"
+  else
+    echo "  (none)"
+  fi
 else
-  echo "  (none or alerts unavailable)"
+  echo "  (failed to query Dependabot alerts: $alerts_out)"
 fi

@@ -9,7 +9,7 @@
 # Exit codes:
 #   0  Queue has room (below --max)
 #   1  Queue is full (at or above --max): do not open more --draft PRs
-#   2  Usage or GitHub API error (fail closed)
+#   2  Usage, truncation preventing proof of room, or GitHub API error (fail closed)
 set -euo pipefail
 
 max_queue=5
@@ -71,9 +71,22 @@ for o in "${owners[@]}"; do
   owner_args+=(--owner "$o")
 done
 
-json=$(gh search prs "${owner_args[@]}" --state open --draft --limit 100 \
+fetch_limit=200
+if [ "$max_queue" -ge "$fetch_limit" ]; then
+  fetch_limit=$((max_queue + 1))
+fi
+if [ "$fetch_limit" -gt 1000 ]; then
+  fetch_limit=1000
+fi
+
+json=$(gh search prs "${owner_args[@]}" --state open --draft --limit "$fetch_limit" \
   --json repository,number,title,url,body,labels) || {
   echo "Failed to query open draft PRs." >&2
+  exit 2
+}
+
+raw_count=$(printf '%s\n' "$json" | jq 'length') || {
+  echo "Failed to parse open draft PRs JSON." >&2
   exit 2
 }
 
@@ -81,7 +94,10 @@ if [ "$scope" = "steward" ]; then
   filtered=$(printf '%s\n' "$json" | jq '[.[] | select(
     ((((.title // "") + "\n" + (.body // "")) | test("cr-findings|steward"; "i"))
     or any(.labels[]?; .name == "cr-findings"))
-  )]')
+  )]') || {
+    echo "Failed to filter steward draft PRs." >&2
+    exit 2
+  }
 else
   filtered=$json
 fi
@@ -96,6 +112,11 @@ fi
 if [ "$count" -ge "$max_queue" ]; then
   echo "Review queue full: skip repos/findings that require --draft until the queue drains."
   exit 1
+fi
+
+if [ "$raw_count" -ge "$fetch_limit" ]; then
+  echo "Open draft search hit limit ($fetch_limit); cannot prove ${scope} queue is below cap ($max_queue)." >&2
+  exit 2
 fi
 
 exit 0

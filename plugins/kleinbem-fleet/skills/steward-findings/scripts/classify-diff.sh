@@ -85,18 +85,24 @@ if [ -z "$repo" ]; then
   fi
 fi
 
-# Regexes for uncounted files (lockfiles + tests) and always-draft paths.
+# Regexes for tests (excluded from line counts AND deletion gate), lockfiles
+# (excluded from line counts ONLY), and always-draft paths.
 code_ext='(js|jsx|ts|tsx|mjs|cjs|mts|cts|vue|svelte|py|rb|go|rs|java|kt|kts|scala|groovy|cs|fs|swift|m|php|ex|exs|erl|clj|cljs|c|h|cc|cpp|hpp|dart|lua|sh|bats|nix)'
-uncounted_re='^(.*/)?(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|Gemfile\.lock|composer\.lock|go\.sum|flake\.lock)$|(^|/)(tests|__tests__|__snapshots__)/|(^|/)(test|spec)/.*\.'"$code_ext"'$|(^|/)test_[^/]*\.py$|[._-](test|spec)\.'"$code_ext"'$'
+lockfile_re='^(.*/)?(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|Gemfile\.lock|composer\.lock|go\.sum|flake\.lock)$'
+test_re='(^|/)(tests|__tests__|__snapshots__)/|(^|/)(test|spec)/.*\.'"$code_ext"'$|(^|/)test_[^/]*\.py$|[._-](test|spec)\.'"$code_ext"'$'
+uncounted_re="${lockfile_re}|${test_re}"
 
-protected_path_re='^(\.github/|\.claude/|\.agents/|plugins/[^/]+/skills/|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$|flake\.nix$)|\.tfvars?$'
+protected_path_re='^(\.github/|\.claude/|\.agents/|plugins/[^/]+/skills/|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$|flake\.nix$)|\.(tf|tfvars)$'
 sensitive_path_re='(^|/)(sops|secrets?|auth|oauth|rbac|acl|firewall|nftables|iptables|tls|pki|certs?|ssh|wireguard|netbird)([./_-]|$)'
 high_blast_repo_re='(^|/)(nix-config|nix-presets|github-config|kleinbem-secrets|openwrt-config)$'
 
 diff_file=$(mktemp)
 changed_file=$(mktemp)
 deleted_file=$(mktemp)
-trap 'rm -f "$diff_file" "$changed_file" "$deleted_file"' EXIT
+uncountable_file=$(mktemp)
+trap 'rm -f "$diff_file" "$changed_file" "$deleted_file" "$uncountable_file"' EXIT
+
+lines=0
 
 if [ "$vcs" = jj ]; then
   if ! jj --no-pager log -r "$base" --no-graph -T 'commit_id' >/dev/null 2>&1; then
@@ -104,24 +110,45 @@ if [ "$vcs" = jj ]; then
     exit 2
   fi
   from_rev="fork_point($base | @)"
-  jj --no-pager diff --from "$from_rev" --to @ --git >"$diff_file"
-  jj --no-pager diff --from "$from_rev" --to @ --summary >"$changed_file"
-  awk '$1 == "D" { sub(/^D /, ""); print }' "$changed_file" >"$deleted_file"
-  # Normalize summary into plain file paths (handle renames: R {a => b} or R a => b).
+  if ! jj --no-pager diff --from "$from_rev" --to @ --git >"$diff_file"; then
+    echo "jj diff --git failed." >&2
+    exit 2
+  fi
+  if ! jj --no-pager diff --from "$from_rev" --to @ --summary >"$changed_file.raw"; then
+    echo "jj diff --summary failed." >&2
+    exit 2
+  fi
+  # Treat both D and the old side of R entries as deleted (matches git --no-renames).
+  awk '
+    $1 == "D" { sub(/^D /, ""); print; next }
+    $1 == "R" {
+      sub(/^R /, "")
+      line = $0
+      if (line ~ /\{[^{}]* => [^{}]*\}/) {
+        pre = line; sub(/\{[^{}]* => [^{}]*\}.*$/, "", pre)
+        post = line; sub(/^.*\{[^{}]* => [^{}]*\}/, "", post)
+        mid = line; sub(/^.*\{/, "", mid); sub(/\}.*$/, "", mid)
+        split(mid, parts, " => ")
+        old = pre parts[1] post; gsub(/\/\/+/, "/", old); sub(/^\/+/, "", old); print old
+      } else if (line ~ / => /) {
+        split(line, parts, " => "); print parts[1]
+      }
+    }
+  ' "$changed_file.raw" | sort -u >"$deleted_file"
+  # Normalize summary into plain file paths (emit both sides of renames).
   awk '
     {
       status = $1
       sub(/^[A-Z] /, "")
       if (status == "R") {
-        # Emit both sides by stripping braces if present
         line = $0
-        if (line ~ /\{.* => .*\}/) {
-          pre = line; sub(/\{.*$/, "", pre)
-          post = line; sub(/^.*\}/, "", post)
+        if (line ~ /\{[^{}]* => [^{}]*\}/) {
+          pre = line; sub(/\{[^{}]* => [^{}]*\}.*$/, "", pre)
+          post = line; sub(/^.*\{[^{}]* => [^{}]*\}/, "", post)
           mid = line; sub(/^.*\{/, "", mid); sub(/\}.*$/, "", mid)
           split(mid, parts, " => ")
-          print pre parts[1] post
-          print pre parts[2] post
+          old = pre parts[1] post; gsub(/\/\/+/, "/", old); sub(/^\/+/, "", old); print old
+          new = pre parts[2] post; gsub(/\/\/+/, "/", new); sub(/^\/+/, "", new); print new
         } else if (line ~ / => /) {
           split(line, parts, " => ")
           print parts[1]
@@ -133,49 +160,94 @@ if [ "$vcs" = jj ]; then
         print $0
       }
     }
-  ' "$changed_file" | sort -u >"$changed_file.paths"
-  mv "$changed_file.paths" "$changed_file"
+  ' "$changed_file.raw" | sort -u >"$changed_file"
+  rm -f "$changed_file.raw"
+
+  # Count added + removed lines outside lockfiles and tests; flag binary/suppressed diffs.
+  lines=$(UNCOUNTED="$uncounted_re" UNCOUNTABLE_OUT="$uncountable_file" awk '
+    /^diff --git / {
+      cur = ""
+      old_path = ""
+      skip = 0
+      # Capture fallback path from header for binary files without ---/+++ lines
+      hdr = $0
+      sub(/^diff --git /, "", hdr)
+      hdr_path = hdr
+      sub(/^"?a\//, "", hdr_path)
+      sub(/"? "?b\/.*$/, "", hdr_path)
+      next
+    }
+    /^--- "?a\// {
+      old_path = $0; sub(/^--- "?a\//, "", old_path); sub(/"$/, "", old_path)
+      next
+    }
+    /^\+\+\+ "?b\// {
+      cur = $0; sub(/^\+\+\+ "?b\//, "", cur); sub(/"$/, "", cur)
+      skip = (cur ~ ENVIRON["UNCOUNTED"]) ? 1 : 0
+      next
+    }
+    /^\+\+\+ \/dev\/null$/ {
+      cur = old_path
+      skip = (cur ~ ENVIRON["UNCOUNTED"]) ? 1 : 0
+      next
+    }
+    /^Binary files / || /^GIT binary patch$/ {
+      target = (cur != "" ? cur : hdr_path)
+      if (target != "" && !(target ~ ENVIRON["UNCOUNTED"])) {
+        print target >> ENVIRON["UNCOUNTABLE_OUT"]
+      }
+      next
+    }
+    /^@@ / { next }
+    !skip && cur != "" && (/^\+/ || /^-/) {
+      n++
+    }
+    END { print n + 0 }
+  ' "$diff_file")
 else
   if ! git rev-parse -q --verify "$base^{commit}" >/dev/null 2>&1; then
     echo "Unknown base commit: $base" >&2
     exit 2
   fi
-  if [ -n "$(git status --porcelain)" ]; then
+  if ! git_status=$(git status --porcelain); then
+    echo "git status failed." >&2
+    exit 2
+  fi
+  if [ -n "$git_status" ]; then
     echo "Working tree has uncommitted changes; commit first." >&2
     exit 2
   fi
-  git diff --no-renames "$base...HEAD" >"$diff_file"
-  git diff --no-renames --name-only "$base...HEAD" | sort -u >"$changed_file"
-  git diff --no-renames --name-only --diff-filter=D "$base...HEAD" | sort -u >"$deleted_file"
-fi
 
-# Count added + removed lines outside lockfiles and tests from unified diff.
-lines=$(UNCOUNTED="$uncounted_re" awk '
-  /^diff --git / {
-    cur = ""
-    skip = 0
-    next
-  }
-  /^--- a\// {
-    old_path = substr($0, 7)
-    next
-  }
-  /^\+\+\+ b\// {
-    cur = substr($0, 7)
-    skip = (cur ~ ENVIRON["UNCOUNTED"]) ? 1 : 0
-    next
-  }
-  /^\+\+\+ \/dev\/null$/ {
-    cur = old_path
-    skip = (cur ~ ENVIRON["UNCOUNTED"]) ? 1 : 0
-    next
-  }
-  /^@@ / { next }
-  !skip && cur != "" && (/^\+/ || /^-/) {
-    n++
-  }
-  END { print n + 0 }
-' "$diff_file")
+  # Use -z (NUL-delimited, unquoted) so spaces, tabs, and non-ASCII paths never break matching.
+  if ! git -c core.quotepath=off diff --no-renames --numstat -z "$base...HEAD" >"$diff_file"; then
+    echo "git diff --numstat failed." >&2
+    exit 2
+  fi
+  if ! git -c core.quotepath=off diff --no-renames --name-only -z "$base...HEAD" >"$changed_file"; then
+    echo "git diff --name-only failed." >&2
+    exit 2
+  fi
+  if ! git -c core.quotepath=off diff --no-renames --name-only --diff-filter=D -z "$base...HEAD" >"$deleted_file"; then
+    echo "git diff --diff-filter=D failed." >&2
+    exit 2
+  fi
+
+  while IFS= read -r -d '' entry; do
+    [ -n "$entry" ] || continue
+    added=${entry%%$'\t'*}
+    rest=${entry#*$'\t'}
+    removed=${rest%%$'\t'*}
+    path=${rest#*$'\t'}
+    if printf '%s' "$path" | grep -qE -- "$uncounted_re"; then
+      continue
+    fi
+    if [ "$added" = "-" ] || [ "$removed" = "-" ]; then
+      printf '%s\n' "$path" >>"$uncountable_file"
+    else
+      lines=$((lines + added + removed))
+    fi
+  done <"$diff_file"
+fi
 
 status=0
 reasons=()
@@ -191,25 +263,61 @@ if [ "$lines" -gt "$max_lines" ]; then
   status=1
 fi
 
-protected_hits=$({
-  grep -E "$protected_path_re" "$changed_file" || true
-  grep -iE "$sensitive_path_re" "$changed_file" || true
-} | sort -u)
-
-if [ -n "$protected_hits" ]; then
-  reasons+=("touches protected or security-sensitive paths:")
+if [ -s "$uncountable_file" ]; then
+  reasons+=("binary or diff-suppressed non-test files (cannot verify line count):")
   while IFS= read -r p; do
     [ -n "$p" ] && reasons+=("  $p")
-  done <<<"$protected_hits"
+  done < <(sort -u "$uncountable_file")
   status=1
 fi
 
-non_test_deletes=$(grep -vE "$uncounted_re" "$deleted_file" || true)
-if [ -n "$non_test_deletes" ]; then
-  reasons+=("deletes non-test files:")
+protected_hits=()
+if [ "$vcs" = git ]; then
+  while IFS= read -r -d '' p; do
+    [ -n "$p" ] || continue
+    if printf '%s' "$p" | grep -qE -- "$protected_path_re" || printf '%s' "$p" | grep -qiE -- "$sensitive_path_re"; then
+      protected_hits+=("$p")
+    fi
+  done <"$changed_file"
+else
   while IFS= read -r p; do
-    [ -n "$p" ] && reasons+=("  $p")
-  done <<<"$non_test_deletes"
+    [ -n "$p" ] || continue
+    if printf '%s' "$p" | grep -qE -- "$protected_path_re" || printf '%s' "$p" | grep -qiE -- "$sensitive_path_re"; then
+      protected_hits+=("$p")
+    fi
+  done <"$changed_file"
+fi
+
+if [ "${#protected_hits[@]}" -gt 0 ]; then
+  reasons+=("touches protected or security-sensitive paths:")
+  for p in "${protected_hits[@]}"; do
+    reasons+=("  $p")
+  done
+  status=1
+fi
+
+non_test_deletes=()
+if [ "$vcs" = git ]; then
+  while IFS= read -r -d '' p; do
+    [ -n "$p" ] || continue
+    if ! printf '%s' "$p" | grep -qE -- "$test_re"; then
+      non_test_deletes+=("$p")
+    fi
+  done <"$deleted_file"
+else
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    if ! printf '%s' "$p" | grep -qE -- "$test_re"; then
+      non_test_deletes+=("$p")
+    fi
+  done <"$deleted_file"
+fi
+
+if [ "${#non_test_deletes[@]}" -gt 0 ]; then
+  reasons+=("deletes non-test files:")
+  for p in "${non_test_deletes[@]}"; do
+    reasons+=("  $p")
+  done
   status=1
 fi
 

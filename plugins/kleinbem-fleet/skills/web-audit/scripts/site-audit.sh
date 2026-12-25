@@ -65,14 +65,20 @@ pages)
     for device in mobile desktop; do
       preset=()
       [ "$device" = desktop ] && preset=(--preset=desktop)
-      report=$out/$(printf '%s' "$page" | sed 's|/|_|g; s|\.html$||')-$device.json
-      npx -y lighthouse@12 "$url$path" --quiet --chrome-flags="--headless=new" "${preset[@]}" \
-        --output=json --output-path="$report" >/dev/null 2>&1 </dev/null || true
+      # Preserve relative directory structure so a/b.html and a_b.html never collide.
+      report="$out/reports/${page%.html}-$device.json"
+      mkdir -p "$(dirname "$report")"
+      if ! npx -y lighthouse@12 "$url$path" --quiet --chrome-flags="--headless=new" "${preset[@]}" \
+        --output=json --output-path="$report" >/dev/null 2>&1 </dev/null; then
+        echo "$path: Lighthouse failed ($device)"
+        status=1
+        continue
+      fi
       line=$(jq -r '.categories | [.performance, .accessibility, ."best-practices", .seo]
-        | if any(. == null) then empty else map((.score // 0) * 100 | round) | @tsv end' "$report" 2>/dev/null || true)
+        | if any(. == null or .score == null) then empty else map(.score * 100 | round) | @tsv end' "$report" 2>/dev/null || true)
       read -r -a scores <<<"$line"
       if [ "${#scores[@]}" -ne 4 ]; then
-        echo "$path: Lighthouse could not run ($device)"
+        echo "$path: Lighthouse report missing category scores ($device)"
         status=1
         continue
       fi
@@ -101,7 +107,7 @@ pages)
       status=1
     fi
   done <"$list"
-  echo "Lighthouse reports: $out"
+  echo "Lighthouse reports: $out/reports"
   ;;
 links)
   need npx
@@ -115,7 +121,14 @@ headers)
     *) echo "headers needs the live https:// url, not: $url" >&2; exit 2 ;;
   esac
   headers=$(curl -sIL "$url/" | tr -d '\r' | awk '/^HTTP\//{block=""} {block=block $0 "\n"} END{printf "%s", block}')
-  for header in strict-transport-security 'x-content-type-options: *nosniff' referrer-policy \
+  # Require an active HSTS policy with positive max-age (> 0).
+  hsts_line=$(printf '%s\n' "$headers" | grep -iE '^strict-transport-security:' | head -n 1 || true)
+  hsts_age=$(printf '%s\n' "$hsts_line" | grep -oiE 'max-age=[0-9]+' | head -n 1 | cut -d= -f2 || true)
+  if [ -z "$hsts_age" ] || [ "$hsts_age" -le 0 ]; then
+    echo "missing or inactive: strict-transport-security (positive max-age required)"
+    status=1
+  fi
+  for header in 'x-content-type-options: *nosniff' referrer-policy \
     permissions-policy x-frame-options 'content-security-policy:.*frame-ancestors'; do
     printf '%s\n' "$headers" | grep -qiE "^$header" || {
       echo "missing: $header"
