@@ -23,6 +23,7 @@ Execute only the branches that match the requested update, then verify every tou
 1. **Update SSOT first (`kleinbem-site`)** in a dedicated `just jj::ws-new kleinbem-site <name>` workspace:
    - Edit `site.ts`, `links.ts`, `experience.ts`, `services.ts`, or add a post under `src/lib/blog/posts/<slug>.md`.
    - Verify with `npm run test:scripts && npm run check && npm run build`.
+   - After layout, stylesheet, `<head>`, or metadata edits, run the built-site and CSS token checks from `/web-audit` (`~/.agents/skills/web-audit/SKILL.md` or `../web-audit/SKILL.md` inside the plugin).
    - Open a PR (`--label cr-review` when touching `.github/`), resolve review threads, and merge.
 2. **Rebuild and sync local CVs** once `experience.ts` or `site.ts` changes:
    - Run `npm run build:cv -- --sync-gdrive` inside `kleinbem-site` (overlays `~/.config/kleinbem/private_contact.json` and writes 2-page PDFs + ATS DOCX/TXT to Google Drive).

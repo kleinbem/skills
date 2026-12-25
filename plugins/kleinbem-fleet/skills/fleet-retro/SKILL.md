@@ -32,7 +32,16 @@ Prefer deterministic enforcement over prose:
 | Domain term drift across DB / API / UI / prompts | Repo `GLOSSARY.md` | Canonical term + where it maps |
 | Fleet-wide workflow or upstream repo pattern | `kleinbem/skills` (`plugins/*/skills/*/SKILL.md`) | Update existing skill; keep it concise |
 
-## 3. Keep edits tight
+## 3. Prune & graduate sediment
+
+- Check for stale file paths and dead gotchas in repo docs:
+  ```bash
+  ~/.agents/skills/fleet-retro/scripts/check-doc-paths.sh AGENTS.md
+  ```
+- Delete gotchas or rules that no longer hold: wrong instructions cost more than missing ones.
+- When the same prose rule in `AGENTS.md` or a skill has fired twice, graduate it into a CI check, lint rule, or script and cut the prose to one line naming the check.
+
+## 4. Keep edits tight
 
 - Propose the exact diffs before applying unless asked to land them directly.
 - Never add debugging stories, dates, or "was X, now Y" history to code comments.

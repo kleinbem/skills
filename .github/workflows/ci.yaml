@@ -22,5 +22,7 @@ jobs:
         run: |
           python3 -c 'import yaml' 2>/dev/null || pip install --quiet pyyaml
           python3 scripts/check-skills.py
+      - name: Skill script tests
+        run: python3 scripts/test-scripts.py
       - name: Marketplace and plugins
         run: npx --yes @anthropic-ai/claude-code@2.1.303 plugin validate .

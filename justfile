@@ -7,7 +7,7 @@ default:
 refresh-skills scope="":
     scripts/refresh-skills.sh {{ quote(scope) }}
 
-# What CI runs: skill structure, then the marketplace and every plugin
+# What CI runs: skill structure, script tests, then the marketplace and every plugin
 check:
-    nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages (p: [p.pyyaml])' -c python3 scripts/check-skills.py
+    nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages (p: [p.pyyaml])' -c bash -c 'python3 scripts/check-skills.py && python3 scripts/test-scripts.py'
     claude plugin validate .
