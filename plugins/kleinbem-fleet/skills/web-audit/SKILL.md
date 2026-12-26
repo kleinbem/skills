@@ -32,7 +32,28 @@ Compare touched UI against the nearest existing component of the same kind:
 - **Waiting & errors:** avoid spinners for sub-second actions; state what could
   not be done and why on error.
 
-## 2. Built site audit (SEO, speed, a11y, links, headers)
+## 2. Headless visual & WCAG AA contrast audit
+
+Static CSS scans miss rendered contrast, Tailwind preflight modal centering,
+heading skips, and dark/light theme regressions. Start the built app locally
+(or dev/preview server) and run:
+```bash
+~/.agents/skills/web-audit/scripts/visual-audit.mjs \
+  --url http://127.0.0.1:4173 \
+  --routes /,/about \
+  --themes dark,light \
+  --out /tmp/visual-audit
+```
+- Uses Node's built-in CDP client over Chromium with an isolated temporary
+  profile (zero npm dependencies).
+- Checks WCAG 2.1 AA contrast ratios (4.5:1 normal, 3.0:1 large) with
+  alpha-composited ancestor backgrounds, pinned `<dialog open>` modals,
+  heading skips (`h2 -> h4`), missing/duplicate `<h1>`, `<title>`/`<html lang>`,
+  horizontal overflow, orphaned inputs, nameless controls, and console errors.
+- Pass `--json` for machine-readable output or `--out <dir>` to capture PNG
+  screenshots for visual review in both themes.
+
+## 3. Built site audit (SEO, speed, a11y, links, headers)
 
 Build the static site and serve the build locally in the background (stop the
 server when done), then run:
@@ -52,7 +73,7 @@ server when done), then run:
   referrer/permissions policies, framing protection, and `http://` → `https://`
   redirect).
 
-## 3. Quick manual checks
+## 4. Quick manual checks
 
 Automated tools catch roughly a third of UX/a11y regressions. Spot-check:
 - **Keyboard only:** reachable focus order, visible focus rings, Escape closes

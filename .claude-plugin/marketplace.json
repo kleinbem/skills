@@ -43,7 +43,7 @@
     {
       "name": "kleinbem-fleet",
       "source": "./plugins/kleinbem-fleet",
-      "description": "The kleinbem fleet: kleinbem-fleet (orientation), jj-workflow (jj in the fleet), agent-ops (running builds, CI and waits), fleet-retro (post-PR/session learnings), arch-review (deep-module & domain review), steward-findings (triaging & fixing coderabbit-steward findings), brand-sync (public brand & site SSOT), web-audit (UI consistency & built-site audit)"
+      "description": "The kleinbem fleet: kleinbem-fleet (orientation), jj-workflow (jj in the fleet), agent-ops (running builds, CI and waits), fleet-retro (post-PR/session learnings), arch-review (deep-module & domain review), fleet-housekeeping (pre-PR short pass & weekly read-only full pass), unattended-work (scheduled issue-to-PR loop), fleet-release (signed versioned releases), steward-findings (triaging & fixing coderabbit-steward findings), brand-sync (public brand & site SSOT), web-audit (UI consistency, headless contrast & built-site audit)"
     },
     {
       "name": "matepad-pro",
