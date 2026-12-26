@@ -79,10 +79,13 @@ Agent skills from the kleinbem workspace, as a Claude Code plugin marketplace.
 | `kleinbem-fleet` | `agent-ops` | Long-running work: watching builds and CI, polling without rate limits or YubiKey popups, waiting productively |
 | `kleinbem-fleet` | `jj-workflow` | jj in the fleet: workspaces for concurrent agents, pushing, bookmarks, rebasing PRs with bot commits, signing |
 | `kleinbem-fleet` | `fleet-retro` | Manual (`/fleet-retro`). Post-session or post-PR retrospective: route corrections and CodeRabbit catches into AGENTS.md, ADRs, glossary, skills, or checks |
-| `kleinbem-fleet` | `arch-review` | Manual (`/arch-review`). Strategic architecture and domain-alignment review: glossary/ADRs, hotspot scan for deep modules, boundary tests, merge-danger triage |
+| `kleinbem-fleet` | `arch-review` | Manual (`/arch-review`). Strategic architecture and domain-alignment review: glossary/ADRs, hotspot scan for deep modules, architecture symbol/Mermaid checks, boundary tests, merge-danger triage |
+| `kleinbem-fleet` | `fleet-housekeeping` | Pre-PR 9-question short pass and weekly read-only full pass that scouts the whole repo and files bounded `housekeeping` issues (adapted from ArjanCodes/agent-baseline, MIT) |
+| `kleinbem-fleet` | `unattended-work` | Scheduled issue-to-PR workflow: picks collaborator-authored issues via `pick-issue.sh`, builds in isolated `jj` workspaces, gates diffs via `classify-diff.sh`, and auto-merges or queues drafts |
+| `kleinbem-fleet` | `fleet-release` | Manual (`/fleet-release`). Deterministic signed-tag release workflow (`prs`, `CHANGELOG.md` notes, `tag` with optional moving major tag, workflow/release verification, and `undo`) |
 | `kleinbem-fleet` | `steward-findings` | Triaging and fixing CodeRabbit proactive review findings from `coderabbit-steward` via its Bearer API and rolling `cr-findings` issues |
 | `kleinbem-fleet` | `brand-sync` | Coordinating Martin's public brand, 2026 CV, website/blog SSOT, API profile sync, and cross-platform launch copy |
-| `kleinbem-fleet` | `web-audit` | Manual (`/web-audit`). Frontend UI token drift, SEO/OG tags, Lighthouse/pa11y, broken links, and security header checks (adapted from ArjanCodes/agent-baseline, MIT) |
+| `kleinbem-fleet` | `web-audit` | Manual (`/web-audit`). Frontend UI token drift, headless Chromium WCAG AA contrast & visual checks, SEO/OG tags, Lighthouse/pa11y, broken links, and security headers (adapted from ArjanCodes/agent-baseline, MIT) |
 | `matepad-pro` | `matepad-pro` | Operations, diagnostics, headless APK management, and reverse tunnels for Huawei MatePad Pro |
 | `rust` | `rust-best-practices` | Idiomatic, robust, maintainable Rust (ownership, API design, error handling, two-tier Clippy lints; adapted from morganlinton/BeautifulRust) |
 | `rust` | `rust-review` | Prioritized Rust code review (soundness/UB, error handling, API design, idiom) with concrete fixes |

@@ -22,8 +22,9 @@ Run the read-only scout scripts from the repo root before reading random files:
 ```bash
 ~/.agents/skills/arch-review/scripts/code-metrics.py all
 ~/.agents/skills/arch-review/scripts/upkeep-scout.sh
+~/.agents/skills/arch-review/scripts/check-arch-names.py docs/architecture.md
 ```
-Use subcommands (`hotspots`, `coupling`, `indentation`, `without-tests`, `--top N`, `--json`, or a subdirectory argument) to zoom in. Add `.code-metricsignore` (gitignore syntax) when generated files or docs dominate the output.
+Use subcommands (`hotspots`, `coupling`, `indentation`, `without-tests`, `--top N`, `--json`, or a subdirectory argument) to zoom in. Add `.code-metricsignore` (gitignore syntax) when generated files or docs dominate the output. When `docs/architecture.md` exists, `check-arch-names.py` verifies its backticked paths, CamelCase/snake_case symbol names, and Mermaid diagram syntax (add `.arch-namesignore` for intentional external/runtime names).
 
 Inspect high-churn and tightly coupled modules for four smells:
 1. **Shallow / pass-through modules:** wrappers that add indirection without hiding complexity.

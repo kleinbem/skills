@@ -20,6 +20,10 @@ UPKEEP = FLEET / "arch-review/scripts/upkeep-scout.sh"
 CHECK_DOC_PATHS = FLEET / "fleet-retro/scripts/check-doc-paths.sh"
 UI_VALUES = FLEET / "web-audit/scripts/ui-values.sh"
 SEO_CHECK = FLEET / "web-audit/scripts/seo-check.mjs"
+VISUAL_AUDIT = FLEET / "web-audit/scripts/visual-audit.mjs"
+CHECK_ARCH_NAMES = FLEET / "arch-review/scripts/check-arch-names.py"
+PICK_ISSUE = FLEET / "unattended-work/scripts/pick-issue.sh"
+RELEASE_SH = FLEET / "fleet-release/scripts/release.sh"
 
 
 def run(
@@ -325,6 +329,206 @@ class WebAuditTests(unittest.TestCase):
             self.assertEqual(bad.returncode, 1, bad.stdout + bad.stderr)
             self.assertIn("same title as index.html", bad.stdout)
             self.assertIn("description is 0 characters", bad.stdout)
+
+    def test_visual_audit_self_test_and_cli_validation(self) -> None:
+        if not shutil.which("node"):
+            self.skipTest("node not installed")
+        with tempfile.TemporaryDirectory() as td:
+            ok = run([str(VISUAL_AUDIT), "--self-test"], cwd=Path(td), check=False)
+            self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+            self.assertIn("visual-audit self-test: OK", ok.stdout)
+
+            bad = run([str(VISUAL_AUDIT), "--themes", "sepia"], cwd=Path(td), check=False)
+            self.assertEqual(bad.returncode, 2)
+
+
+class ArchNamesTests(unittest.TestCase):
+    def test_paths_symbols_ignores_and_mermaid_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            init_git_repo(repo)
+            (repo / "src").mkdir()
+            (repo / "src/worker.rs").write_text(
+                "pub struct WorkerCoordinator;\npub fn start_worker() {}\n",
+                encoding="utf-8",
+            )
+            (repo / "docs").mkdir()
+            (repo / "docs/architecture.md").write_text(
+                "# Arch\n\n"
+                "```mermaid\n"
+                'flowchart LR\n  A["Worker (isolated)"] --> B["Server"]\n'
+                "```\n\n"
+                "Uses `WorkerCoordinator`, `start_worker()`, `src/worker.rs`, and `IgnoredType`.\n",
+                encoding="utf-8",
+            )
+            (repo / ".arch-namesignore").write_text("IgnoredType\n", encoding="utf-8")
+            run(["git", "add", "."], cwd=repo)
+            run(["git", "commit", "-m", "arch"], cwd=repo)
+
+            ok = run([str(CHECK_ARCH_NAMES), "docs/architecture.md"], cwd=repo, check=False)
+            self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+
+            (repo / "docs/architecture.md").write_text(
+                "# Arch\n\n"
+                "```mermaid\n"
+                "flowchart LR\n  A[Unquoted (bad)] --> B[Line<br>break]\n"
+                "```\n\n"
+                "Stale `src/gone.rs` and `MissingCoordinator`.\n",
+                encoding="utf-8",
+            )
+            bad = run([str(CHECK_ARCH_NAMES), "docs/architecture.md"], cwd=repo, check=False)
+            self.assertEqual(bad.returncode, 1, bad.stdout + bad.stderr)
+            self.assertIn("missing path `src/gone.rs`", bad.stdout)
+            self.assertIn("missing symbol `MissingCoordinator`", bad.stdout)
+            self.assertIn("unquoted parentheses", bad.stdout)
+            self.assertIn("HTML tag", bad.stdout)
+
+
+class PickIssueAndReleaseTests(unittest.TestCase):
+    def test_pick_issue_filters_collaborators_labels_and_taken_prs(self) -> None:
+        if not shutil.which("jq"):
+            self.skipTest("jq not installed")
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            bin_dir = base / "bin"
+            bin_dir.mkdir()
+            fake_gh = bin_dir / "gh"
+            fake_gh.write_text(
+                """#!/usr/bin/env bash
+set -euo pipefail
+case "$1" in
+  search)
+    echo '[]'
+    ;;
+  pr)
+    echo '[{"closingIssuesReferences":[{"number":2}],"title":"wip","body":"Fixes #3"}]'
+    ;;
+  api)
+    cat <<'JSON'
+[
+  {"number":1,"title":"Good issue","author_association":"OWNER","assignees":[],"labels":[{"name":"housekeeping"}],"html_url":"https://github.com/o/r/issues/1"},
+  {"number":2,"title":"Linked PR","author_association":"OWNER","assignees":[],"labels":[],"html_url":"https://github.com/o/r/issues/2"},
+  {"number":3,"title":"Keyword PR","author_association":"MEMBER","assignees":[],"labels":[],"html_url":"https://github.com/o/r/issues/3"},
+  {"number":4,"title":"External user","author_association":"NONE","assignees":[],"labels":[],"html_url":"https://github.com/o/r/issues/4"},
+  {"number":5,"title":"Assigned","author_association":"OWNER","assignees":[{"login":"m"}],"labels":[],"html_url":"https://github.com/o/r/issues/5"},
+  {"number":6,"title":"Too big","author_association":"OWNER","assignees":[],"labels":[{"name":"too-big"}],"html_url":"https://github.com/o/r/issues/6"},
+  {"number":7,"title":"Is a PR","author_association":"OWNER","assignees":[],"labels":[],"pull_request":{},"html_url":"https://github.com/o/r/pull/7"},
+  {"number":8,"title":"Automerge task","author_association":"COLLABORATOR","assignees":[],"labels":[{"name":"automerge"}],"html_url":"https://github.com/o/r/issues/8"}
+]
+JSON
+    ;;
+esac
+""",
+                encoding="utf-8",
+            )
+            fake_gh.chmod(0o755)
+            env = {"PATH": f"{bin_dir}:{os.environ['PATH']}"}
+            res = run(
+                [str(PICK_ISSUE), "--repo", "kleinbem/demo", "--json"],
+                cwd=base,
+                env=env,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            payload = json.loads(res.stdout)
+            self.assertFalse(payload["queue_full"])
+            self.assertEqual([i["number"] for i in payload["issues"]], [1, 8])
+            self.assertTrue(payload["issues"][1]["automerge"])
+
+            filtered = run(
+                [str(PICK_ISSUE), "--repo", "kleinbem/demo", "--label", "housekeeping", "--json"],
+                cwd=base,
+                env=env,
+                check=False,
+            )
+            self.assertEqual(filtered.returncode, 0, filtered.stdout + filtered.stderr)
+            self.assertEqual([i["number"] for i in json.loads(filtered.stdout)["issues"]], [1])
+
+    def test_release_validation_and_unsigned_tag_flow(self) -> None:
+        if not shutil.which("jq"):
+            self.skipTest("jq not installed")
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            origin = base / "origin.git"
+            repo = base / "repo"
+            bin_dir = base / "bin"
+            bin_dir.mkdir()
+            fake_gh = bin_dir / "gh"
+            fake_gh.write_text(
+                """#!/usr/bin/env bash
+set -euo pipefail
+case "$1" in
+  run)
+    if [ "$2" = "list" ]; then echo ""; else exit 0; fi
+    ;;
+  pr)
+    echo '[]'
+    ;;
+  release)
+    exit 1
+    ;;
+  auth)
+    exit 0
+    ;;
+esac
+""",
+                encoding="utf-8",
+            )
+            fake_gh.chmod(0o755)
+
+            run(["git", "init", "--bare", "-b", "main", str(origin)], cwd=base)
+            repo.mkdir()
+            init_git_repo(repo)
+            run(["git", "remote", "add", "origin", str(origin)], cwd=repo)
+            (repo / "CHANGELOG.md").write_text(
+                "# Changelog\n\n## 1.2.0 — 2026-12-26\n\n- **Feature:** demo\n",
+                encoding="utf-8",
+            )
+            run(["git", "add", "."], cwd=repo)
+            run(["git", "commit", "-m", "changelog"], cwd=repo)
+            run(["git", "push", "-u", "origin", "main"], cwd=repo)
+
+            env = {
+                "PATH": f"{bin_dir}:{os.environ['PATH']}",
+                "RELEASE_WAIT": "0",
+                "RELEASE_UNSIGNED": "1",
+            }
+            bad_ver = run(
+                [str(RELEASE_SH), "tag", "v1.2.0", "--repo", "kleinbem/demo"],
+                cwd=repo,
+                env=env,
+                check=False,
+            )
+            self.assertEqual(bad_ver.returncode, 2)
+
+            bad_major = run(
+                [str(RELEASE_SH), "tag", "1.2.0", "--major-tag", "v2", "--repo", "kleinbem/demo"],
+                cwd=repo,
+                env=env,
+                check=False,
+            )
+            self.assertEqual(bad_major.returncode, 2)
+
+            ok = run(
+                [str(RELEASE_SH), "tag", "1.2.0", "--major-tag", "v1", "--repo", "kleinbem/demo"],
+                cwd=repo,
+                env=env,
+                check=False,
+            )
+            self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+            tags = run(["git", "tag", "-l"], cwd=origin).stdout.splitlines()
+            self.assertIn("v1.2.0", tags)
+            self.assertIn("v1", tags)
+
+            undo = run(
+                [str(RELEASE_SH), "undo", "1.2.0", "--repo", "kleinbem/demo"],
+                cwd=repo,
+                env=env,
+                check=False,
+            )
+            self.assertEqual(undo.returncode, 0, undo.stdout + undo.stderr)
+            tags_after = run(["git", "tag", "-l"], cwd=origin).stdout.splitlines()
+            self.assertNotIn("v1.2.0", tags_after)
 
 
 if __name__ == "__main__":
