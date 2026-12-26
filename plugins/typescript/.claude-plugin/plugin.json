@@ -1,0 +1,7 @@
+{
+  "name": "typescript",
+  "description": "Idiomatic TypeScript skills: typescript-best-practices (strict typing, wire-contract verification, data modeling, async/error handling, React & TanStack Query lifecycles, testing, and two-tier ESLint/Biome + tsc configs)",
+  "author": {
+    "name": "Martin Kleinberger"
+  }
+}
