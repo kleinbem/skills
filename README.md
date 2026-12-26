@@ -91,6 +91,7 @@ Agent skills from the kleinbem workspace, as a Claude Code plugin marketplace.
 | `rust` | `rust-review` | Prioritized Rust code review (soundness/UB, error handling, API design, idiom) with concrete fixes |
 | `rust` | `rust-port` | Porting C, C++, Python, Go, or JS/TS to idiomatic Rust with matching behavior and ported tests |
 | `python` | `python-best-practices` | Idiomatic, robust, maintainable Python (typing, data modeling, error handling, async concurrency, packaging, testing, and two-tier Ruff + pyright/mypy lints) |
+| `typescript` | `typescript-best-practices` | Idiomatic, robust, maintainable TypeScript (strict typing, wire-contract verification, async/error handling, React & TanStack Query lifecycles, Vitest/Playwright, and two-tier ESLint/Biome + tsc configs) |
 
 Contribution skills have three layers: `upstream-contributing` (always loaded) routes to the
 organization skill (`<org>-org`) and the repository skill (`<repo>-contributing`). Those two are
