@@ -113,14 +113,22 @@ detect_repo() {
   fi
 }
 
+changelog_path() {
+  local repo_root
+  repo_root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  printf '%s/CHANGELOG.md\n' "$repo_root"
+}
+
 check_changelog_header() {
   local ver=$1
-  [ -f CHANGELOG.md ] || {
-    echo "CHANGELOG.md not found (pass --no-changelog if this repo does not maintain one)." >&2
+  local changelog
+  changelog=$(changelog_path)
+  [ -f "$changelog" ] || {
+    echo "CHANGELOG.md not found at $changelog (pass --no-changelog if this repo does not maintain one)." >&2
     exit 1
   }
   local top escaped
-  top=$(grep -m 1 '^## ' CHANGELOG.md || true)
+  top=$(grep -m 1 '^## ' "$changelog" || true)
   escaped=$(printf '%s' "$ver" | sed 's/\./\\./g')
   if ! printf '%s\n' "$top" | grep -qE "^## (v)?${escaped}( — | - | \()([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{1,2} [A-Z][a-z]+ [0-9]{4})\)?$"; then
     echo "Top section of CHANGELOG.md must start with \"## $ver — YYYY-MM-DD\" (or \"## $ver — DD Month YYYY\"), got: ${top:-<none>}" >&2
@@ -159,12 +167,13 @@ ready() {
     echo "No CI run found on $base at ${head_sha:0:8}; checking latest run on $base." >&2
     runs=$(gh run list -R "$repo" --branch "$base" --limit 1 --json databaseId --jq '.[].databaseId')
   fi
-  for run in $runs; do
+  while IFS= read -r run; do
+    [ -n "$run" ] || continue
     gh run watch "$run" -R "$repo" --exit-status >/dev/null || {
       echo "CI run $run on $base failed: fix before releasing." >&2
       exit 1
     }
-  done
+  done <<< "$runs"
 }
 
 command -v git >/dev/null 2>&1 || { echo "git is required." >&2; exit 2; }
@@ -231,8 +240,7 @@ case "$cmd" in
       max_tries=${RELEASE_WAIT:-30}
       run=""
       until run=$(gh run list -R "$repo" --workflow "$workflow" --limit 5 --json databaseId,headSha,createdAt \
-        --jq ".[] | select(.headSha == \"$sha\" and (.createdAt | fromdateiso8601) >= $pushed) | .databaseId" |
-        head -n 1) && [ -n "$run" ] || [ "$tries" -ge "$max_tries" ]; do
+        --jq "first(.[] | select(.headSha == \"$sha\" and (.createdAt | fromdateiso8601) >= $pushed) | .databaseId) // empty") && [ -n "$run" ] || [ "$tries" -ge "$max_tries" ]; do
         sleep 2
         tries=$((tries + 1))
       done
@@ -246,7 +254,8 @@ case "$cmd" in
         exit 1
       fi
       if [ "$require_changelog" -eq 1 ]; then
-        first=$(sed -n '/^## /,$p' CHANGELOG.md | sed -n '2,$p' | grep -m 1 -v '^[[:space:]]*$' || true)
+        changelog=$(changelog_path)
+        first=$(sed -n '/^## /,$p' "$changelog" | sed -n '2,$p' | grep -m 1 -v '^[[:space:]]*$' || true)
         if [ -n "$first" ] && ! gh release view "v$version" -R "$repo" --json body --jq .body | grep -qF -- "$first"; then
           echo "Release v$version body does not contain changelog entry: $first" >&2
           exit 1

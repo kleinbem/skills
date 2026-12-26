@@ -383,6 +383,10 @@ class ArchNamesTests(unittest.TestCase):
             self.assertIn("unquoted parentheses", bad.stdout)
             self.assertIn("HTML tag", bad.stdout)
 
+            # Relative path escaping repo root must fail with exit 2.
+            esc = run([str(CHECK_ARCH_NAMES), "../outside.md"], cwd=repo, check=False)
+            self.assertEqual(esc.returncode, 2)
+
 
 class PickIssueAndReleaseTests(unittest.TestCase):
     def test_pick_issue_filters_collaborators_labels_and_taken_prs(self) -> None:

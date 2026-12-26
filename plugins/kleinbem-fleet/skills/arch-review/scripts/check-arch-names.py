@@ -58,45 +58,47 @@ MAX_SCAN_BYTES = 1_000_000
 
 def detect_repo_root_and_files(cwd: Path) -> tuple[Path, list[str]]:
     """Return `(repo_root, tracked_posix_paths)` via jj or git."""
-    jj_root = subprocess.run(
-        ["jj", "--no-pager", "root"],
-        cwd=cwd,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if jj_root.returncode == 0 and jj_root.stdout.strip():
-        root = Path(jj_root.stdout.strip())
-        fl = subprocess.run(
-            ["jj", "--no-pager", "file", "list"],
-            cwd=root,
+    if shutil.which("jj"):
+        jj_root = subprocess.run(
+            ["jj", "--no-pager", "root"],
+            cwd=cwd,
             capture_output=True,
             text=True,
             check=False,
         )
-        if fl.returncode != 0:
-            raise RuntimeError(f"jj file list failed: {fl.stderr.strip()}")
-        return root, [line for line in fl.stdout.splitlines() if line]
+        if jj_root.returncode == 0 and jj_root.stdout.strip():
+            root = Path(jj_root.stdout.strip())
+            fl = subprocess.run(
+                ["jj", "--no-pager", "file", "list"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if fl.returncode != 0:
+                raise RuntimeError(f"jj file list failed: {fl.stderr.strip()}")
+            return root, [line for line in fl.stdout.splitlines() if line]
 
-    git_root = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
-        cwd=cwd,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if git_root.returncode == 0 and git_root.stdout.strip():
-        root = Path(git_root.stdout.strip())
-        fl = subprocess.run(
-            ["git", "ls-files", "-z"],
-            cwd=root,
+    if shutil.which("git"):
+        git_root = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            cwd=cwd,
             capture_output=True,
+            text=True,
             check=False,
         )
-        if fl.returncode != 0:
-            raise RuntimeError("git ls-files failed")
-        raw = fl.stdout.decode("utf-8", errors="surrogateescape")
-        return root, [entry for entry in raw.split("\0") if entry]
+        if git_root.returncode == 0 and git_root.stdout.strip():
+            root = Path(git_root.stdout.strip())
+            fl = subprocess.run(
+                ["git", "ls-files", "-z"],
+                cwd=root,
+                capture_output=True,
+                check=False,
+            )
+            if fl.returncode != 0:
+                raise RuntimeError("git ls-files failed")
+            raw = fl.stdout.decode("utf-8", errors="surrogateescape")
+            return root, [entry for entry in raw.split("\0") if entry]
 
     raise RuntimeError("Not inside a jj or git repository.")
 
@@ -334,14 +336,12 @@ def main(argv: list[str]) -> int:
         return 2
 
     doc_path = Path(args.doc)
-    if doc_path.is_absolute():
-        try:
-            doc_rel = doc_path.resolve().relative_to(root.resolve()).as_posix()
-        except ValueError:
-            print(f"Document is outside repo root: {args.doc}", file=sys.stderr)
-            return 2
-    else:
-        doc_rel = posixpath.normpath(args.doc)
+    resolved_doc = (doc_path if doc_path.is_absolute() else root / doc_path).resolve()
+    try:
+        doc_rel = resolved_doc.relative_to(root.resolve()).as_posix()
+    except ValueError:
+        print(f"Document is outside repo root: {args.doc}", file=sys.stderr)
+        return 2
 
     if not (root / doc_rel).is_file():
         print(f"Document not found: {doc_rel}", file=sys.stderr)
