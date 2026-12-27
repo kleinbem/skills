@@ -66,18 +66,18 @@ Read the issue, its comments, and the code it touches:
    `nix flake check`, etc.) and the `fleet-housekeeping` short pass.
 4. Commit, push with the `jj-workflow` oauth-free helper, and immediately run
    `jj --no-pager new`.
-5. Run the deterministic diff gate:
+5. Run the deterministic diff gate AND check any `## Protected paths` / `## Security and review boundaries` section in the target repo's `AGENTS.md`:
    ```bash
    ~/.agents/skills/steward-findings/scripts/classify-diff.sh --repo <owner/repo>
    ```
-   - **Exit `0` (small safe diff, <=150 non-test lines, no protected/sensitive
-     paths, no non-test deletions, not a high-blast-radius repo):**
+   - **Exit `0` (and no path listed under the repo's `AGENTS.md` protected paths):**
      Open ready PR with `Closes #<N>` and marker
      `Unattended: auto-merge eligible`, add `--label cr-review` on public
-     repos, wait for review/checks with `pr-wait`, resolve verified threads,
-     and arm `gh pr merge --auto --squash`.
-   - **Exit `1` (exceeds size limit, protected/sensitive path, non-test delete,
-     or high-blast-radius repo):**
+     repos, wait for CI + `fleet-lint` + Revue review with `pr-wait`, fix and
+     resolve every verified review thread (0 unresolved), and arm
+     `gh pr merge --auto --squash`.
+   - **Exit `1` (exceeds size limit, protected/sensitive path in `classify-diff.sh`
+     or repo `AGENTS.md`, non-test delete, or high-blast-radius repo):**
      Open as `--draft` without auto-merge, include marker
      `Unattended: needs review (<reasons>)`, and leave for Martin.
      *Exception:* an issue carrying Martin's `automerge` label waives the line
