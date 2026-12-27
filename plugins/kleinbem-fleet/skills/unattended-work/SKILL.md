@@ -76,8 +76,9 @@ Read the issue, its comments, and the code it touches:
      repos, wait for CI + `fleet-lint` + Revue review with `pr-wait`, fix and
      resolve every verified review thread (0 unresolved), and arm
      `gh pr merge --auto --squash`.
-   - **Exit `1` (exceeds size limit, protected/sensitive path in `classify-diff.sh`
-     or repo `AGENTS.md`, non-test delete, or high-blast-radius repo):**
+   - **Exit `1`, or touches any path under the repo's `AGENTS.md` protected paths
+     (exceeds size limit, protected/sensitive path, non-test delete, or
+     high-blast-radius repo):**
      Open as `--draft` without auto-merge, include marker
      `Unattended: needs review (<reasons>)`, and leave for Martin.
      *Exception:* an issue carrying Martin's `automerge` label waives the line
