@@ -93,7 +93,7 @@ test_re='(^|/)(tests|__tests__|__snapshots__)/|(^|/)(test|spec)/.*\.'"$code_ext"
 uncounted_re="${lockfile_re}|${test_re}"
 
 protected_path_re='^(\.github/|\.claude/|\.agents/|plugins/[^/]+/skills/|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$|flake\.nix$)|\.(tf|tfvars)$'
-sensitive_path_re='(^|/)(sops|secrets?|auth|oauth|rbac|acl|firewall|nftables|iptables|tls|pki|certs?|ssh|wireguard|netbird)([./_-]|$)'
+sensitive_path_re='(^|/)(sops|secrets?|auth|oauth|rbac|acl|firewall|nftables|iptables|tls|pki|certs?|ssh|wireguard|netbird)([./_-]|$)|(^|/)(inventory\.nix|clevis-initrd\.nix|zero-trust\.nix|persistence\.nix)$'
 high_blast_repo_re='(^|/)(nix-config|nix-presets|github-config|kleinbem-secrets|openwrt-config)$'
 
 diff_file=$(mktemp)
