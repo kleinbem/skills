@@ -571,8 +571,20 @@ async function main() {
     process.exitCode = 2;
   } finally {
     if (cdp) cdp.close();
-    chrome.kill('SIGTERM');
-    fs.rmSync(userDataDir, { recursive: true, force: true });
+    if (chrome.exitCode === null && !chrome.killed) {
+      const exited = new Promise((resolve) => chrome.once('close', resolve));
+      chrome.kill('SIGTERM');
+      const timer = setTimeout(() => {
+        if (chrome.exitCode === null) chrome.kill('SIGKILL');
+      }, 2000);
+      await exited;
+      clearTimeout(timer);
+    }
+    try {
+      fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    } catch {
+      // Best-effort cleanup if Chromium left a transient lockfile on teardown.
+    }
   }
 }
 
