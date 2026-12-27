@@ -24,13 +24,13 @@ _SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-from code_metrics_lib.analyze import (
+from code_metrics_lib.analyze import (  # noqa: E402
     compute_coupling,
     compute_hotspots,
     compute_indentation,
     compute_without_tests,
 )
-from code_metrics_lib.vcs import (
+from code_metrics_lib.vcs import (  # noqa: E402
     CouplingRow,
     HotspotRow,
     IndentationRow,
