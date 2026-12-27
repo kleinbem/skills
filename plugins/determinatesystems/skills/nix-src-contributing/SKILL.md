@@ -224,29 +224,27 @@ same-repo PRs) and the public org members.
 
 ## 8. Our setup and current threads
 
-- No fork, no clone, no earlier issue or PR from `kleinbem` in the org (2026-12-22). For a PR:
-  clone to `~/Develop/github.com/DeterminateSystems/nix-src` with jj, `origin` upstream, `fork` =
+- No fork, no clone, no PR from `kleinbem` in the org (2026-12-27). For a PR: clone to
+  `~/Develop/github.com/DeterminateSystems/nix-src` with jj, `origin` upstream, `fork` =
   `kleinbem/nix-src` (the name is free).
 - Fleet hosts run upstream Nix 2.35.6 from nixpkgs. Only CI runs Determinate Nix: kleinbem/actions
   `nix-setup` installs it with `DeterminateSystems/determinate-nix-action`, pinned to v3.24.5.
-- **First contact, planned bug report (drafted, not filed; Martin files it):**
-  `nix flake archive --dry-run` fails for every flake reference with
-  `error: cannot compute store path for unlocked input '…'`. First seen in kleinbem/nix-config's
-  sync-docs workflow (3.24.1). Tracked in kleinbem-dev/nix-surveyor#15; the workaround is
-  `store_path()` and `lock_tree()` in nix-surveyor's `revdeps.py`.
-- Reproduced 2026-12-22 on v3.25.0, installed by the installer script on a GitHub runner
-  (`run.yml` in kleinbem/mesh-llm-ci, runs 51062619772 and 51063219321): a three-line flake in a
-  fresh git repo, also dirty, shallow, `path:`, with one input and `github:NixOS/templates`;
-  `lazy-trees` true or false; still after a non-dry-run `nix flake archive`. Upstream 2.35.6,
-  2.36.1 and 2.37pre print the path on the same runner and repo. The dry-run branch of
-  `CmdFlakeArchive::run` calls `computeStorePath`, and the root's locked ref has no `narHash`
-  here (read from the source, not debugged).
-- **Rerun on v3.26.0 before filing** (released 2026-12-23; staff's first answer is "update").
-  Its release notes don't mention the bug, and the dry-run branch still calls `computeStorePath`
-  on `main` (9681808); no issue for it in nix-src on 2026-12-25.
-- Searches on 2026-12-22 in nix-src and NixOS/nix for the error text, "flake archive" and
-  "unlocked input" found no duplicate. Hits that are not duplicates: #354 (merged, provenance for
-  unlocked inputs), #98 (merged, input caching in dry-run mode), #579 (open PR, sparse lock files).
+- **#879 (open, filed 2026-12-26, no staff answer by 2026-12-27):**
+  `nix flake archive --dry-run` fails with
+  `error: cannot compute store path for unlocked input '…'`. The issue text covers local git
+  checkouts; our comment of 2026-12-27 adds that `path:` and remote references fail too. First
+  seen in kleinbem/nix-config's sync-docs workflow (3.24.1). The workaround is `store_path()` and
+  `lock_tree()` in nix-surveyor's `revdeps.py`, which links #879: drop it once a release has the
+  fix (it can land without a comment, section 7).
+- Reproduced on v3.25.0 (2026-12-22) and v3.26.0 (2026-12-26), installed by the installer script
+  on a GitHub runner (`run.yml` in kleinbem/mesh-llm-ci, runs 51062619772, 51063219321 and
+  52025941744): a three-line flake in a fresh git repo, also shallow, `path:` and
+  `github:NixOS/templates`; `lazy-trees` true or false; still after a non-dry-run
+  `nix flake archive`. Upstream 2.35.6, 2.36.1 and 2.37pre print the path on the same runner and
+  repo. The dry-run branch of `CmdFlakeArchive::run` calls `computeStorePath`, and the root's
+  locked ref has no `narHash` here (read from the source, not debugged).
+- Related, not duplicates: #354 (merged, provenance for unlocked inputs), #98 (merged, input
+  caching in dry-run mode), #579 (open PR, sparse lock files). Nothing in NixOS/nix (2026-12-26).
 
 ## Review checklist
 
