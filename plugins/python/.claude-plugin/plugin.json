@@ -1,6 +1,6 @@
 {
   "name": "python",
-  "description": "Idiomatic Python skills: python-best-practices (typing, data modeling, error handling, async concurrency, packaging, testing, and two-tier Ruff + pyright/mypy lints)",
+  "description": "Idiomatic Python skills: python-best-practices (typing, data modeling, error handling, async concurrency, packaging, testing, and two-tier Ruff + pyright/mypy lints) and python-review (prioritized Python code & PR review for correctness, cohesion/coupling/DI, typing, and idiom)",
   "author": {
     "name": "Martin Kleinberger"
   }
