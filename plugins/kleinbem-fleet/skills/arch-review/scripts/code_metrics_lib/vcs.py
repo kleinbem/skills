@@ -20,6 +20,9 @@ import subprocess
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
+
+VcsKind = Literal["git", "jj"]
 
 LOCKFILES: frozenset[str] = frozenset({
     "Cargo.lock",
@@ -37,70 +40,6 @@ LOCKFILES: frozenset[str] = frozenset({
     "uv.lock",
     "yarn.lock",
 })
-
-NOT_SOURCE_EXTS: frozenset[str] = frozenset({
-    ".adoc",
-    ".cfg",
-    ".conf",
-    ".csv",
-    ".env",
-    ".gif",
-    ".ico",
-    ".ini",
-    ".jpeg",
-    ".jpg",
-    ".json",
-    ".json5",
-    ".jsonc",
-    ".lock",
-    ".md",
-    ".mdx",
-    ".pdf",
-    ".png",
-    ".rst",
-    ".svg",
-    ".toml",
-    ".txt",
-    ".webp",
-    ".xml",
-    ".yaml",
-    ".yml",
-})
-
-TEST_DIRS: frozenset[str] = frozenset({"tests", "test", "__tests__", "spec"})
-
-
-@dataclass(frozen=True, slots=True)
-class HotspotRow:
-    path: str
-    score: int
-    commits: int
-    lines: int
-
-
-@dataclass(frozen=True, slots=True)
-class CouplingRow:
-    first: str
-    second: str
-    score: float
-    shared: int
-    only_first: int
-    only_second: int
-
-
-@dataclass(frozen=True, slots=True)
-class IndentationRow:
-    path: str
-    max_spaces: int
-    mean_spaces: float
-    lines: int
-
-
-@dataclass(frozen=True, slots=True)
-class WithoutTestsRow:
-    path: str
-    untested_commits: int
-    total_commits: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,7 +81,7 @@ def _probe(cmd: Sequence[str], start: Path) -> str | None:
     return proc.stdout.strip() if proc.returncode == 0 else None
 
 
-def _detect_repo(start: Path) -> tuple[str, Path]:
+def _detect_repo(start: Path) -> tuple[VcsKind, Path]:
     """Return ('git' | 'jj', repo_root). Prefers git when .git is present for fast --since."""
     if (top := _probe(["git", "rev-parse", "--show-toplevel"], start)) is not None:
         return "git", Path(top)
@@ -244,7 +183,7 @@ def _is_binary(path: Path) -> bool:
     return b"\x00" in chunk
 
 
-def _list_tracked_files(vcs: str, root: Path, prefix: str | None) -> list[str]:
+def _list_tracked_files(vcs: VcsKind, root: Path, prefix: str | None) -> list[str]:
     if vcs == "git":
         cmd = ["git", "-c", "core.quotepath=off", "ls-files", "-z"]
         if prefix:
@@ -254,7 +193,7 @@ def _list_tracked_files(vcs: str, root: Path, prefix: str | None) -> list[str]:
     else:
         cmd = ["jj", "--no-pager", "file", "list"]
         if prefix:
-            cmd.append(prefix)
+            cmd.extend(["--", prefix])
         out = _run(cmd, cwd=root)
         raw_paths = [line for line in out.splitlines() if line]
 
@@ -288,7 +227,7 @@ def _parse_jj_summary_paths(line: str) -> list[str]:
 
 
 def _read_commits(
-    vcs: str,
+    vcs: VcsKind,
     root: Path,
     *,
     since: str,

@@ -5,17 +5,73 @@ from __future__ import annotations
 import fnmatch
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
 
-from .vcs import (
-    NOT_SOURCE_EXTS,
-    TEST_DIRS,
-    CouplingRow,
-    HotspotRow,
-    IndentationRow,
-    WithoutTestsRow,
-)
+NOT_SOURCE_EXTS: frozenset[str] = frozenset({
+    ".adoc",
+    ".cfg",
+    ".conf",
+    ".csv",
+    ".env",
+    ".gif",
+    ".ico",
+    ".ini",
+    ".jpeg",
+    ".jpg",
+    ".json",
+    ".json5",
+    ".jsonc",
+    ".lock",
+    ".md",
+    ".mdx",
+    ".pdf",
+    ".png",
+    ".rst",
+    ".svg",
+    ".toml",
+    ".txt",
+    ".webp",
+    ".xml",
+    ".yaml",
+    ".yml",
+})
+
+TEST_DIRS: frozenset[str] = frozenset({"tests", "test", "__tests__", "spec"})
+
+
+@dataclass(frozen=True, slots=True)
+class HotspotRow:
+    path: str
+    score: int
+    commits: int
+    lines: int
+
+
+@dataclass(frozen=True, slots=True)
+class CouplingRow:
+    first: str
+    second: str
+    score: float
+    shared: int
+    only_first: int
+    only_second: int
+
+
+@dataclass(frozen=True, slots=True)
+class IndentationRow:
+    path: str
+    max_spaces: int
+    mean_spaces: float
+    lines: int
+
+
+@dataclass(frozen=True, slots=True)
+class WithoutTestsRow:
+    path: str
+    untested_commits: int
+    total_commits: int
 
 
 def _is_test_file(rel_path: str, custom_patterns: Sequence[str]) -> bool:

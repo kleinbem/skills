@@ -5,10 +5,10 @@ Computes four signals over a git or jj repository (no third-party deps):
   1. hotspots      — lines of code x recent commit count (code churn)
   2. coupling      — files frequently changed together across commits
   3. indentation   — max and mean leading indentation depth (nesting proxy)
-  4. without-tests — tracked source files with no obvious test counterpart
+  4. without-tests — source files repeatedly changed in commits with no test file
 
-Excludes vendored, generated, lock, and binary files, plus any glob patterns in
-a repo-root `.code-metricsignore` file (one pattern per line, `#` comments).
+Excludes lockfiles and binary files, plus any glob patterns in a repo-root
+`.code-metricsignore` file (one pattern per line, `#` comments).
 """
 
 from __future__ import annotations
@@ -24,17 +24,17 @@ _SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
-from code_metrics_lib.analyze import (  # noqa: E402
+from code_metrics_lib.analyze import (  # noqa: E402  # sys.path adjusted for sibling code_metrics_lib
+    CouplingRow,
+    HotspotRow,
+    IndentationRow,
+    WithoutTestsRow,
     compute_coupling,
     compute_hotspots,
     compute_indentation,
     compute_without_tests,
 )
-from code_metrics_lib.vcs import (  # noqa: E402
-    CouplingRow,
-    HotspotRow,
-    IndentationRow,
-    WithoutTestsRow,
+from code_metrics_lib.vcs import (  # noqa: E402  # sys.path adjusted for sibling code_metrics_lib
     _detect_repo,
     _list_tracked_files,
     _load_ignore_rules,
