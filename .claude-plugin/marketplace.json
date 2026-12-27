@@ -126,6 +126,11 @@
       "description": "Idiomatic Python skills: python-best-practices (typing, data modeling, error handling, async concurrency, packaging, testing, and two-tier Ruff + pyright/mypy lints)"
     },
     {
+      "name": "typescript",
+      "source": "./plugins/typescript",
+      "description": "Idiomatic TypeScript skills: typescript-best-practices (strict typing, wire-contract verification, data modeling, async/error handling, React & TanStack Query lifecycles, testing, and two-tier ESLint/Biome + tsc configs)"
+    },
+    {
       "name": "netbirdio",
       "source": "./plugins/netbirdio",
       "description": "NetBird organization (netbirdio/*): netbirdio-org (discussion-first triage, CLA, no attribution trailers, security, repo table), netbird-contributing"
