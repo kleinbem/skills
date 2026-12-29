@@ -31,7 +31,6 @@ model invocation of manual skills.
 | aaif-goose | `aaif-goose-org` | `goose-contributing` |
 | Mesh-LLM | `mesh-llm-org` | `mesh-llm-contributing`, `skippy-contributing`, `mesh-llm-python-sdk-contributing`, `mesh-packaging-contributing`, `capsules-plugin-contributing`, `openai-endpoint-plugin-contributing`, `blackboard-plugin-contributing`, `documents-plugin-contributing` |
 | Arch Linux (not on GitHub) | `archlinux-org` | `aur-contributing` |
-| Noooste (personal account) | `noooste-org` | `garage-ui-contributing` |
 | tao12345666333 (personal account) | `tao12345666333-org` | `amp-acp-contributing` |
 | Brendonovich (personal account) | `brendonovich-org` | `swift-rs-contributing` |
 | nlewo (personal account) | `nlewo-org` | `comin-contributing` |
@@ -100,7 +99,6 @@ is authoritative; update this table when one changes):
 | ggml-org/llama.cpp | yes; Martin confirms each commit, push, PR, comment, review, issue; no batches (#33157); no unsolicited reviews or test reports on others' PRs (#34282) | features | agent may draft in `AGENTS.md`'s format, each public text ends `_Written with <assistant name>_` (#33157) | template disclosure line; `Assisted-by: <assistant name>` in commits, no `Co-authored-by:` | no | `<module> : …` |
 | block/berd | **no** (closed automatically) | issues only | Martin files | n/a | n/a | n/a |
 | block/catch | yes, after the lead answers an issue | yes | agent drafts, Martin reviews | no policy | DCO, only after Martin reviewed | Conventional Commits |
-| Noooste/garage-ui | yes; features issue first | features | agent drafts, Martin reviews | no policy; no disclosure | no | Conventional Commits (PR title only, squash) |
 | tao12345666333/amp-acp | yes; fixes straight to a PR | no | agent drafts, Martin reviews | no policy; no disclosure | no | Conventional Commits (merge commits since 2026-12-23) |
 | Brendonovich/swift-rs | yes; fixes straight to a PR | no | agent drafts, Martin reviews | no policy; no disclosure | no | free-form (merge commits) |
 | nlewo/comin | yes; maintainer has little review time | no | agent drafts, Martin reviews | no policy; no disclosure | no | `<component>: …`, mostly merge commits |
