@@ -29,7 +29,7 @@ model invocation of manual skills.
 | block | `block-org` | `buzz-contributing`, `buzz-app-contributing`, `berd-contributing`, `catch-contributing` |
 | ggml-org | `ggml-org` | `llama-cpp-contributing` |
 | aaif-goose | `aaif-goose-org` | `goose-contributing` |
-| Mesh-LLM | `mesh-llm-org` | `mesh-llm-contributing`, `skippy-contributing`, `mesh-llm-python-sdk-contributing`, `mesh-packaging-contributing`, `capsules-plugin-contributing`, `openai-endpoint-plugin-contributing`, `blackboard-plugin-contributing`, `documents-plugin-contributing` |
+| Mesh-LLM | `mesh-llm-org` | `mesh-llm-contributing`, `skippy-contributing`, `mesh-llm-python-sdk-contributing`, `mesh-packaging-contributing`, `capsules-plugin-contributing`, `openai-endpoint-plugin-contributing`, `blackboard-plugin-contributing`, `documents-plugin-contributing`, `mesh-llm-dot-github-contributing` |
 | Arch Linux (not on GitHub) | `archlinux-org` | `aur-contributing` |
 | tao12345666333 (personal account) | `tao12345666333-org` | `amp-acp-contributing` |
 | Brendonovich (personal account) | `brendonovich-org` | `swift-rs-contributing` |
@@ -96,6 +96,7 @@ is authoritative; update this table when one changes):
 | Mesh-LLM/openai-endpoint-plugin | yes (outside PRs wait unreviewed) | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits, squash or merge commits |
 | Mesh-LLM/blackboard-plugin | yes (outside PRs wait unreviewed) | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits |
 | Mesh-LLM/documents-plugin | yes (outside PRs wait unreviewed) | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits |
+| Mesh-LLM/.github | yes, from the fork; contacts and policies are the org owners' decision | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | plain imperative sentence |
 | ggml-org/llama.cpp | yes; Martin confirms each commit, push, PR, comment, review, issue; no batches (#33157); no unsolicited reviews or test reports on others' PRs (#34282) | features | agent may draft in `AGENTS.md`'s format, each public text ends `_Written with <assistant name>_` (#33157) | template disclosure line; `Assisted-by: <assistant name>` in commits, no `Co-authored-by:` | no | `<module> : …` |
 | block/berd | **no** (closed automatically) | issues only | Martin files | n/a | n/a | n/a |
 | block/catch | yes, after the lead answers an issue | yes | agent drafts, Martin reviews | no policy | DCO, only after Martin reviewed | Conventional Commits |

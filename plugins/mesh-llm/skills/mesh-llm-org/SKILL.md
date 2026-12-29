@@ -10,7 +10,7 @@ disable-model-invocation: true
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Sources: `Mesh-LLM/mesh-llm` (`CONTRIBUTING.md`, `AGENTS.md`,
 `SECURITY.md`), `Mesh-LLM/mesh-packaging` (`AGENTS.md`); the org's `.github` repo holds only its
-profile. As of 2026-12-25 (office hours and the Discord invite 2026-11-03).
+profile. As of 2026-12-25 (office hours 2026-11-03, Discord invite 2026-12-29).
 
 ## 0. Attribution
 
@@ -32,8 +32,8 @@ text by default (leave any attribution decision to Martin).
 - **Security:** GitHub private vulnerability reporting (the repo's Security tab, or
   `/security/advisories/new`); no public issues or details before a fix is released. Skippy has
   its own `SECURITY.md` with the same rule (skippy#468); mesh protocol issues go to mesh-llm.
-- **Channels:** the goose Discord, `#mesh-llm` channel (`discord.gg/n8R5VaWDAn`); the `goose-oss`
-  invite in the mesh-llm repo is dead.
+- **Channels:** the goose Discord, `#mesh-llm` channel (`discord.gg/goose-oss`, the
+  invite mesh-llm links; it and `n8R5VaWDAn` both resolve, checked 2026-12-29).
 - **Office hours:** the core team's weekly notes are a public Google Doc
   (`https://docs.google.com/document/d/101iitJTVFba6wpcBFXfdwYQngPV5gEliYOy-Hq4NbVo`, readable via
   `/export?format=txt`), with an async "Suggested/requested items" section. Read-only:
@@ -80,6 +80,7 @@ text by default (leave any attribution decision to Martin).
 | Mesh-LLM/openai-endpoint-plugin | `openai-endpoint-plugin-contributing` | attaches an external OpenAI-compatible server; small, few PRs |
 | Mesh-LLM/blackboard-plugin | `blackboard-plugin-contributing` | shared mesh blackboard (`plugin!` + `http::` routes) |
 | Mesh-LLM/documents-plugin | `documents-plugin-contributing` | PDF text extraction via Apache Tika + `request_transform.v1` |
+| Mesh-LLM/.github | `mesh-llm-dot-github-contributing` | org profile and the community health defaults repos inherit; read access only, fork `kleinbem/mesh-llm-dot-github` |
 | Mesh-LLM/homebrew-tap, mesh-app, mesh-llm-runner-images, moa-plugin (MoA routing, out of mesh-llm since #3355), the other `*-plugin` repos | none yet | the llama.cpp fork and desktop-app are archived |
 
 A repo with "none yet" gets its repository skill before our first contribution
