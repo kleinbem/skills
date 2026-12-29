@@ -10,7 +10,7 @@ disable-model-invocation: true
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Sources: `Mesh-LLM/mesh-llm` (`CONTRIBUTING.md`, `AGENTS.md`,
 `SECURITY.md`), `Mesh-LLM/mesh-packaging` (`AGENTS.md`); the org's `.github` repo holds only its
-profile. As of 2026-12-25 (office hours and the Discord invite 2026-11-03).
+profile. As of 2026-12-25 (office hours 2026-11-03, Discord invite 2026-12-29).
 
 ## 0. Attribution
 
