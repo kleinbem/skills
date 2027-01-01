@@ -16,6 +16,8 @@ recent PRs #862, #879, #914. As of 2027-01-01.
 ## 0. Hard rules that decide the agent's role
 
 - **AI Policy:** Standard workflow. Agent drafts, Martin reviews and approves. No disclosure (not required).
+  Contributors' AI trailers stay in the commits perexg lands: `Assisted-by:` (#889, #901, #956) and
+  `Co-Authored-By: Claude ...` (#903, #977, f7e6eb5 on 2026-12-26).
 - **Commits:** One logical machine/profile per commit: `ucm2: Qualcomm: x1e80100: add <Model> profile`.
   Sign-off (`Signed-off-by: Martin Kleinberger <martin.kleinberger@gmail.com>`) included; `pr-validation.yml`
   runs the org's `sob-validator` on every commit of the PR (`DCO.txt` in the repo root).
