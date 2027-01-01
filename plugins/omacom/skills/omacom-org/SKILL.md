@@ -20,7 +20,9 @@ No org `.github` repo. Sources: each repo's files and recent PRs via `gh api`. A
 - **Bots on every PR:** Greptile Review (omarchy, omarchy-pkgs, hype, omasnap). The maintainers'
   triage agent **omarchybot** works on the same repos: it reproduces, labels, picks between duplicate
   PRs and closes on the maintainer's behalf; answer it like a maintainer. Its verdict comes first
-  ("**Recommend: Hold**", "**Recommend: Don't merge**"; omarchy#24496, omarchy-pkgs#2533). It pushes
+  ("**Recommend: Hold**", "**Recommend: Don't merge**"; omarchy#24496, omarchy-pkgs#2533). Outside
+  PRs merged after a "**Recommend: Merge**" and its `verified` and `ready` labels (hype#84, #85).
+  It pushes
   fixes to your branch, or opens a replacement PR when the fork refuses the push (omarchy#24553,
   #24520), so leave "Allow edits by maintainers" on.
 - **CI on fork PRs waits for a maintainer:** runs in omarchy, hype and omasnap stay at

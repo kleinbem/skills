@@ -97,7 +97,10 @@ merged PRs; numbers are examples):
   inheritance requirements (#3298).
 - **Protocol and wire changes:** keep them additive (new fields, subprotocol feature strings),
   test a mixed mesh with an older release, and say whether a protocol version bump is needed
-  (#2285, #2299, #2316).
+  (#2285, #2299, #2316). Reviewers trace what an older peer or release candidate does with the
+  new value and block on a rolling-upgrade break (#3265: model IDs an older peer doesn't know;
+  #3275: the 0.81.0 candidates reject evidence over 1,024 bytes, so the receive limit rose first
+  and the larger publish waits for a release, #3684).
 - **Plugin API** (`mesh/AGENTS.md`, #3369, 2026-12-12): the plugin-facing surface is public API.
   Additive by default; a new host feature needs a named host capability and is gated on it; never
   bump `PROTOCOL_VERSION` for an additive change; deprecate before removing. The PR gets a

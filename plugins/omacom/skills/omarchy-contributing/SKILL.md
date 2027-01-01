@@ -58,7 +58,9 @@ Shape: DHH's project, very busy. About 5500 open PRs and 3000 open issues;
   `omarchy-cmd-present`, `omarchy-notification-send`) instead of raw commands.
 - A change to a shipped `config/` file also needs a migration under `migrations/` that fixes
   existing users' `~/.config` copies; edit symlinked configs through the link
-  (`sed -i --follow-symlinks`, omarchybot's fix on #8055).
+  (`sed -i --follow-symlinks`, omarchybot's fix on #8055). An account outside `wheel` runs
+  migrations with every `sudo` step left out, so keep a user's own changes out of `sudo` steps
+  (`agents/skills/migrations.md`, aa3be030, #24764).
 - A file under `default/` that must be installed system-wide (systemd unit, hook) also needs an
   omarchy-pkgs PR for the stable and `-dev` PKGBUILDs with `pkgrel` bumps, linked from the omarchy
   PR (`AGENTS.md` "Packaging & System Paths", #23071).
