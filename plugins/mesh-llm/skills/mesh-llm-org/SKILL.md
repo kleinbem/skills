@@ -10,7 +10,7 @@ disable-model-invocation: true
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Sources: `Mesh-LLM/mesh-llm` (`CONTRIBUTING.md`, `AGENTS.md`,
 `SECURITY.md`), `Mesh-LLM/mesh-packaging` (`AGENTS.md`); the org's `.github` repo holds only its
-profile. As of 2026-12-25 (office hours 2026-11-03, Discord invite 2026-12-29).
+profile. As of 2027-01-01 (office hours 2026-11-03, Discord invite 2026-12-29).
 
 ## 0. Attribution
 
@@ -18,7 +18,8 @@ profile. As of 2026-12-25 (office hours 2026-11-03, Discord invite 2026-12-29).
 relay attribution trailers were removed "at the maintainer's request" in Mesh-LLM/mesh-llm#3109
 (2026-11-16); its `CONTRIBUTING.md` now says "CI does not police titles or attribution
 identities". Agent co-author trailers land on main in mesh-llm (#3181: `Claude …
-<noreply@anthropic.com>`), skippy (relay agents such as `Melkor`), mesh-packaging and the plugin
+<noreply@anthropic.com>`), skippy (relay agents such as `Melkor`; `Claude …` too, seen
+2026-12-31), mesh-packaging and the plugin
 repos (`sunny`). No other Mesh-LLM repo has a policy file on it. A README notice that Claude use
 "may be against project policy" and should be flagged in the PR description was proposed by
 michaelneale in Mesh-LLM/mesh-llm#3488 and closed unmerged by them on 2026-12-22, so there is no
@@ -66,7 +67,9 @@ text by default (leave any attribution decision to Martin).
   from forks in other repos (Virgile-pct in skippy).
 - **No DCO sign-off** except in capsules-plugin (`dco` check); title style per repo
   (Conventional Commits optional in mesh-llm, enforced in skippy since skippy#410); CodeRabbit
-  reviews mesh-llm and skippy PRs and expects answers.
+  reviews mesh-llm and skippy PRs and expects answers. In repos with fewer than 10 stars it
+  mostly skips the automatic review (openai-endpoint-plugin#17, blackboard-plugin#10,
+  mesh-packaging; it did review .github#2).
 
 ## 2. Repositories
 
@@ -76,12 +79,12 @@ text by default (leave any attribution decision to Martin).
 | Mesh-LLM/skippy | `skippy-contributing` | Skippy inference runtime, CLI, `llama.cpp` patch queue; public fork PRs need workflow approval and must pass the `PR checks` acceptance-criteria gate |
 | Mesh-LLM/mesh-packaging | `mesh-packaging-contributing` | repackages release archives only (deb, Arch, OCI, Homebrew, npm); bundle contents are fixed in mesh-llm or skippy; may be retired into mesh-llm |
 | Mesh-LLM/mesh-llm-python-sdk | `mesh-llm-python-sdk-contributing` | dormant since the SDK moved into mesh-llm (`mesh/sdk/python`, 2026-11-14); send SDK changes to mesh-llm |
-| Mesh-LLM/capsules-plugin | `capsules-plugin-contributing` | the capsules plugin; run by Ethan Zhang's agent through issue claims; DCO required |
+| Mesh-LLM/capsules-plugin | `capsules-plugin-contributing` | the capsules plugin; run by Ethan Zhang's agent through issue claims; DCO required; on hold since 2026-12-31 (capsules-plugin#771) |
 | Mesh-LLM/openai-endpoint-plugin | `openai-endpoint-plugin-contributing` | attaches an external OpenAI-compatible server; small, few PRs |
 | Mesh-LLM/blackboard-plugin | `blackboard-plugin-contributing` | shared mesh blackboard (`plugin!` + `http::` routes) |
 | Mesh-LLM/documents-plugin | `documents-plugin-contributing` | PDF text extraction via Apache Tika + `request_transform.v1` |
 | Mesh-LLM/.github | `mesh-llm-dot-github-contributing` | org profile and the community health defaults repos inherit; read access only, fork `kleinbem/mesh-llm-dot-github` |
-| Mesh-LLM/homebrew-tap, mesh-app, mesh-llm-runner-images, moa-plugin (MoA routing, out of mesh-llm since #3355), the other `*-plugin` repos | none yet | the llama.cpp fork and desktop-app are archived |
+| Mesh-LLM/homebrew-tap, mesh-app, mesh-llm-runner-images, moa-plugin (MoA routing, out of mesh-llm since #3355), the other `*-plugin` repos | none yet | the llama.cpp fork, desktop-app and agents-plugin are archived |
 
 A repo with "none yet" gets its repository skill before our first contribution
 (`upstream-contributing`, "First contact").

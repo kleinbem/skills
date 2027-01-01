@@ -8,10 +8,10 @@ disable-model-invocation: true
 # The anduril organization
 
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
-skill wins where they differ. Anduril Industries publishes jetpack-nixos (about 490 stars) and its
+skill wins where they differ. Anduril Industries publishes jetpack-nixos (about 510 stars) and its
 Lattice SDKs and sample apps here. The org has no `.github` repo, so no org-wide CONTRIBUTING,
 SECURITY or templates. Sources: `gh api orgs/anduril`, `gh api orgs/anduril/repos`, the
-jetpack-nixos clone. As of 2026-11-07.
+jetpack-nixos clone. As of 2027-01-01.
 
 ## 0. Org-wide hard rules
 

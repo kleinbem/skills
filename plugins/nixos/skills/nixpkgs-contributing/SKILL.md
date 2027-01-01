@@ -10,7 +10,7 @@ Layer 3 of 3: read `upstream-contributing` and `nixos-org` first (as files, `~/.
 This skill holds only what is specific to Nixpkgs and wins where they differ.
 
 Sources of truth, in the Nixpkgs checkout: `CONTRIBUTING.md`, `pkgs/README.md`,
-`pkgs/by-name/README.md`, `maintainers/README.md` (summarised here as of 2026-12-25). Read the
+`pkgs/by-name/README.md`, `maintainers/README.md` (summarised here as of 2027-01-01). Read the
 relevant section before acting on a rule from memory.
 
 ## 0. Before starting
@@ -193,6 +193,9 @@ modules: #549345, #398998, #265771, #507754, #442904, #302495, #324127, #416148,
     `sourceProvenance = [ fromSource ]`, `env.CGO_ENABLED = 1` (#520196, #587981, #554077);
   - `cacert` in `nativeCheckInputs` sets `SSL_CERT_FILE` through its setup hook, don't export it in
     `preCheck` (#588717, #587981);
+  - Python tests are selected with `disabledTests`, `disabledTestMarks` and `enabledTestPaths`, not
+    raw `pytestFlags` (#609242, #604039, #582923);
+  - inputs and function arguments the package no longer uses get flagged (#609432, #609806);
   - PRs that read as LLM-generated get closed, sometimes without a review and despite a disclosure
     (#590274, #601292), or after the author's agent kept answering in the thread (#601543).
 - **NixOS modules, official checklist** (`nixos/README.md`, "Reviewing contributions"): every
@@ -242,7 +245,8 @@ the exact head) and the rule below.
   day; #589256 on 2026-11-21 allowed AI feedback on prose; #599952 on 2026-12-16 added issues;
   the new Steering Committee may revisit it): `CONTRIBUTING.md` ("Use of LLM output in prose")
   bans LLM output (including LLM English polishing) in issues, PR descriptions, comments, reviews, and
-  commit bodies; machine translation of the author's own text and picked quotes are allowed. Reread that
+  commit bodies; machine translation of the author's own text and picked quotes are allowed (#599954,
+  which would have banned LLM translation too, was closed unmerged 2026-12-26). Reread that
   section before every PR so Martin has current upstream context. `AGENTS.md` steering for nixpkgs
   was proposed and rejected (niklaskorz strongly opposes it); don't suggest it.
 - His disclosure line, reused verbatim with the tools from each PR's `Assisted-by:` trailers:

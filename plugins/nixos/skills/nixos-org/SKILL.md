@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Sources: `NixOS/.github` (`CODE_OF_CONDUCT.md`, `SECURITY.md`,
-`SUPPORT.md`), each repo's `CONTRIBUTING.md`, nixos.org/community. As of 2026-12-25.
+`SUPPORT.md`), each repo's `CONTRIBUTING.md`, nixos.org/community. As of 2027-01-01.
 
 ## 0. Two AI policies: check which one the repo follows
 

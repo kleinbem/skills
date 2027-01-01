@@ -11,8 +11,8 @@ Layer 3 of 3: read `upstream-contributing` and `outfoxxed-org` first (as files,
 where they differ.
 
 Sources of truth: `README.md`, `CONTRIBUTING.md`, `HACKING.md`, `.github/pull_request_template.md`,
-`.github/workflows/{build.yml,lint.yml}`, issues #1295, #1104, #941 on `quickshell-mirror/quickshell`. As of 2026-12-25
-(no upstream commit since 2026-10-22, 9b0f339; 89 PRs open). `CONTRIBUTING.md` "Merge timelines" asks you to
+`.github/workflows/{build.yml,lint.yml}`, issues #1295, #1104, #941 on `quickshell-mirror/quickshell`. As of 2027-01-01
+(no upstream commit since 2026-10-22, 9b0f339; 92 PRs open). `CONTRIBUTING.md` "Merge timelines" asks you to
 bump a PR that has been ignored for a while.
 
 ## 0. Hard rules that decide the agent's role

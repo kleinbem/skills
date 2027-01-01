@@ -13,15 +13,18 @@ PR and issue numbers (`#108`) refer to `Mesh-LLM/skippy` unless another reposito
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
 `.github/workflows/pr-checks.yml`, `.github/workflows/ci-pr.yml`, `.github/scripts/pr-checks.cjs`,
 `SECURITY.md` (#468), `clippy.toml`, `rust-toolchain.toml`, `Justfile`, and `.agents/skills/`
-(`strong-types`, `manage-ci`, `skippy-scheduler`, `trace-history`, `gpu-counters`, `release-notes`).
-Summary as of 2026-12-25. The repository was transferred from `general-inference/skippy` to
+(`strong-types`, `manage-ci`, `skippy-scheduler`, `trace-history`, `gpu-counters`, `release-notes`,
+`hillclimb`).
+Summary as of 2027-01-01. The repository was transferred from `general-inference/skippy` to
 `Mesh-LLM/skippy` and made public in #108; active maintainers are `i386` (James Dumay), `jaredwy`,
 and `michaelneale`.
 
 ## 0. Hard rules that decide the agent's role
 
 - **AI attribution:** no rule in this repo, and relay-agent co-author trailers land on main
-  (e.g. `Melkor <…@buzz.gdk.so>` on 12 commits since 11-22). Our default (`mesh-llm-org`): no
+  (e.g. `Melkor <…@buzz.gdk.so>` on 12 commits since 11-22; `sunny`, `NeonFlux` and
+  `Claude Opus … <noreply@anthropic.com>` in the last week of December, c6a69e65, f7788585). Our
+  default (`mesh-llm-org`): no
   agent trailers in commits or the squashed PR message; do not add AI disclosure to PR text by
   default (leave any attribution decision to Martin).
   Agent drafts, Martin reviews.
@@ -59,8 +62,9 @@ and `michaelneale`.
   Native `llama.cpp` source is pinned in `llama_cpp/upstream.txt` with ordered patch queues under
   `llama_cpp/patches/`.
 - **Clippy limits (`clippy.toml`):** `cognitive-complexity-threshold = 20`,
-  `too-many-lines-threshold = 200`, both warned in `[workspace.lints.clippy]` and denied in CI.
-  Extract separable responsibilities rather than silencing warnings.
+  `too-many-lines-threshold = 200`, both warned in `[workspace.lints.clippy]` and denied in CI;
+  since #561 also a `disallowed-methods` list. Extract separable responsibilities rather than
+  silencing warnings.
 - **Offline default tests (`CONTRIBUTING.md`, `AGENTS.md`):** default tests must run offline with
   isolated temporary state—no network, no writable `HOME`, no undeclared system tools, and no
   missing-fixture/device skips pretending to pass hardware qualification.
@@ -78,7 +82,7 @@ and `michaelneale`.
   its kernel ignores: weight scales, reshaped rows, a second consumer of a view (#316, #469, #587,
   #608); arithmetic holds at the extremes: `i32::MAX`, `f32::MAX`, huge logits (#312, #317, #475,
   #490); a scheduler or cache change links its benchmark against a matched baseline (#383, #470,
-  #523).
+  #523). His findings now come ranked (`P1`, `P2`), each with the case he ran (#699, #700).
 - **Build scripts (`AGENTS.md`):** prefer shell for simple orchestration and Python for structured
   manifest parsing / verification under `scripts/`. Honor supplied native source inputs without
   downloading replacements.
@@ -151,7 +155,11 @@ and `michaelneale`.
   (`manage-ci`).
 - **New CI since December:** `deny.yml` (#397), cargo-machete (#354), and an inference performance
   comparison on request (`inference-performance-pr.yml`, `/perf`, #474). A job that calls a recipe
-  the branch doesn't have yet fails until the branch takes `main` in (#461).
+  the branch doesn't have yet fails until the branch takes `main` in (#461). `windows-tests.yml`
+  (#684, 2026-12-31) runs Clippy and the Rust tests that need no native engine on hosted Windows
+  for PRs touching `crates/`; it is outside `PR checks` and never gates a merge (`manage-ci`).
+  `inference-retry.yml` now also re-runs an approved fork PR's run when only the lab failed
+  (#637); `PR checks` stays pending meanwhile.
 - **CodeRabbit** comments on most PRs since December (e.g. #461, #498, #602, #615) and CodeQL on
   some (#404, #621); answer both as in mesh-llm. The GI code review agent is gone (#148).
 - `main` requires `PR checks` and one approving review (#108).
@@ -174,7 +182,12 @@ Measured 2026-11-22 (`gh pr list -R Mesh-LLM/skippy --state merged --limit 40 --
 - **2026-12-25, since 12-01:** 205 PRs merged (`jaredwy` 78, `i386` 69, `Virgile-pct` 18,
   `michaelneale` 13, `kleinbem` 4), 35 of them from forks: median 68 h from opening to merge,
   a quarter within 10 h, a quarter over a week. `i386` merges most.
-- **Closed without merging:** mostly PRs replaced by a rebased one; #469 (Tenstorrent backend)
+- **2027-01-01, since 12-25:** 93 PRs merged, all from 12-28 on (`Virgile-pct` 26, `jaredwy` 16,
+  `i386` 12, `ndizazzo` 12, `jeuub` 6, `kleinbem` 3), 43 of them from forks: median 84 h from
+  opening to merge, a quarter within 7 h, a quarter over 8 days. `i386` merged 78, `ndizazzo` 9,
+  `Virgile-pct` 4.
+- **Closed without merging:** mostly PRs replaced by a rebased one, or closed by their author as
+  duplicates of an open PR (#673, #674, #677); #469 (Tenstorrent backend)
   because the maintainers don't have the hardware to maintain it.
 
 ## 8. Our setup and current threads
@@ -190,9 +203,13 @@ Measured 2026-11-22 (`gh pr list -R Mesh-LLM/skippy --state merged --limit 40 --
   2026-11-22, both merged 2026-11-28; also merged: #194 (offline catalog refresh, 11-28) and
   #203 (prefer CUDA 13, 11-26).
 - **December:** merged #293 (12-12), #467 (12-14), #468 (12-15) and #461 (12-16, replaced #460);
-  open #580 (batches the patch queue, waiting for review) and #589 (draft, `Date` headers). On
+  on 12-31 #580 (batches the patch queue), #589 (`Date` headers) and #641 (Linux runtime
+  packaging images on Ubuntu 22.04); none open on 2027-01-01. On
   #461 i386 asked for the Vulkan device to be enumerated through the loader instead of inferred
   from the GPU and the ICD manifest separately: check the thing itself, not two hints for it.
+  On #641 Virgile-pct noted that merging an image change moves `latest` at once
+  (`ci-images.yml`), so the new images went out under `:ubuntu2204` tags and moving the
+  packaging jobs in `ci.yml` to them is a follow-up.
 
 ## Review checklist
 

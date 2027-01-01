@@ -11,7 +11,7 @@ This skill holds only what is specific to `Mesh-LLM/.github` and wins where they
 
 Sources of truth: the repo itself (no `CONTRIBUTING.md`, `AGENTS.md`, `CODEOWNERS` or workflows on
 main), GitHub's page "Creating a default community health file", and mesh-llm's `SECURITY.md`,
-`CONTRIBUTING.md` and `.github/` for wording. As of 2026-12-29: main holds only
+`CONTRIBUTING.md` and `.github/` for wording. As of 2027-01-01: main holds only
 `profile/README.md` and its logo; three commits, all by ndizazzo.
 
 ## 0. Hard rules
@@ -35,8 +35,8 @@ main), GitHub's page "Creating a default community health file", and mesh-llm's 
 - `LICENSE` can't be inherited; the repo must stay public for the defaults to work.
 - Use absolute links in inherited files, and wording that is true in any repo: no build
   commands, no product-only scope. Not every repo is Apache-2.0.
-- Private vulnerability reporting is a setting per repo. On 2026-12-29 only mesh-llm, skippy,
-  capsules-plugin, blender-plugin and mesh-llm-tray had it on
+- Private vulnerability reporting is a setting per repo. On 2027-01-01 only mesh-llm, skippy,
+  capsules-plugin, blender-plugin, mesh-llm-tray and distill-plugin had it on
   (`gh api repos/Mesh-LLM/<repo>/private-vulnerability-reporting`), so the default policy needs a
   route for the others.
 - Template labels must exist in the target repos; `bug` and `enhancement` are GitHub defaults.
@@ -44,8 +44,8 @@ main), GitHub's page "Creating a default community health file", and mesh-llm's 
 
 ## 3. Validating
 
-- No CI. Parse `config.yml` and the template front matter with `yq` and read the values: an
-  unquoted ` #mesh-llm` is a YAML comment and cuts the text off.
+- No CI; CodeRabbit is the only check (#2). Parse `config.yml` and the template front matter
+  with `yq` and read the values: an unquoted ` #mesh-llm` is a YAML comment and cuts the text off.
 - Check every link with `curl`. Links to files the PR adds return 404 until it merges.
 - Diff `CODE_OF_CONDUCT.md` against the Contributor Covenant original: only the contact differs.
 
@@ -59,8 +59,10 @@ main), GitHub's page "Creating a default community health file", and mesh-llm's 
 gh pr list -R Mesh-LLM/.github --state all --json number,author,state,createdAt,mergedAt
 ```
 
-- As of 2026-12-29: no pull requests yet, one open issue (#1, checksums and attestations in plugin
-  releases).
+- As of 2027-01-01: one pull request, ours: #2 (mesh-llm's security policy and templates as org
+  defaults, opened 12-29). CodeRabbit had no findings, michaelneale approved it on 12-30, and it
+  is not merged yet. Open issues: #1 (checksums and attestations in plugin releases) and ours,
+  #3 (new files and open decisions for the defaults).
 
 ## 6. Our setup
 

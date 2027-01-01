@@ -14,9 +14,9 @@ Sources of truth: the org's charmbracelet/.github (`CONTRIBUTING.md`, issue form
 `CONTRIBUTING.md`, `AGENTS.md` or issue templates of its own, and the README's "Contributing"
 links to `/contribute`), gum's `.github/pull_request_template.md`, `.github/workflows/`
 (`build`, `lint`, `nightly`, `goreleaser`, `lint-sync`, `dependabot-sync`, all calling
-charmbracelet/meta), `.golangci.yml`, `go.mod`. Summary as of 2026-12-25.
+charmbracelet/meta), `.golangci.yml`, `go.mod`. Summary as of 2027-01-01.
 
-MIT, about 24.8k stars, 150 open issues and 99 open PRs. Module `charm.land/gum/v2`; v2.0.0
+MIT, about 24.8k stars, 150 open issues and 114 open PRs. Module `charm.land/gum/v2`; v2.0.0
 (2026-08-20, bubbletea v2) to v2.0.2 (2026-09-24, latest; `main` has two commits past the tag,
 none since 2026-11-20). `andrinoff` did the v2 work; `andreynering`, `aymanbagabas` and `caarlos0` merge
 outside PRs.
@@ -37,7 +37,7 @@ outside PRs.
   `gh api graphql -f query='{search(type:DISCUSSION, query:"repo:charmbracelet/gum <terms>", first:20){nodes{... on Discussion{number title}}}}'`.
 - Search by the subcommand too: titles start with or mention it (`gum table ...`,
   `fix(table): ...`), and labels are `cmd/<name>`.
-- Many open PRs touch the same files (19 open PRs touch `table/` or name it on 2026-12-25, e.g.
+- Many open PRs touch the same files (19 open PRs touch `table/` or name it on 2027-01-01, e.g.
   charmbracelet/gum#935, #1065, #1137); check `gh pr view <N> --json files` and build on them.
 
 ## 2. Designing the change
@@ -82,7 +82,7 @@ outside PRs.
 
 ## 7. What the history shows
 
-As of 2026-12-25 (`gh pr list -R charmbracelet/gum --state merged --limit 60` and the section 3
+As of 2027-01-01 (`gh pr list -R charmbracelet/gum --state merged --limit 60` and the section 3
 commands of `contribution-skill-authoring`; the issue count is from 2026-11-14):
 - Outside PRs merged in 2026: five, all docs or typos (charmbracelet/gum#1007, #1026, #1030,
   #1032, #1068), in 7 to 378 hours. The last outside code fixes merged in 2025
@@ -90,8 +90,8 @@ commands of `contribution-skill-authoring`; the issue count is from 2026-11-14):
   merged: charmbracelet/gum#1151 (`--quiet-empty` for `choose` and `filter`, squashed 2026-11-20
   after 68 days and a ping, with a maintainer's "patch ups" and lint fix, `Co-authored-by: Drew
   Smirnoff`).
-- No maintainer commit, merge or comment since 2026-11-20: the 25 outside PRs opened in December
-  (charmbracelet/gum#1191 to #1216) have no answer, and their CI waits for approval (#1211).
+- No maintainer commit, merge or comment since 2026-11-20: the 40 outside PRs opened in December
+  (charmbracelet/gum#1191 to #1231) have no answer, and their CI waits for approval (#1211).
 - Most outside code PRs sit unreviewed until their authors close them (charmbracelet/gum#1089,
   #1077, #1060, #1128); charmbracelet/gum#1065 (a one-line table fix) waited four months.
   Expect no quick answer; an issue with a clear repro is the useful first step.

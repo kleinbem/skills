@@ -12,7 +12,7 @@ skill wins where they differ.
 
 Sources of truth: `block/.github` (`CONTRIBUTING.md`, `GOVERNANCE.md`, `SECURITY.md`,
 `CODE_OF_CONDUCT.md`) and each repo's own `CONTRIBUTING.md`/`AGENTS.md`. The org guide itself
-says projects may add to or supersede it. Summary as of 2026-12-25 (last change to
+says projects may add to or supersede it. Summary as of 2027-01-01 (last change to
 `block/.github`: "Approval of the latest commit" in `CONTRIBUTING.md`, 2026-12-08, block/.github#3).
 
 **Not Block (anymore):** goose moved to `aaif-goose/goose` (Agentic AI Foundation), so this skill
@@ -53,7 +53,7 @@ Besides the repo's own CI, outside PRs get org-level checks:
 - `github-security/external-pr-head-approved` (org guide, 2026-12-08): stays pending until a member of
   the `block` org with write access approves the **latest commit**, and every push needs a new
   approval. Fork PRs always need it. Required to merge on buzz, buzz-app, buzz-mobile and
-  buzz-plugins; not on berd, catch or aittributor (rulesets, 2026-12-25). So after an approval,
+  buzz-plugins; not on berd, catch or aittributor (rulesets, 2027-01-01). So after an approval,
   push only what is needed, and expect to wait for another one.
 
 Fork PRs often wait for a maintainer to authorise CI before the repo's own jobs run; until then
@@ -86,8 +86,8 @@ only these org checks show. That is normal, not a failure (buzz: maintainers clo
   When measuring "outside" PRs, check profiles and PR counts, not only `author_association`.
 - Outside merges are rare (newest ≤300 merged PRs per repo, 2026-10-19, upper bounds): aittributor
   54% (13 of 24, two people), ai-rules 3%, berd none (every merged author has write access; it now
-  closes outside PRs). Remeasured 2026-12-25: buzz none of the last 300 (6% in October, about four
-  real outsiders), buzz-app no clear outsider among the 48 fork PRs in the last 1,000 (at most 3 of
+  closes outside PRs). Remeasured 2027-01-01: buzz none of the last 300 (6% in October, about four
+  real outsiders), buzz-app no clear outsider among the 40 fork PRs in the last 1,000 (at most 3 of
   the first 1,154). Internal PRs often merge within hours; outside ones in weeks (buzz median about
   8 weeks). Prefer a precise issue when a PR is unlikely to land.
 - Recurring cross-repo issues worth one issue each (seen while packaging, 2026-10-20): Rust CLIs

@@ -14,9 +14,9 @@ Sources of truth: `CONTRIBUTING.md`, `AGENTS.md` (`CLAUDE.md` points to it; read
 has the code rules), `SUPPORT.md`, `.github/pull_request_template.md`,
 `.github/DISCUSSION_TEMPLATE/issue-triage.yml`, `.github/workflows/` (`pr-title-check.yml`,
 `docs-ack.yml`, `golang-test-*.yml`, `golangci-lint.yml`), `.githooks/`, `.coderabbit.yaml`,
-`Makefile`. Summary as of 2026-12-25.
+`Makefile`. Summary as of 2027-01-01.
 
-BSD-3 (client) and AGPL-3 (management, signal, relay, proxy), about 32k stars, 197 open fork PRs
+BSD-3 (client) and AGPL-3 (management, signal, relay, proxy), about 32k stars, 202 open fork PRs
 (oldest 2025-06-09). Fast-moving: the core team (see `netbirdio-org`) merges its own PRs daily;
 outside PRs are a small minority.
 
@@ -69,7 +69,8 @@ outside PRs are a small minority.
 
 ## 3. Building and validating on NixOS
 
-- `go.mod`: `go 1.26.0`, `toolchain go1.26.10`; nixpkgs' Go 1.27.4 builds it
+- `go.mod` on `main`: `go 1.27.0`, `toolchain go1.27.4` since netbirdio/netbird#8838 (2026-12-30);
+  releases up to 0.86.1 have `go 1.26.0`, `toolchain go1.26.10`. nixpkgs' Go 1.27.4 builds both
   (nixpkgs' 0.84.1 client is built with it, 2026-12-02); `GOTOOLCHAIN=local` stops a toolchain download.
   Client only: `nix shell nixpkgs#go -c bash -c 'cd client && CGO_ENABLED=0 GOTOOLCHAIN=local go build .'`.
 - `make test-unit` needs `client/ui/frontend/dist` (pnpm + Wails 3); for client-only work run
@@ -92,7 +93,7 @@ outside PRs are a small minority.
 
 ## 5. Pull request
 
-- Title `[tag] Subject`, tags only from `allowedTags` in `pr-title-check.yml` (2026-12-25:
+- Title `[tag] Subject`, tags only from `allowedTags` in `pr-title-check.yml` (2027-01-01:
   `management client android ios signal proxy relay misc infrastructure self-hosted doc`;
   reread before choosing), comma-separated for several: `[client,ios] …`.
 - Keep the template (`.github/pull_request_template.md`): "Describe your changes", the linked
@@ -115,14 +116,15 @@ outside PRs are a small minority.
 
 ## 7. What the history shows
 
-As of 2026-12-25 (section 3 commands of `contribution-skill-authoring`, last 300 merged):
-- 6 fork PRs merged out of 300, in 5 to 360 hours (median 40 h): small fixes with a
+As of 2027-01-01 (section 3 commands of `contribution-skill-authoring`, last 300 merged):
+- 5 fork PRs merged out of 300, in 5 to 360 hours (median 29 h): small fixes with a
   clear scope, e.g. netbirdio/netbird#8970 (nameserver limit, 5 h), #8359 (relay Host header,
   29 h), #8717 (macOS loopback, 360 h).
-- 27 fork PRs closed unmerged since 2026-12-02, 24 of them from two authors: `cayde-6`'s test
+- 28 fork PRs closed unmerged since 2026-12-02, 24 of them from two authors: `cayde-6`'s test
   and route fixes, two overtaken by a core-team fix (netbirdio/netbird#8400, #8401 → #8809),
   and `MichaelUray`'s stacked connection-mode series, withdrawn after seven months for the
-  core team's own setting (#6081 to #6084 → #8708).
+  core team's own setting (#6081 to #6084 → #8708). The newest went the same way within a
+  day ("we will fix it on #9128", #9118).
 - Issue Triage discussions get a first reply in hours to days, often from other users; most
   carry no label. DevRel files validated ones as `[Validated]: …` issues
   (netbirdio/netbird#8794, #8797) and labels the thread (`reproduced`, `status: engineering`).
@@ -134,7 +136,7 @@ As of 2026-12-25 (section 3 commands of `contribution-skill-authoring`, last 300
 - Fleet: every host runs the client against NetBird Cloud; mac-mini enables the embedded VNC
   server (`my.services.netbird.vnc`, nix-config `modules/nixos/networking.nix`).
 - **VNC "New desktop" PATH:** `buildUserEnv()` (`client/vnc/server/virtual_x11.go`, still so
-  on `main` on 2026-12-25) hardcodes `PATH=/usr/local/sbin:…:/bin`, so `dbus-launch` finds no
+  on `main` on 2027-01-01) hardcodes `PATH=/usr/local/sbin:…:/bin`, so `dbus-launch` finds no
   session command on NixOS. nix-config patches it (tracking: kleinbem/nix-config#1013); the Issue Triage discussion is
   drafted in `~/.cache/netbird-vnc-path-discussion.md`, waiting for a reproduction.
 

@@ -12,7 +12,7 @@ This skill holds only what is specific to block/catch and wins where they differ
 Sources of truth in the repo: `AGENTS.md`, `README.md`, `docs/focus-hiding.md` (a spec), `GOVERNANCE.md` (a link to
 Block's), `CODEOWNERS`, `.github/ISSUE_TEMPLATE/{bug-report.md,config.yml}`, `.github/workflows/{build,release}.yml`,
 `script/{build_and_run,package_release}.sh`. No `CONTRIBUTING.md` and no PR template: the org guide (`block-org`) is the
-baseline. Summary as of 2026-12-25.
+baseline. Summary as of 2027-01-01.
 
 Catch is Apache-2.0, a SwiftPM package (`swift-tools-version: 6.2`, `.macOS(.v26)`, no outside dependencies, about
 4,000 lines): the library `CatchKit` and the executable `Catch`. It runs standalone (starts `goose serve` itself) or
@@ -37,7 +37,7 @@ Tom Brow and Kalvin Chau. Latest tag v0.5.1 (2026-07-08); `main` has only CI hou
   Keep those headings in that order. Blank issues are allowed (`config.yml` doesn't disable them); use one for
   requests that aren't bugs, with the same plain structure.
 - `config.yml` points questions at Block's Discord; that invite is dead (`block-org`).
-- Search first: `gh search issues --repo block/catch --include-prs <terms>`. As of 2026-12-25 the only issues are
+- Search first: `gh search issues --repo block/catch --include-prs <terms>`. As of 2027-01-01 the only issues are
   Renovate's dashboard (#1) and our #6 and #7.
 - Name the version (`v0.5.1`; `main` has the same code) and how it was built (Xcode, or nixpkgs' open-source
   toolchain). Catch is mostly used embedded in Berd; say which mode the bug is in.
@@ -85,7 +85,7 @@ Tom Brow and Kalvin Chau. Latest tag v0.5.1 (2026-07-08); `main` has only CI hou
 
 ## 6. What the history shows
 
-As of 2026-12-25: 6 PRs, all from Block staff (#2 initial import, #3 build check, #4 Berd session deep links, #5
+As of 2027-01-01: 6 PRs, all from Block staff (#2 initial import, #3 build check, #4 Berd session deep links, #5
 `macos-26`, #8 locked action versions, merged within a day; #9 a check for that lock, open since 2026-12-09). No
 outside PR; the only outside issues, our #6 and #7 (2026-10-30), have no reply. Rerun:
 

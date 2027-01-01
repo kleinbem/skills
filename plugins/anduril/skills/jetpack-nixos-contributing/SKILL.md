@@ -14,9 +14,9 @@ Sources of truth in the repo: `AGENTS.md` (since #626, 2026-12-09), `README.md`,
 `UPGRADE_CHECKLIST.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
 `.github/workflows/{ci,ci-25.11,ci-26.05,ci-unstable}.yaml`, `.github/nix-flake-check-ci.sh`,
 `treefmt.nix`. No `CONTRIBUTING.md`, `CODEOWNERS`, issue templates or `SECURITY.md`. Summary as of
-2026-12-25.
+2027-01-01 (`master` `bac51fd` of 2026-12-18).
 
-Apache-2.0, about 500 stars, default branch `master`. Elliot Berman (`elliotberman`) merged 55 of
+MIT, about 510 stars, default branch `master`. Elliot Berman (`elliotberman`) merged 55 of
 the last 60 PRs (Josh Hoffer, `Princemachiavelli`, 3; `sm1ll3r` 2); Daniel Fullmer
 (`danielfullmer`), the original author, still files issues and reviews.
 
@@ -95,13 +95,14 @@ the last 60 PRs (Josh Hoffer, `Princemachiavelli`, 3; `sm1ll3r` 2); Daniel Fullm
 
 ## 7. What the history shows
 
-Measured 2026-12-25 (commands in `contribution-skill-authoring`, section 3):
+Measured 2027-01-01 (commands in `contribution-skill-authoring`, section 3):
 - Fork PR merge times, last 40 merged, hours: median about 37, from 0 to 442 (employees also work
   from forks, so every PR counts as one).
 - Closed unmerged fork PRs: superseded or duplicate (#496 → #521, #509 → #502, #618 → #616,
   #635 → #639, #607 → #640), or withdrawn by the author (#525, #624).
-- 2026-12-01 to 2026-12-25: 22 PRs merged from 12 authors, e.g. `elliotberman` 4, `RiceChips1000` 3
-  (#613, #614, #636), `rlfishback` 2 (#609 JP7.2.2, #629), `pwboettcher` 2 (#620, #640).
+- 2026-12-01 to 2027-01-01: 22 PRs merged from 12 authors, none after 2026-12-18, e.g.
+  `elliotberman` 4, `RiceChips1000` 3 (#613, #614, #636), `rlfishback` 2 (#609 JP7.2.2, #629),
+  `pwboettcher` 2 (#620, #640).
 - Many reported issues stay open without an answer (#503, #482, #465): an issue alone may sit; a
   PR with the fix moves faster. Our #593 (nftables options, 2026-11-07) got no maintainer reply and
   was closed by an outside PR, #640, on 2026-12-17.
@@ -110,10 +111,13 @@ Measured 2026-12-25 (commands in `contribution-skill-authoring`, section 3):
 
 - No fork yet; clone at `~/Develop/github.com/anduril/jetpack-nixos`. kleinbem/nix-hardware pins
   it (`orin-nano.nix`, an Orin Nano Super on JetPack 7 since kleinbem/nix-config#884).
-- nix-hardware carries the `nftables-fleet` kernel patch (NFT_CT, NFT_FIB_*, NFT_REDIR …) for the
-  NixOS nftables firewall; tracking: kleinbem/nix-hardware#107 (upstream: anduril/jetpack-nixos#593).
+- nix-hardware carries the `nftables-fleet` kernel patch for the NixOS nftables firewall;
+  tracking: kleinbem/nix-hardware#107 (open; upstream: anduril/jetpack-nixos#593).
   #640 (`7bfdd85`, 2026-12-17) sets `NF_CONNTRACK_MARK`, `NFT_CT` and `NFT_FIB_{INET,IPV4,IPV6}` in
-  r35, r36 and r39, but not `NFT_REDIR`: once our lock has it, cut the patch down to what is left.
+  r35, r36 and r39. Our lock has it (`bac51fd`), and kleinbem/nix-hardware#163 cut the patch down
+  to what is left: `NFT_REDIR`, `NFT_LIMIT`, `NFT_HASH`, `NFT_NUMGEN`, `NFT_QUOTA`, `NFT_OBJREF`,
+  `NFT_CONNLIMIT`. #646 (open, 2026-12-28, no review yet) adds `NFT_LIMIT` to r35, r36 and r39:
+  drop that option from the patch once it is merged and in our lock.
 
 ## Review checklist
 

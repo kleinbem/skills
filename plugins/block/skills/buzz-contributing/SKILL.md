@@ -10,7 +10,7 @@ Layer 3 of 3: read `upstream-contributing` and `block-org` first (as files, `~/.
 This skill holds only what is specific to block/buzz and wins where they differ.
 
 Source of truth: `CONTRIBUTING.md`, `AGENTS.md` and `.github/PULL_REQUEST_TEMPLATE.md` in the
-repo, summarised here as of 2026-12-25. Read them before acting on a rule from memory; they change. `AGENTS.md` holds the product
+repo, summarised here as of 2027-01-01. Read them before acting on a rule from memory; they change. `AGENTS.md` holds the product
 contract, the ready-for-review checklist and upstream's own "Review-Proven Rules".
 
 **The repo shrank in 2026-12** to the relay and the web pages it serves, the NIP specs, shared
@@ -35,8 +35,8 @@ mobile work to block/buzz-mobile (no skill yet; its bugs are filed in block/buzz
   (#10176) fails on a trigger, function, rule, foreign key, row write, missing `lock_timeout` or
   bad name; `just scope-lint-check` on a tenant statement without `community_id` (#10194). Run
   `./bin/pgschema apply` from the repo root, or a re-apply drops runtime partitions (#8487).
-  `migrations/`, `schema/`, `crates/buzz-relay/` and `crates/buzz-db/` need approval from one of
-  six relay owners in `CODEOWNERS` (#9708, #9728, #10204).
+  `migrations/`, `schema/`, `crates/buzz-relay/` and `crates/buzz-db/` need approval from the
+  relay owners' team `@block/buzz-beekeepers` in `CODEOWNERS` (#9708, #10204, #10680).
 - Changes to how media is uploaded, resized, served or loaded: read `docs/media-handling.md` and
   update it in the same change (`AGENTS.md`, #10393).
 - Apply `AGENTS.md`'s **Review-Proven Rules** before writing code; upstream mined them from its
@@ -101,7 +101,7 @@ mobile work to block/buzz-mobile (no skill yet; its bugs are filed in block/buzz
 1. `cargo fmt -p <crate> -- --check` for every touched crate. Run it on the crate, not on single
    files: standalone `rustfmt` fails on files with `mod …;` and reports false alarms.
 2. `cargo clippy -p <crate> --all-targets --no-deps -- -D warnings`. The repo pins Rust in
-   `rust-toolchain.toml` (1.98.1 as of 2026-12-25, #8598); a newer clippy flags existing code. Before
+   `rust-toolchain.toml` (1.98.1 as of 2027-01-01, #8598); a newer clippy flags existing code. Before
    blaming the change, check whether the warning is in files the PR touches, and say so in the PR.
 3. The touched crates' tests, including the regression test (see 2).
 4. `just ci` (`check`, `test-unit`, `web-build`) is the full gate ("PRs that fail `just ci` will
@@ -164,7 +164,7 @@ kalvinnchau, wpfleger96, ravarora2 and nathan-thillairajah.
 They review the exact head commit, rate findings P0–P3, block on P1/P2, and re-review after
 every push. Per `AGENTS.md` they post findings as comments, never as Request Changes, so a
 comment saying "Blocking" or "recommend blocking" is a blocker without a formal review state.
-Only wpfleger96 also requests changes (7 of the last 100 merged PRs, e.g. #10464, #10484).
+Only wpfleger96 also requests changes (4 of the last 100 merged PRs, e.g. #10464, #10484).
 Recurring findings (#7991, #7121, #4741, #6583, #7261, #7756, #2633, #2968):
 - **Edge-case correctness:** races, lifecycle (work outliving teardown), two processes or turns
   overwriting each other's state, recovery paths that delete newer data.
@@ -194,11 +194,11 @@ Downstream (nixpkgs) can carry their commits with `fetchpatch2` meanwhile.
   `CONTRIBUTING.md` says it runs automatically. The Codex security review needs a comment
   `@buzz-security-review <head SHA>` from someone with write access (#8071). That is normal, not a
   failure.
-- Merging (`main` rulesets, 2026-12-25): a code owner approves after the last push, the org's
+- Merging (`main` rulesets, 2027-01-01): a code owner approves after the last push, the org's
   latest-commit approval check passes (`block-org`), then the merge queue squashes (#10232).
 - Expect weeks to months, or nothing. None of the last 300 merged PRs (since 2026-12-02) came from
   outside; the 5 from forks were by people with write access. In the sample before, 12 of 300 did
-  and took 6 to 75 days (median about 8 weeks). Internal PRs merge in a median of 17 hours. The
+  and took 6 to 75 days (median about 8 weeks). Internal PRs merge in a median of 16 hours. The
   maintainer triaging outside PRs (ngthuydiem) validates the fix before and after with concrete
   commands (#7998, #2669, #7619), so put copy-paste reproduction steps and the expected
   before/after output in `### Testing`.

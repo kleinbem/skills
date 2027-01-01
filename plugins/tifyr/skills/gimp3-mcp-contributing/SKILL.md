@@ -14,9 +14,9 @@ Sources of truth in the repo: `CLAUDE.md` (the contributor guide: architecture, 
 release), `README.md` (also the PyPI page), `CHANGELOG.md`, `pyproject.toml`, `uv.lock`,
 `server.json`, `.coderabbit.yaml`, `.pre-commit-config.yaml`,
 `.github/workflows/{lint,release,issue-labeler}.yml`, `.github/labeler.yml`. No `CONTRIBUTING.md`,
-no `AGENTS.md`, no PR or issue templates, no `CODEOWNERS`. Summary as of 2026-11-01.
+no `AGENTS.md`, no PR or issue templates, no `CODEOWNERS`. Summary as of 2027-01-01.
 
-GPL-3.0, no stars yet, one maintainer (`@kajborjeson`, Kaj) who commits to `main` and merges his
+GPL-3.0, one star, one maintainer (`@kajborjeson`, Kaj) who commits to `main` and merges his
 own branches. It continues maorcc/gimp-mcp, whose history it keeps. Active 2026-09-14 to 09-16
 (0.2.0), quiet since; the one outside PR (#1, 2026-10-28) has no answer yet.
 
@@ -96,15 +96,15 @@ own branches. It continues maorcc/gimp-mcp, whose history it keeps. Active 2026-
 
 ## 7. What the history shows
 
-As of 2026-11-15 (`gh pr list -R tifyr/gimp3-mcp --state all`): two PRs. #1 from kv055 has had no
-reply or review in 18 days; no commits since 2026-09-16. No merged outside contribution yet, so no review patterns.
+As of 2027-01-01 (`gh pr list -R tifyr/gimp3-mcp --state all`): two PRs. #1 from kv055 has had no
+reply or review in 65 days; no commits since 2026-09-16. No merged outside contribution yet, so no review patterns.
 The maintainer lands work as merge commits of his own branches (11 of the last 100 commits).
 
 ## 8. Our setup and current threads
 
 - Fork `kleinbem/gimp3-mcp`, clone `~/Develop/github.com/tifyr/gimp3-mcp` (jj colocated,
   `origin` upstream, `fork` ours).
-- tifyr/gimp3-mcp#2 (draft, opened 2026-11-15): runs the server on mcp 1 and 2 (`MCPServer`
+- tifyr/gimp3-mcp#2 (draft, opened 2026-11-15, no reply as of 2027-01-01): runs the server on mcp 1 and 2 (`MCPServer`
   import with a `FastMCP` fallback; the worker-thread wrapper re-raises errors as `ToolError` so
   their messages reach the client on mcp 2). Probed on mcp 1.10.1, 1.30.0, 2.0.0 and 2.3.0; mcp
   1.10.1 needs pydantic < 2.12 to start at all. Its `CHANGELOG.md` `## Unreleased` block conflicts

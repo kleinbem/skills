@@ -13,7 +13,7 @@ wins where they differ.
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (`CLAUDE.md` loads it), `SECURITY.md`,
 `docs/{README,design,design-system,testing,repo-layout,packaging}.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
 `.github/ISSUE_TEMPLATE/*.yml`, `.github/workflows/{ci,flake-lock}.yml`, `justfile`,
-`scripts/check-commit-msg.sh`, `.claude/skills/e2e-step`. Summary as of 2026-12-25 (no rule file
+`scripts/check-commit-msg.sh`, `.claude/skills/e2e-step`. Summary as of 2027-01-01 (no rule file
 changed since 2026-11-17, only docs).
 
 GPL-3.0, created 2026-10-08, at v0.4.0 (2026-12-21), one maintainer (`@SPTApyo`, sole CODEOWNER) who wrote all
@@ -42,7 +42,7 @@ non-bot commits apart from our #37 and #38. The repo name on GitHub is `Nix-App-
 
 ## 1. Before starting
 
-- Search issues and PRs; as of 2026-12-25 there are no issues, and the only outside PRs are
+- Search issues and PRs; as of 2027-01-01 there are no issues, and the only outside PRs are
   ours (#37, #38).
 - A bug fix within the size guide goes straight to a PR (`CONTRIBUTING.md`: an issue first only
   for "anything bigger than a small fix"). A feature gets an issue first.
@@ -123,12 +123,12 @@ non-bot commits apart from our #37 and #38. The repo name on GitHub is `Nix-App-
 
 ## 7. What the history shows
 
-As of 2026-12-25: 63 PRs, all by the maintainer or bots except the two fork PRs, ours (#37, #38):
+As of 2027-01-01: 66 PRs, all by the maintainer or bots except the two fork PRs, ours (#37, #38):
 opened and squash-merged the same day, 2026-11-17, within three to six hours, with no change to
 #37's content. No issues. Too few for reviewer patterns; rerun to see:
 
 ```bash
-gh pr list -R SPTApyo/nix-app-center --state all --limit 60 \
+gh pr list -R SPTApyo/nix-app-center --state all --limit 100 \
   --json number,state,author,isCrossRepository,title \
   --jq '.[] | "#\(.number) \(.state) \(.author.login) fork=\(.isCrossRepository) \(.title[0:60])"'
 ```
@@ -136,7 +136,8 @@ gh pr list -R SPTApyo/nix-app-center --state all --limit 60 \
 The maintainer's own PRs show the house style: one topic each, a body that lists each fix in one
 sentence with the user-visible effect (SPTApyo/nix-app-center#31). He sometimes lands a stack of
 his own PRs as one squash (#49 "land the features of PRs #40 to #48"). Work comes in bursts:
-nothing between 2026-11-18 and 2026-12-21, then #56 to #63 and v0.4.0 in two hours.
+nothing between 2026-11-18 and 2026-12-21, then #56 to #63 and v0.4.0 in two hours, nothing merged
+since (#64 to #66 are open bot PRs).
 
 ## 8. Our setup and current threads
 

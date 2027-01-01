@@ -11,7 +11,7 @@ This skill holds only what is specific to `Mesh-LLM/documents-plugin` and wins w
 
 Sources of truth: `README.md`, `plugin.toml`, `scripts/package.sh`, `scripts/smoke.sh`,
 `.github/workflows/ci.yml`, and `release.yml`. No `CONTRIBUTING.md`, `AGENTS.md`, PR template,
-`CODEOWNERS`, or DCO. As of 2026-12-25: one Rust crate (`src/`, `tests/`), PR numbers up to #5;
+`CODEOWNERS`, or DCO. As of 2027-01-01: one Rust crate (`src/`, `tests/`), PR numbers up to #5;
 maintainers `michaelneale` and `i386`.
 
 ## 0. Hard rules
@@ -22,7 +22,7 @@ maintainers `michaelneale` and `i386`.
 
 ## 1. Before starting
 
-- Two open PRs as of 2026-12-25: `#3` (i386, Nextra docs site) and `#4` (ours, `--print-package-manifest` plus a `mesh-llm-plugin` bump).
+- Two open PRs as of 2027-01-01: `#3` (i386, Nextra docs site) and `#4` (ours, `--print-package-manifest` plus a `mesh-llm-plugin` bump).
 - `scripts/package.sh` invokes `"$pkg/documents$exe" --packaged-manifest > "$pkg/plugin-manifest.json"` — keep `--packaged-manifest` working even when adding `--print-package-manifest` for `mesh-llm` `command = "..."` validation (`Mesh-LLM/mesh-llm#3259`; proposed in `#4`).
 
 ## 2. Designing the change
@@ -51,7 +51,7 @@ maintainers `michaelneale` and `i386`.
 gh pr list -R Mesh-LLM/documents-plugin --state all --limit 20 --json number,author,state,isCrossRepository,createdAt,mergedAt
 ```
 
-- As of 2026-12-25: 2 merged PRs (`#2` `michaelneale`, `#5` `i386`), 1 closed (`#1`), 2 open (`#3`, `#4`); no external fork PRs merged yet. Our `#4`, open since 12-04, has had only CodeRabbit's check and no human review.
+- As of 2027-01-01: 2 merged PRs (`#2` `michaelneale`, `#5` `i386`), 1 closed (`#1`), 2 open (`#3`, `#4`); no external fork PRs merged yet. Our `#4`, open since 12-04, has had only CodeRabbit's check and no human review.
 
 ## 6. Our setup
 

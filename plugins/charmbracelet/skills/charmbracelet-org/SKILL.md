@@ -10,7 +10,7 @@ disable-model-invocation: true
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Sources: charmbracelet/.github (`CONTRIBUTING.md`, `SECURITY.md`,
 `SUPPORT.md`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`), charmbracelet/meta
-(the shared workflows), and crush's `CLA.md`. As of 2026-11-14.
+(the shared workflows), and crush's `CLA.md`. As of 2027-01-01.
 
 Charm Inc. (charm.land, formerly charm.sh) builds Go terminal tools and libraries. Small team;
 public members on GitHub: `andreynering`, `andrinoff`, `meowgorithm`, `Amolith`, `sam0uly`,

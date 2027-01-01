@@ -11,10 +11,11 @@ Layer 3 of 3: read `upstream-contributing` and `hyprwm-org` first (as files,
 where they differ.
 
 Sources of truth: `hyprwm/hyprland-plugins/hyprbars/README.md`, `.github/workflows/{nix-build.yml,nix-ci.yml}`,
-`omacom/omarchy-hyprland-titlebars`. As of 2026-12-25.
+`omacom/omarchy-hyprland-titlebars`. As of 2027-01-01.
 
 **hyprbars is ending:** vaxerski on 2026-12-22, dropping #720: "hyprbars will be archived in 0.58 since it
-has no purpose after lua decorations". Don't start new hyprbars features; titlebar work goes to Hyprland's
+has no purpose after lua decorations". On 2027-01-01 Hyprland 0.58 isn't out (latest v0.57.2) and the repo
+isn't archived. Don't start new hyprbars features; titlebar work goes to Hyprland's
 own decorations (`hl.decoration.register`, hyprwm/Hyprland#17087, merged 2026-12-08; `hyprland-contributing`).
 
 ## 0. Hard rules that decide the agent's role
@@ -45,5 +46,5 @@ key features that hyprbars lacks (no longer worth upstreaming, now that hyprbars
 - #722 `hyprbars: fix top edge resize and prevent bar swallowing clicks` (fixes #355) merged 2026-11-15:
   top-edge resize with `resize_on_border` above the bar, clicks through to windows above the bar,
   `m_bCancelledDown` reset and touch-up for button taps. The Omarchy gaps above are still open upstream
-  (README of 2026-12-25: `inactive_button_color` only, no inactive bar color or workspace scoping;
+  (README of 2027-01-01: `inactive_button_color` only, no inactive bar color or workspace scoping;
   per-window `hyprbars:bar_color` / `hyprbars:title_color` / `hyprbars:no_bar` window rules exist).

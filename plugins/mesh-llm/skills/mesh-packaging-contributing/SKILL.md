@@ -13,7 +13,7 @@ Sources of truth: `AGENTS.md`, `README.md`, `TODO.md`, `docs/` (`native-packages
 `matrix.md`, `publishing.md`, `package-signing.md`, `packaging-readiness-gaps.md`,
 `release-checklist.md`), `packaging/images.json`, `.github/workflows/`, and the repo-local skill
 `.skills/distribution-certification/`. There is no `CONTRIBUTING.md`, no PR or issue template
-and no `CODEOWNERS`. As of 2026-12-25: PR numbers up to #50, nearly all from `ndizazzo` (agent-driven
+and no `CODEOWNERS`. As of 2027-01-01: PR numbers up to #50, nearly all from `ndizazzo` (agent-driven
 `codex/*` branches, merged by himself within the hour) and `i386`; 1 star, 5 forks.
 
 ## 0. Hard rules
@@ -60,9 +60,10 @@ and no `CODEOWNERS`. As of 2026-12-25: PR numbers up to #50, nearly all from `nd
   were closed as "incorporated into merged #38", our #47 went into #49 (with a `Co-authored-by`
   for us). Expect that for anything touching code they
   are reworking; an issue with the evidence can be as useful as the PR.
-- Open issues (12-25): #48 (packaging with the pinned Skippy runtime; its comments also agree to
+- Open issues (01-01): #48 (packaging with the pinned Skippy runtime; its comments also agree to
   move this repo into mesh-llm, not done yet), #41 (winget channel, Virgile-pct), #37 (0.79
-  support, kept open for release evidence), #51 (ours, stale `:latest` image tag). No open PRs.
+  support, kept open for release evidence), #51 (ours, stale `:latest` image tag). No open PRs,
+  and no commit on `main` since #50 (12-10).
 
 ## 2. Designing the change
 
@@ -159,7 +160,7 @@ gh pr list -R Mesh-LLM/mesh-packaging --state all --limit 60 \
   against mesh-llm's current pins (sccache version from Mesh-LLM/mesh-llm#3047); its author closed
   it on 12-06, covered by Mesh-LLM/mesh-llm-runner-images#31.
 - Maintainer PRs merge in minutes to hours, usually without a human review.
-- Demand is small: the 0.79.0 Arch and `.deb` assets have 1 to 6 downloads each
+- Demand is small: on 01-01 the 0.79.0 to 0.81.0 Arch and `.deb` assets have 1 to 7 downloads each
   (`gh api repos/Mesh-LLM/mesh-packaging/releases --jq '.[0:3][] | .tag_name as $t | .assets[] | "\($t) \(.name) \(.download_count)"'`).
   A fix is argued with correctness, not with user counts.
 

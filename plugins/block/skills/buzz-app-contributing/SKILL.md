@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # block/buzz-app Contribution & PR Workflow
 
-Summary as of 2026-12-25 (main `147bc99`); current PR status in section 9.
+Summary as of 2027-01-01 (main `8bc19f0`); current PR status in section 9.
 
 Layer 3 of 3: read `upstream-contributing` and `block-org` first (as files, `~/.agents/skills/<name>/SKILL.md`).
 This skill holds only what is specific to block/buzz-app and wins where they differ.
@@ -20,8 +20,8 @@ from them before are gone unless restated below. #4819 (2026-12-04) added a PR t
 templates and `SECURITY.md`, as in block/buzz; `GOVERNANCE.md` only
 links Block's org governance. Read them before acting on a rule from memory; they change daily.
 
-Shape: Buzz 1.0 (`v1.0.22` on 2026-12-23; the Buzz 0.X app was deleted from `block/buzz` in
-block/buzz#9563). Created 2026-09-10; over 6,280 PRs and issues by 2026-12-25, a dozen Block
+Shape: Buzz 1.0 (`v1.0.23` on 2026-12-29; the Buzz 0.X app was deleted from `block/buzz` in
+block/buzz#9563). Created 2026-09-10; over 6,440 PRs and issues by 2027-01-01, a dozen Block
 engineers merging many PRs a day, most PRs written and reviewed by agents. The app and Cargo
 package are named `Buzz` (#789), identifier `xyz.block.buzz.desktop` (#1656). It is a client of `block/buzz`'s relay; Shared compute embeds
 `Mesh-LLM/mesh-llm` (`src/bundled/mesh-compute/compute/`). Not the same repo as `block/buzz`:
@@ -59,12 +59,17 @@ different files, rules, toolchain and reviewers.
   (e.g. "🤖 Fixed in <sha>: …", #1325, #1498). Martin decides whether his replies follow it.
 
 ## 1. Before starting
-- Search PRs and issues; many internal PRs are open at any time (791 open on 2026-12-25), and
+- Search PRs and issues; many internal PRs are open at any time (767 open on 2027-01-01), and
   the area may already be in flight on a staff branch. Don't compete with an open PR. The PR
-  template asks for the closest issue or PR, or "none found".
-- No issue-first rule. `CONTRIBUTING.md` sends bugs to GitHub issues, which outsiders now use (296
-  so far), but most get no reply (81 of the newest 100, 2026-12-25). For anything beyond
-  a small fix, state outcome and non-goals in the PR; expect a maintainer to rescope or take it over.
+  template asks for the closest issue or PR, or "none found". `CONTRIBUTING.md` ("Before you
+  start", #5536): "Maintainers may close a PR that overlaps with work underway"; when related work
+  lands, check the change is still needed.
+- Issue first only for "a significant visual or behavioral change to the core app": describe the
+  problem and the proposed change in the Buzz community or a GitHub issue "for maintainer
+  feedback" before starting (`CONTRIBUTING.md`, #5536). `CONTRIBUTING.md` sends bugs to GitHub
+  issues, which outsiders now use (310 so far), but most get no reply (82 of the newest 100,
+  2027-01-01). For anything beyond a small fix, state outcome and non-goals in the PR; expect a
+  maintainer to rescope or take it over.
 - "Keep each PR to one change" (`CONTRIBUTING.md`); "Every PR must leave a functioning main ...
   make PRs the smallest complete change that solves the task" (`AGENTS.md`). The written scope
   checkpoint and 9/10 bar were removed in #4213; reviewer agents scored against them before.
@@ -76,7 +81,8 @@ different files, rules, toolchain and reviewers.
 - **Plugin API changes** (`docs/plugin-api-design.md`, #5346): the smallest generic host
   capability, in its own PR, named by what the host does; a capability marker, a guide entry and a
   second plausible consumer in the PR. "Reviewers treat a plugin-specific host API as a blocking
-  finding."
+  finding." `CONTRIBUTING.md` (#5534): discuss changes to shared contracts with a core maintainer
+  early; the PR links a public decision, or describes the API and why it is needed in your own words.
 - **Beta and Stable share saved data** (`AGENTS.md`, #4679): a change to a stored format must work
   both ways, Beta reading Stable's data and Stable reading Beta's; verify both per affected store.
 - Agent membership, roles, DMs with agents, admission rules or owner-authority tools: read
@@ -140,7 +146,7 @@ checks and related tests, and CI runs everything." No full suite locally unless 
   (`CONTRIBUTING.md`); report host and mode exercised.
 - Work from a freshly fetched `main` (`AGENTS.md`, "Worktrees"; never `git stash`).
 
-NixOS notes (pins as of 2026-12-25):
+NixOS notes (pins as of 2027-01-01):
 - Hermit pins just 1.59.0, Node 24.24.0, pnpm 12.29.0, Lefthook 2.3.3, CMake; Rust 1.100.1 comes
   from `rust-toolchain.toml` through Hermit's `rustup` (#1871, bumped in #873). **Use Hermit:** it
   runs here since nix-ld (verified 2026-11-09 with the pins of that day).
@@ -174,7 +180,7 @@ so his run has no surprises.
 Marking ready also triggers the Codex review (section 6).
 
 ## 6. CI, bots and reviewers
-- Required to merge (`main` rulesets, checked 2026-12-25): `CI required` (aggregate of JavaScript
+- Required to merge (`main` rulesets, checked 2027-01-01): `CI required` (aggregate of JavaScript
   checks and 8 test shards, Node integration, Rust and tool integration, browser measurements and
   journeys, and two macOS jobs), `DCO Check`,
   **1 approving review from a code owner** (`@block/buzz-oss-team`; Builderlab plugin also
@@ -185,7 +191,9 @@ Marking ready also triggers the Codex review (section 6).
   compute paths or `Cargo.toml`/`Cargo.lock` change.
 - Fork PRs: only `DCO Check`, `Semgrep OSS`, `zizmor` run at first; `CI` sits in
   `action_required` until a maintainer approves the run (#1556, #1571, #6231).
-  Normal, not a failure. An approval alone doesn't unblock it (#1556, #881); Block staff close
+  Normal, not a failure. `CONTRIBUTING.md` ("PR approvals for external contributors", #5440) says
+  to ask a maintainer on the PR to approve the run, and an org member with write access to approve
+  the latest commit. An approval alone doesn't unblock it (#1556, #881); Block staff close
   their fork PRs and reopen them from a branch in the repo for that reason (#4806, #5136, #5229).
   `Windows native validation` now runs by itself on PRs that touch native code or Rust pins, but
   isn't part of `CI required` (#5265); Linux CI is not Windows evidence (#1247). Since a fork PR
@@ -199,14 +207,15 @@ Marking ready also triggers the Codex review (section 6).
   `chatgpt-codex-connector[bot]` (on open, ready, or `@codex review`; P1–P3 badges; reviews
   outside PRs too), wesbillman's "Star Lord" (Rocket/Mantis/Groot lanes, 9/10 score, cites
   reviewed head and base) and "Carl", kalvinnchau's, salman1993's and morgmart's agents
-  (`🤖 [P2] …`), plus direct human comments (loganj, wesbillman). They comment, rarely
+  (`🤖 [P2] …`), kazemek21's `[P1]`–`[P3]` comments, mostly put as questions (#6417, #6431,
+  #6435), plus direct human comments (loganj, wesbillman). They comment, rarely
   Request Changes; "recommend blocking" / unresolved P1/P2 is a blocker either way.
-  Approvers on the last 100 merged (2026-12-25): brow 17, gilgtm 17, kazemek21 17, kalvinnchau 15,
-  morgmart 14, jameskraus 9, cloud-on-prem 6. Triage/merge of outside PRs seen
+  Approvers on the last 100 merged (2027-01-01): kazemek21 43, gilgtm 25, kalvinnchau 17,
+  wpfleger96 9, baxen 8, TheSentinel454 3, morgmart 2. Triage/merge of outside PRs seen
   from wesbillman, ngthuydiem (#1247), loganj (#1528). morgmart's agent answers UI PRs with a
   standard note: design picks a few a day, and a plugin is preferred where one would do (#5668,
   #5851); that isn't a review.
-- Recurring findings (sample of 60 merged PRs, 2026-10-23; additions from 2026-12-25):
+- Recurring findings (sample of 60 merged PRs, 2026-10-23; additions through 2027-01-01):
   - **Async/lifecycle ordering**: stale results after cancel/replace, state lost across
     remount or tab close, deferred visibility (#1527, #1521, #1325, #844, #1556).
   - **Bounded work**: unbounded accumulation or polling of terminal states (#1395, #1325).
@@ -215,7 +224,10 @@ Marking ready also triggers the Codex review (section 6).
   - **Tests that can fail**: fixtures too uniform to catch the bug (#1481), coverage gaps proven
     by mutation (#1498), assertions that still pass without the fix (#6085, #6186, #6253).
   - **Tests of internals**: Codex rates an assertion on helper calls or their order P1, citing
-    `AGENTS.md` "Tests" (#6191, #6237).
+    `AGENTS.md` "Tests" (#6191, #6237, #6433); the same for assertions on exact copy or
+    appearance (#6426, #6435, #6439).
+  - **Help guide**: Codex rates a user-visible change without a `docs/buzz-help.md` update P1,
+    citing `AGENTS.md` (#6426, #6435).
   - **Accessibility**: accessible names, focus on disabled controls, contrast, `lang` (#1506,
     #1556, #1479, #35); keyboard focus that drops to the page when a row, card or popup is replaced
     or closed (#6009, #6085, #6087).
@@ -223,17 +235,17 @@ Marking ready also triggers the Codex review (section 6).
 - Answer every finding in its thread: "Fixed in `<sha>`: <what>; <test> fails before, passes
   after" (#1556, #1527), or one line why not.
 
-## 7. What the history shows (2026-12-25)
-- Over 6,280 PRs and issues since 2026-09-10, 4,047 PRs merged. 48 of the last 1,000 merged came
+## 7. What the history shows (2027-01-01)
+- Over 6,440 PRs and issues since 2026-09-10, 4,204 PRs merged. 40 of the last 1,000 merged came
   from forks; every author whose profile names an employer is at Block, Square or Cash App (e.g.
   `mitchjablonski` #5558, `joahg` #4975). Clearly outside fork merges stay rare (#93, #1247,
-  #1528). The last 100 merged: median 6 h, p90 26 h. GitHub's `CONTRIBUTOR` label means nothing
+  #1528). The last 100 merged: median 8 h, p90 25 h. GitHub's `CONTRIBUTOR` label means nothing
   here (staff keep membership private).
 - Closures without merge are mostly self-closures (retargeted, cherry-picked into a bigger PR:
   #946 into #941 with authorship kept, #1063).
 - Releases: Buzz 1.0 ships stable GitHub Releases (`release.yml`, `desktop-stable.yml`,
-  `desktop-stable-feed.yml`) on annotated `vX.Y.Z` tags (`v1.0.10` on 2026-11-30, `v1.0.22` on
-  2026-12-23), and pre-releases of `main` every two hours on `vX.Y.Z-preview.N` tags (#5110).
+  `desktop-stable-feed.yml`) on annotated `vX.Y.Z` tags (`v1.0.10` on 2026-11-30, `v1.0.23` on
+  2026-12-29), and pre-releases of `main` every two hours on `vX.Y.Z-preview.N` tags (#5110).
   Earlier beta `desktop-v*` tags are superseded.
 
 Measurement commands (rerun on refresh):
@@ -245,8 +257,10 @@ gh pr list -R block/buzz-app --state merged --limit 100 --json reviews --jq '[.[
 ```
 
 ## 8. After opening
-- Expect silence until a maintainer approves CI; don't ping. If nothing moves for a week or
-  two, one short message in the Buzz community (`README.md`, "Join a community"), sent by Martin.
+- Expect silence until a maintainer approves CI. `CONTRIBUTING.md` now tells fork authors to ask
+  on the PR for the run and the latest commit to be approved (#5440, section 6): one short
+  comment, sent by Martin; no repeated pings. If nothing moves for a week or two after it, one
+  short message in the Buzz community (`README.md`, "Join a community"), sent by Martin.
   #6056 reports that README invite expired (2026-12-21, no staff reply).
 - Keep the PR rebased on `main`; reviewers check integration with current main.
 - Issues: `.github/ISSUE_TEMPLATE/bug-report.md` (describe, steps, expected, version and platform,
@@ -258,12 +272,12 @@ gh pr list -R block/buzz-app --state merged --limit 100 --json reviews --jq '[.[
   `kleinbem/mesh-llm-ci` `run.yml` with `repo=kleinbem/buzz-app`, `toolchain=1.100.1`); clone
   `~/Develop/github.com/block/buzz-app` (jj colocated), workspaces in
   `~/Develop/github.com/block/buzz-app.ws/`.
-- Open PRs, none merged as of 2026-12-25: approved by joahg on 2026-11-05 but CI never approved
+- Open PRs, none merged as of 2027-01-01: approved by joahg on 2026-11-05 but CI never approved
   (#1778 wipe refusal per profile, #1779 test tools on `PATH`, #1780 macOS git shim fixture, #1781
   `BUZZ_GOOSE_ACP_BINARY`, now conflicting, #1961 temp dir parents, #2089 desktop menu category);
   waiting for a first review (#2417 `SSH_AUTH_SOCK` without `/usr/bin/printenv`, #4209 Mesh 0.80,
   now conflicting, #4210 and #5876 debug-build test assumptions, #4438 and #4439 tools from
-  `PATH`); draft (#2376 `BUZZ_CLI_BINARY`). The Linux `buzz://`
+  `PATH`); draft (#2376 `BUZZ_CLI_BINARY`, now conflicting). The Linux `buzz://`
   self-registration and `~/.local/bin/buzz` (#3386) patches stay Nix-only. #5961 (levonk) asks the
   maintainers who should own Nix packaging; no answer yet.
 - Packaging facts: [references/packaging.md](references/packaging.md).

@@ -17,9 +17,9 @@ Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (`CLAUDE.md` was re
 `skills/` (`code-review`, `add-new-model`, `slice-model`, `test-backend-ops`, `update-fusion-table`,
 `ui-demo`), `docs/build.md`,
 `ci/README.md`, `CODEOWNERS`, `SECURITY.md`. Read `AGENTS.md` and `CONTRIBUTING.md` in full before
-anything else; this skill summarises them as of 2026-12-25 and adds what applies to our setup.
+anything else; this skill summarises them as of 2027-01-01 and adds what applies to our setup.
 
-The project moves fast (about 230 merges a week in December 2026) and is maintained by a small
+The project moves fast (about 170 to 230 merges a week in December 2026) and is maintained by a small
 team (see the `ggml-org/*` groups at the top of `CODEOWNERS`, which since #31316 also own
 `examples/`, `src/` and `src/models/`: ggerganov, ngxson, CISC,
 JohannesGaessler, am17an, 0cc4m, danbev and others). The README links no chat channel;
@@ -116,7 +116,7 @@ description or commit message, which `AGENTS.md` (newer) overrides. What this me
   bold, em dashes or text hard-wrapped at a fixed width (#35552, #35719, #35832).
 - The bot also posts "Your AI agent does not seem to follow AGENTS.md" (`AGENTS_MD`)
   and names the violation: hard-wrapped code comments by file and line (#35694, #35719, #35832), or
-  a `Co-authored-by:` trailer of an assistant (#35684).
+  a `Co-authored-by:` trailer of an assistant (#35684, #36098).
 
 ## 2. Designing and writing the change
 
@@ -131,7 +131,8 @@ output is private notes for Martin. The rules reviewers cite most:
 
 - Keep it simple: "a simpler change that does 90% of the job is often preferable to a complex one
   that does 100%". Basic `for` loops, no fancy STL, avoid templates; no third-party dependencies,
-  extra headers or files.
+  extra headers or files. Reviewers strike checks in a backend op that the other ops don't have or
+  that the spec guarantees (#35681, #36326).
 - Reuse existing infrastructure; no new subsystems or invasive changes without discussion. Read all
   relevant files first so the change blends in; a new pattern needs the user's confirmation and
   will likely be rejected without prior discussion.
@@ -153,7 +154,10 @@ output is private notes for Martin. The rules reviewers cite most:
   inflates CI time or downloads big models. A changed or new ggml operator gets `test-backend-ops`
   cases (in the op group's file under `tests/test-backend-ops/`, fusions in `fusion.cpp`; split in
   #35075) and must agree across at least two backends; also update `docs/ops.md` and the backend's
-  `docs/ops/*.csv`. New kernels come with throughput numbers.
+  `docs/ops/*.csv`. New kernels come with throughput numbers. New cases must reach the new code path
+  on the tested backend: reviewers find cases that fall back to the old path or print "not
+  supported" (#33613, #35548). CI checks the CUDA (since #36126) and Metal fusion counts against
+  `tests/fusion/<BACKEND>.csv` (`models-check.yml`; `skills/update-fusion-table` re-records it).
 - Code shared by several models (graph helpers, KV cache, model loading, sampling, chat parsing):
   check every caller, test the affected models with real weights or a slice (`skills/slice-model`)
   and name the tested models in the PR description; a missing test or statement is a blocking
@@ -161,6 +165,9 @@ output is private notes for Martin. The rules reviewers cite most:
 - Extend an existing source file before adding one, no `mutable` to work around `const`, and in the
   server keep feature logic out of `server.cpp` (it goes into the matching `server-*.cpp`) (#34445).
 - Minja does not exist here; the Jinja engine is `common/jinja`.
+- CUDA (`ggml/src/ggml-cuda/`, `AGENTS.md` "CUDA" since #36042): a statement such as `(void) 0;`
+  between an `if constexpr` and a following `#pragma unroll` (nvcc up to 12.6 drops the pragma);
+  `GGML_CUDA_RESTRICT`, not raw `__restrict__`, in kernels that use Programmatic Dependent Launch.
 - Security pass on every diff: GGUF metadata, tensor shapes, tokenizer input, server and RPC fields
   are attacker-controlled; bound them before use (the skill lists the patterns). Recursion over
   request JSON, grammars, templates or regexes needs its own depth bound in the function itself
@@ -268,18 +275,16 @@ output is private notes for Martin. The rules reviewers cite most:
   2026-10-21) that the private disclosure program is disabled and fixes go in as public PRs; emails
   are ignored. Findings "an autonomous AI agent can surface on its own add little".
 
-## 7. What the history shows (2026-12-25)
+## 7. What the history shows (2027-01-01)
 
-- Of the 40 newest merged PRs (merged 2026-12-22 to 12-24), 32 came from forks. Hours from opening
-  to merge for those: 0 (7 times), 1, 1, 1, 2, 2, 2, 5, 5, 5, 6, 7, 7, 8, 12, 14, 14, 15, 15, 16,
-  17, 18, 22, 24, 34, 40 (2026-10-25: 20 of 40, 1 to 71 h); a focused fix usually lands within a day.
+- Of the 40 newest merged PRs (merged 2026-12-29 to 2027-01-01), 31 came from forks. Hours from
+  opening to merge for those: 0 and 1 (5 times each), 2, 2, 3, 4, 6, 7, 11, 12, 13, 13, 13, 15, 16,
+  16, 22, 22, 22, 27, 29, 29, 32 (2026-12-24: 32 of 40, 0 to 40 h); a focused fix usually lands within a day.
 - Of the recently closed fork PRs: five were closed after the automated checker's notice (PR limit,
   several backends, large change); one as "out-of-scope" by a maintainer (#30772); one for an
   approach a maintainer called ugly, with the maintainer doing it properly himself (#30849); one as
   overlapping another PR (#30748); one superseded by a faster merged patch (#30701); one because it
-  would break builds without a toolchain (#30842). Closed 2026-10-21 to 10-25: four more after
-  the checker's notice (#31017, #31122, #31135, #31159), two self-closed to stay within the
-  new-contributor limit (#31020, #31024), three superseded by other PRs (#28550, #30226, #30916).
+  would break builds without a toolchain (#30842).
 - Closed 2026-11-28 to 12-01: several by their authors after a maintainer landed or pointed to
   another fix (#33257 for #33314, #33031 redone in #33367 because it hand-edited `vendor/`).
 - Closed 2026-12-21 to 12-25 (28 fork PRs): six by their authors to stay within the new-contributor
@@ -287,6 +292,10 @@ output is private notes for Martin. The rules reviewers cite most:
   preferred another fix (#35428, #35432), because the bug came only from fuzzing ("Please don't
   submit PRs for fabricated issues", #35466), or for sheer size ("+26k lines ... in one PR is not
   acceptable", #35528).
+- Closed 2026-12-28 to 2027-01-01 (21 fork PRs): five by their authors for the new-contributor
+  limit (#36159, #36258, #36269, #36301, #36420), five after the checker's notice (#36098, #36103,
+  #36370, #36428, #36468; four for the template), four as duplicates (#36191, #36368, #36401,
+  #36415), one with only "Not sure who hallucinated this?" from a maintainer (#36272).
 - Merged fork PRs are small and specific: one backend, one model, one op, one server fix.
 
 ## 8. Our setup and current threads
@@ -303,7 +312,7 @@ output is private notes for Martin. The rules reviewers cite most:
   its two commits via `fetchpatch2` until MeshLLM's pin includes it. Our own draft is superseded.
 - Merged: our #30981, the missing `#include <algorithm>` in `src/models/clef.cpp` (hidden by the
   unity build); `CISC` merged it after 3 h (2026-10-22).
-- Open (2026-12-25), both labelled `testing` and without a maintainer review: #32951 (tensor
+- Open (2027-01-01), both labelled `testing` and without a maintainer review: #32951 (tensor
   enumeration and per-layer KV geometry in `llama.h`) and #32893 (context memory for a `no_alloc`
   model with bound weights).
 

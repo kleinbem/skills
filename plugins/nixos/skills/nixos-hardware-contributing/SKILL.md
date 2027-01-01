@@ -15,9 +15,9 @@ meetings), `raspberry-pi/README.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
 `.github/workflows/test.yml`, `.github/dependabot.yml`, `CODEOWNERS`, `.mergify.yml`, `flake.nix`
 (`checks`, `hydraJobs`), `tests/{run.py,run-tests.nix,nixos-tests.nix,treefmt.nix,flake.nix}`,
 `.editorconfig`, and the `master` rulesets (`gh api repos/NixOS/nixos-hardware/rulesets`). No
-`AGENTS.md`, issue templates or `SECURITY.md` (org rules apply). Summary as of 2026-12-25.
+`AGENTS.md`, issue templates or `SECURITY.md` (org rules apply). Summary as of 2027-01-01.
 
-CC0-1.0, about 3,400 stars, default branch `master`, about 155 open PRs. Per-area owners merge:
+CC0-1.0, about 3,400 stars, default branch `master`, about 160 open PRs. Per-area owners merge:
 Doron Behar (`doronbehar`, CODEOWNER for `raspberry-pi`) merges every Pi PR; Jörg Thalheim
 (`Mic92`), Sandro (`SuperSandro2000`), since December 2026 `liberodark`, and others merge the rest.
 Jamie Magee (`JamieMagee`) writes most Pi changes and reviews Pi PRs, but can't merge. Slow:
@@ -50,7 +50,7 @@ outside PRs take days to weeks (section 7).
 - Search: `gh search issues --include-prs --repo NixOS/nixos-hardware <terms>`; search the option
   or file name (`kernelPatches`, `configtxt`, `dtbSrc`), not only the symptom. Open PRs touching
   the same files: `gh pr list -R NixOS/nixos-hardware --state open --limit 500 --json number,title,files`
-  (without `--limit`, gh returns only the newest 30 of about 155 open PRs).
+  (without `--limit`, gh returns only the newest 30 of about 160 open PRs).
 - Credit earlier work: issues often carry the fix in a comment (#1745's second comment) or a
   workaround in another PR's thread (#1923).
 - doronbehar declines changes that only wrap what users can already do: #1993 (gpio-fan overlay,
@@ -141,11 +141,11 @@ outside PRs take days to weeks (section 7).
 
 ## 7. What the history shows
 
-Measured 2026-12-25 (commands in `contribution-skill-authoring`, section 3):
-- Fork PR merge times, last 40 merged, hours: median about 215 (9 days), from 6 to 1506. Pi PRs
-  (`--search 'raspberry-pi in:title'`, last 40): median about 180 (7.5 days), 1 to 1699.
+Measured 2027-01-01 (commands in `contribution-skill-authoring`, section 3):
+- Fork PR merge times, last 40 merged, hours: median about 236 (10 days), from 6 to 1506. Pi PRs
+  (`--search 'raspberry-pi in:title'`, last 40): median about 160 (6.7 days), 1 to 1699.
   `gh pr list -R NixOS/nixos-hardware --state merged --limit 40 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
-- Closed unmerged fork PRs: duplicates (#2096 of #1402), superseded (#2020 → #2064), declined as
+- Closed unmerged fork PRs: duplicates (#2096 of #1402), superseded (#2020 → #2064, #2125 → #2162), declined as
   trivial (#1993), or abandoned without comment (#2011, #2004).
 - Pi reviews come in several rounds of concrete questions and GitHub suggestions; authors who
   answer each point and apply suggestions get merged (#2012, #2019, #1894, #2128). Answer the thread

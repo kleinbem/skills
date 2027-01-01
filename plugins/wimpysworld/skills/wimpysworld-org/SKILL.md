@@ -12,7 +12,7 @@ skill wins where they differ. `wimpysworld` is a GitHub organization run by one 
 (`@flexiondotorg`). Its `.github` repo holds a README, a licence, `dependabot.yml`, since
 2026-11-24 (78dd928) a `profile/README.md` mirrored by `sync-profile.yml`, and the reusable
 `rerun-unacquired.yml` (retries jobs that got no runner): no org-wide `CONTRIBUTING.md` or
-templates. Sources: each repo's own files and `wimpysworld/tailor`'s `swatches/`. As of 2026-12-25.
+templates. Sources: each repo's own files and `wimpysworld/tailor`'s `swatches/`. As of 2027-01-01.
 
 ## 0. Org-wide hard rules
 

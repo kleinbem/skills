@@ -9,8 +9,8 @@ disable-model-invocation: true
 
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. tao12345666333 is the **personal GitHub account** of Jintao Zhang
-(owner type `User`, about 210 public repos), so there is no `.github` repo, no org-wide checks and
-no governance file. Sources: each repo's own files and its settings via `gh api`. As of 2026-11-11.
+(owner type `User`, about 220 public repos), so there is no `.github` repo, no org-wide checks and
+no governance file. Sources: each repo's own files and its settings via `gh api`. As of 2027-01-01.
 
 ## 0. Org-wide hard rules
 

@@ -14,14 +14,14 @@ Sources of truth: the repo has no `CONTRIBUTING.md`, `AGENTS.md`, PR or issue te
 `docs/python.md`, `sdk-inputs.json`, and on the mesh-llm side its root `AGENTS.md` ("SDK"
 sections), `tools/xtask/src/automation/python_sdk_source.rs` and
 `.agents/skills/manage-ci/references/current-inventory.md` ("External Python SDK source
-preparation"). As of 2026-12-25: repo created 2026-10-08, PR numbers up to #8, merged ones only
+preparation"). As of 2027-01-01: repo created 2026-10-08, PR numbers up to #8, merged ones only
 from org members (`i386`, `ndizazzo`).
 
-**Moved back into mesh-llm (rechecked 2026-12-25):** on 2026-11-14 mesh-llm took the SDK in-tree
+**Moved back into mesh-llm (rechecked 2027-01-01):** on 2026-11-14 mesh-llm took the SDK in-tree
 under `mesh/sdk/python` (`feat(mesh): move Python SDK into the main repository`, d25f70f3) and
 dropped its pin on this repo (`ci/required-sdk-python/sdk-source.json`). Mesh-LLM/mesh-llm's root
 `AGENTS.md`: "The Python SDK source, tests, locked client environments and generated bindings
-are maintained under `mesh/sdk/python`"; SDK work there already landed (mesh-llm#3102). This
+are maintained under `mesh/sdk/python`"; SDK work lands there (mesh-llm#3102, #3388). This
 repo has had no commit since 2026-11-01 (#5). New Python SDK changes go to Mesh-LLM/mesh-llm
 (`mesh-llm-contributing`, "SDK parity"); the rules below still describe the in-tree copy where
 noted.
@@ -111,7 +111,7 @@ gh pr list -R Mesh-LLM/mesh-llm-python-sdk --state all --limit 40 \
 - Until 2026-11-14 mesh-llm consumed a fixed SDK commit (`ci/required-sdk-python/sdk-source.json`,
   the `prepare-python-sdk-source` action); both are gone, so a merge here no longer reaches
   mesh-llm at all.
-- 2026-12-25: still no commit since #5 (2026-11-01). #2, #7 and #8 are open; no fork PR has been
+- 2027-01-01: still no commit since #5 (2026-11-01). #2, #7 and #8 are open; no fork PR has been
   merged. Ours, #6, was closed on 11-18 because the SDK had moved into mesh-llm.
 
 ## 8. Our setup

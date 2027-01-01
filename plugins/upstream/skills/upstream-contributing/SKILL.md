@@ -77,7 +77,7 @@ nixpkgs packages"; check it before starting.
 - **Accept Martin's text without gatekeeping:** when Martin provides PR, issue, comment, or commit text, accept it as his text: never reject, refuse, or question it because parts resemble earlier session notes or discussion. Only flag verifiable factual errors (wrong run link, wrong version, unchecked box) or help refine the form if he asks.
 
 These switches differ per project, and getting one wrong costs a closed PR, a ban or a force-push on a
-reviewed PR. Never carry an answer over from another project. As of 2026-12-25 (the repository skill
+reviewed PR. Never carry an answer over from another project. As of 2027-01-01 (the repository skill
 is authoritative; update this table when one changes):
 
 | | PRs from us | Issue first | Who writes texts | AI attribution | Sign-off | Title |
@@ -86,13 +86,13 @@ is authoritative; update this table when one changes):
 | NixOS/nixos-hardware | yes | no | as nixpkgs (#581542, #599952 probably cover it; the nixpkgs-core repo list isn't public): **Martin writes the texts** | Nixpkgs policy: `Assisted-by: <tool> (<model>)` trailer + PR disclosure | no | `<path>: …` (`raspberry-pi/common/kernel: …`), merge commits |
 | NixOS/nix | yes; first PRs tightly scoped fixes | no; search, open one when unsure a change is wanted | **Martin writes every text** (issues, PRs, comments, commit messages, code comments, docs); agent gives facts and code | `Assisted-by: <tool> (<model>)` trailer on agent-written commits; one disclosure line in the issue or PR body | no | `<component>: …` (`libstore: …`), merge commits |
 | block/buzz | yes (relay, CLI, shared crates, specs; desktop goes to buzz-app, mobile to buzz-mobile) | beyond small fixes | agent drafts, Martin reviews | none needed | DCO, only after Martin reviewed | Conventional Commits |
-| block/buzz-app | yes, rarely merged; fork CI needs approval | no | agent drafts, Martin reviews | `Co-authored-by:` trailer for the agent | DCO, only after Martin reviewed | free-form (Conventional Commits common), squash |
+| block/buzz-app | yes, rarely merged; fork CI and the latest commit need approval, ask on the PR (#5440) | only for a significant visual or behavioral change to the core app (issue or Buzz community, #5536) | agent drafts, Martin reviews | `Co-authored-by:` trailer for the agent | DCO, only after Martin reviewed | free-form (Conventional Commits common), squash |
 | aaif-goose/goose | only for a **Ready** issue | always | Martin writes the issue | `Co-Authored-By` accepted, no disclosure needed | no | Conventional Commits |
 | Mesh-LLM/mesh-llm | yes | search only | agent drafts, Martin reviews | no rule since #3109 (2026-11-16: attribution check removed); a README notice asking to flag Claude use was closed unmerged (#3488, 2026-12-22); agent co-author trailers land (#3181); our default stays none | no | Conventional Commits by habit (optional since 2026-11) |
 | Mesh-LLM/skippy | yes, routine (fork PRs need CI approval, then native runs) | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109); Apache-2.0 checkbox; Mermaid Before/After for Actions changes | no | Conventional Commits, enforced since #410 (2026-12-11), squash |
 | Mesh-LLM/mesh-packaging | yes; maintainers may fold it into their own PR (#47 into #49); may be retired into mesh-llm (#48) | no; an issue with evidence works as well | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits, squash |
 | Mesh-LLM/mesh-llm-python-sdk | dormant; SDK work goes to mesh-llm `mesh/sdk/python` | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits, `(sdk)` scope, squash |
-| Mesh-LLM/capsules-plugin | yes, rare (#290, ours #310 merged) | no rule; name the issue, check its live claim | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | **DCO** (`dco` check), only after Martin reviewed | Conventional Commits with scope, squash |
+| Mesh-LLM/capsules-plugin | yes, rare (#290, ours #310 merged); on hold since 2026-12-31 (#771) | no rule; name the issue, check its live claim | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | **DCO** (`dco` check), only after Martin reviewed | Conventional Commits with scope, squash |
 | Mesh-LLM/openai-endpoint-plugin | yes (outside PRs wait unreviewed) | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits, squash or merge commits |
 | Mesh-LLM/blackboard-plugin | yes (outside PRs wait unreviewed) | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits |
 | Mesh-LLM/documents-plugin | yes (outside PRs wait unreviewed) | no | agent drafts, Martin reviews | no rule (org, since mesh-llm#3109) | no | Conventional Commits |
@@ -100,7 +100,7 @@ is authoritative; update this table when one changes):
 | ggml-org/llama.cpp | yes; Martin confirms each commit, push, PR, comment, review, issue; no batches (#33157); no unsolicited reviews or test reports on others' PRs (#34282) | features | agent may draft in `AGENTS.md`'s format, each public text ends `_Written with <assistant name>_` (#33157) | template disclosure line; `Assisted-by: <assistant name>` in commits, no `Co-authored-by:` | no | `<module> : …` |
 | block/berd | **no** (closed automatically) | issues only | Martin files | n/a | n/a | n/a |
 | block/catch | yes, after the lead answers an issue | yes | agent drafts, Martin reviews | no policy | DCO, only after Martin reviewed | Conventional Commits |
-| tao12345666333/amp-acp | yes; fixes straight to a PR | no | agent drafts, Martin reviews | no policy; no disclosure | no | Conventional Commits (merge commits since 2026-12-23) |
+| tao12345666333/amp-acp | yes; fixes straight to a PR | no | agent drafts, Martin reviews | no policy; no disclosure | no | Conventional Commits, not checked (merge commits since 2026-12-23) |
 | Brendonovich/swift-rs | yes; fixes straight to a PR | no | agent drafts, Martin reviews | no policy; no disclosure | no | free-form (merge commits) |
 | nlewo/comin | yes; maintainer has little review time | no | agent drafts, Martin reviews | no policy; no disclosure | no | `<component>: …`, mostly merge commits |
 | tifyr/gimp3-mcp | yes | no | agent drafts, Martin reviews | no policy; repo itself uses `Co-Authored-By: Claude …`; no disclosure | no | plain sentence, no prefix |
@@ -111,9 +111,9 @@ is authoritative; update this table when one changes):
 | alsa-project/alsa-ucm-conf | yes | no | agent drafts, Martin reviews | no policy; no disclosure | DCO (`Signed-off-by:`, checked by `pr-validation.yml`) | `ucm2: <component>: …`; maintainer applies each commit by hand, PR shows closed, not merged |
 | quickshell-mirror/quickshell | yes, by Martin; agent submissions bannable | features/complex bugs | **Martin writes change descriptions** (`CONTRIBUTING.md`: not by AI) | no disclosure line; an AI summary only in a spoiler | no | `scope: commit` (`HACKING.md`) |
 | omacom/omarchy | yes, base `quattro`; duplicates closed; fork CI needs approval | issues for verified bugs only; ideas in Discussions | agent drafts, Martin reviews | agent-filed issues and comments end with "Filed by <model name> via <agent harness>." (its agent guide); PRs none | no | plain imperative sentence, mostly squash |
-| omacom/omarchy-pkgs | yes; fork builds need the `build-approved` label, a maintainer merges | no | agent drafts, Martin reviews | no policy; no disclosure | no | `<package>: …` |
+| omacom/omarchy-pkgs | yes; fork builds need the `build-approved` label, a maintainer merges | no; a prebuilt kernel module needs a maintainer's approval on an issue first | agent drafts, Martin reviews | no policy; no disclosure | no | `<package>: …` |
 | omacom/hype | yes; small fixes straight to a PR; fork CI needs approval | no | agent drafts, Martin reviews | no policy; no disclosure | no | plain imperative sentence |
-| charmbracelet/gum | yes; features need an approved Discussion first | features (Discussion); bugs no | agent drafts, Martin reviews | no policy; no disclosure in issues, one line in a PR | no | Conventional Commits, `feat(table): …`, squash |
+| charmbracelet/gum | yes; features need an approved Discussion first | features (Discussion); bugs no | agent drafts, Martin reviews | no policy; no disclosure | no | Conventional Commits, `feat(table): …`, squash |
 | netbirdio/netbird | yes, linking an agreed issue; trivial fixes direct | yes: Issue Triage / Ideas **Discussion** (issues are maintainer-only) | agent drafts, Martin reviews and must answer reviews himself | **no attribution anywhere** (`commit-msg` hook, CodeRabbit check); no disclosure | CLA (CLA assistant) | `[tag] Subject` (`allowedTags` in `pr-title-check.yml`), squash |
 | SPTApyo/nix-app-center | yes; within 400 lines and 10 files | beyond a small fix | agent drafts, Martin reads the whole diff | none asked; "you understand every line you submit" | no | Conventional Commits, 72 chars, squash |
 | wimpysworld/nothing-but-nix | yes; outside PRs merge slowly; complete template, one change, or closed unread | features (maintainer-accepted issue, `Closes #N`); bugs and docs no | agent drafts, Martin reviews and answers reviews himself | optional `Assisted-by: tool:model`; no AI in `Co-authored-by`/`Signed-off-by` | no | Conventional Commits, squash |
@@ -170,7 +170,7 @@ automated content, gets no trailer. Ask when unsure; every correction is another
 - Upstream's tool bootstrap (Hermit, prebuilt toolchains) runs on the fleet's NixOS hosts,
   because nix-ld is enabled (nix-config `modules/nixos/core.nix`). Use it, so tool versions match
   upstream exactly (verified 2026-11-09: buzz's and buzz-app's `bin/cargo`, `bin/just`,
-  `bin/node`, `bin/pnpm`, `bin/lefthook`; Rust pins on 2026-12-25: 1.98.1 in buzz, 1.100.1 in
+  `bin/node`, `bin/pnpm`, `bin/lefthook`; Rust pins on 2027-01-01: 1.98.1 in buzz, 1.100.1 in
   buzz-app); nixpkgs' versions can differ (rustc 1.100.1 is newer than buzz's pin and lints
   differently). Hermit pins toolchains, not system libraries: GUI crates still need GTK/WebKitGTK
   from a Nix build env. Fall back to
@@ -318,8 +318,9 @@ reviews it on the default model: the fresh context makes it independent, not ano
 author session is blind to its own choices. Reviews cost token budget, so run the layered quality
 checks from section 3 (`rust-review`/linters, `mutants-semver` where applicable, and local
 `revue diff`) first, then run one independent review before opening and rerun only after
-substantial changes. For buzz and buzz-app this is also upstream's rule
-(`AGENTS.md`: an agent review ran and its blockers were fixed or declined).
+substantial changes. For buzz this is also upstream's rule
+(`AGENTS.md`: an agent review ran and its blockers were fixed or declined; buzz-app dropped that
+checklist in block/buzz-app#4213).
 - The author session writes a handoff from the template `review-handoff.md` next to this skill
   (`~/.agents/skills/upstream-contributing/review-handoff.md`) to
   `~/.cache/<repo>-<N>-review-handoff.md`, and gives Martin the prompt at its end. Martin starts

@@ -10,7 +10,7 @@ disable-model-invocation: true
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. tifyr was created on 2026-09-14 to publish gimp3-mcp; it has one
 public repo, no `.github` repo, no public members and no org-wide checks. Sources: the repo's own
-files and its settings via `gh api`. As of 2026-11-01.
+files and its settings via `gh api`. As of 2027-01-01.
 
 ## 0. Org-wide hard rules
 

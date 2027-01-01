@@ -10,7 +10,7 @@ disable-model-invocation: true
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. SPTApyo is a **personal GitHub account** (owner type `User`), so
 there is no `.github` repo, no org-wide checks and no governance file. Sources: each repo's own
-files and its settings via `gh api`. As of 2026-11-17.
+files and its settings via `gh api`. As of 2027-01-01.
 
 ## 0. Org-wide hard rules
 
