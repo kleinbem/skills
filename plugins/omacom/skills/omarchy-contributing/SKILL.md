@@ -15,9 +15,9 @@ Sources of truth in the repo: `AGENTS.md` (`CLAUDE.md` is `@AGENTS.md`), `agents
 `default/agents/skills/omarchy-contribute/SKILL.md` (Omarchy's own guide for agents filing for a user),
 `docs/testing.md`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/{bug.yml,config.yml}`,
 `.github/SECURITY.md`, `.github/CODEOWNERS`, `.github/workflows/{test.yml,visual-evidence.yml,i18n-*.yml}`,
-`.greptile/config.json`. There is no `CONTRIBUTING.md`. As of 2026-12-25.
+`.greptile/config.json`. There is no `CONTRIBUTING.md`. As of 2027-01-01.
 
-Shape: DHH's project, very busy. About 5300 open PRs and 2900 open issues;
+Shape: DHH's project, very busy. About 5500 open PRs and 3000 open issues;
 `quattro` gets dozens of commits a day. The repo moved from basecamp/omarchy (old links redirect).
 
 ## 0. Hard rules that decide the agent's role
@@ -40,7 +40,7 @@ Shape: DHH's project, very busy. About 5300 open PRs and 2900 open issues;
 - Duplicates are the main reason outside PRs get closed: "Closing as a duplicate of #18302, which
   … was opened first" (dhh on #18351); the earlier PR wins unless it has a defect. Search issues
   and PRs by symptom and fix words, then check the changed files of all open PRs (`--search`
-  only reads titles, bodies and comments; with ~5300 open PRs this takes several minutes):
+  only reads titles, bodies and comments; with ~5500 open PRs this takes several minutes):
   `gh pr list -R omacom/omarchy --state open --limit 10000 --json number,title,files --jq '.[] | select(any(.files[].path; contains("<path>"))) | "#\(.number) \(.title)"'`
   (`gh pr list --json files` caps at 100 files per PR; for any PR returning 100 files, check `gh api --paginate repos/omacom/omarchy/pulls/<N>/files --jq '.[].filename'`).
 - If a fix PR already exists, don't open another; a 👍 on the PR going forward (omarchybot names
@@ -52,7 +52,8 @@ Shape: DHH's project, very busy. About 5300 open PRs and 2900 open issues;
 ## 2. Designing the change
 
 - Follow `AGENTS.md` and the `agents/skills/<area>.md` it names for the area (bin commands,
-  install scripts, shell/QML, migrations, visual verification).
+  install scripts, shell/QML, migrations, visual verification; since #26070 also
+  `snapdragon-compatibility.md` for bringing up a Snapdragon laptop across omarchy-pkgs and omarchy).
 - Bash: `#!/bin/bash`, two-space indent, `[[ ]]` and `(( ))`, Omarchy helpers (`omarchy-pkg-add`,
   `omarchy-cmd-present`, `omarchy-notification-send`) instead of raw commands.
 - A change to a shipped `config/` file also needs a migration under `migrations/` that fixes
@@ -74,6 +75,8 @@ Shape: DHH's project, very busy. About 5300 open PRs and 2900 open issues;
   (#23438); run anything else that opens windows with `./test/headless <command>`. Never set
   `OMARCHY_TEST_USE_LIVE_COMPOSITOR=1` outside a disposable VM.
 - On NixOS compare a failing file against unmodified `quattro` before blaming the change.
+- Go cores under `cmd/` have their own tests: CI runs `gofmt -l`, `go vet ./...` and
+  `go test -race ./...` in each before the VM starts (`test.yml`, `docs/testing.md`, #24936).
 - QML under `shell/` must pass qmllint (`test/shell.d/qmllint-test.sh` with `shell/.qmllint.ini`,
   part of `./test/all` since #20549); it skips when qmllint is missing, so put it on the PATH
   (`nix shell nixpkgs#qt6.qtdeclarative`).
@@ -115,17 +118,18 @@ Shape: DHH's project, very busy. About 5300 open PRs and 2900 open issues;
 
 ## 7. What the history shows
 
-As of 2026-12-25 (last 100 merged PRs, from 2026-12-18):
+As of 2027-01-01 (last 100 merged PRs, from 2026-12-30):
 `gh pr list -R omacom/omarchy --state merged --limit 100 --json isCrossRepository,author,mergedBy`
-- 15 of 100 merged PRs came from forks; merged in 0-97 h. Authors: dhh 48, omarchybot 33,
-  ThePrimeagen 10. Mergers: dhh 50, omarchybot 28, ThePrimeagen 11.
-- Since 2026-12-01: 614 PRs merged, 553 closed unmerged. Of 100 closed since 12-15, 94 came from
-  forks; the largest group is duplicates or superseded PRs (#24196 for #24195, #23266 for #23257),
-  then PRs their own authors withdrew.
+- 6 of 100 merged PRs came from forks; merged in 0-23 h. Authors: dhh 58, omarchybot 34,
+  emirb 2. Mergers: dhh 65, omarchybot 34, ThePrimeagen 1.
+- Since 2026-12-01: 1108 PRs merged, 1178 closed unmerged. Of 100 closed since 12-26, 82 came from
+  forks. The largest group that week: PRs for Voxtype and Hex, which dhh closed when he dropped both
+  (#26032, #26063). Then duplicates or superseded PRs (#24946 for #24772, #25981 for #25982) and
+  PRs their own authors withdrew.
 - A verified outside fix can still wait months: #8055 (region share offset) was opened 2026-08-24,
-  verified by omarchybot 2026-09-28, still open 2026-12-25 with three duplicates.
-- Commits on `quattro` since 2026-12-01: 923; Omarchybot 287, Omabot 203, dhh 168, Emir Beganović 72,
-  ThePrimeagen 55.
+  verified by omarchybot 2026-09-28, still open 2027-01-01 with three duplicates.
+- Commits on `quattro` in 2026-12: 1454; Omarchybot 416, dhh 359, Omabot 203, Emir Beganović 120,
+  ThePrimeagen 87.
 - dhh rejects per-device divergence: "system has to be consistent across all devices running
   omarchy" (#17931).
 
@@ -138,10 +142,10 @@ As of 2026-12-25 (last 100 merged PRs, from 2026-12-18):
   forward: omacom/omarchy#8055 (duplicates #15120, #16260, #16417; issue duplicate #16255). This is
   the report kleinbem/nix-omarchy's `pkgs/hyprland-preview-share-picker.nix` pin comment links
   (kleinbem/nix-omarchy#6); the pin moves past the picker's v0.3.1 once #8055 lands.
-  On 2026-12-25 both are open; #8055 last moved on 2026-11-26, when its check expired unapproved.
+  On 2027-01-01 both are open; #8055 last moved on 2026-11-26, when its check expired unapproved.
 - Our issue #20029 (floating windows lose their titlebar on a shorter scaled monitor, 2026-11-24) is open:
   omarchybot reproduced the unchanged window size within 25 minutes, but not the lost titlebar. No PR of
-  ours yet (2026-12-25); org-level threads are in `omacom-org`.
+  ours yet (2027-01-01); org-level threads are in `omacom-org`.
 
 ## Review checklist
 

@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Sources: each repo's `CONTRIBUTING.md` and `AGENTS.md` (the org's
-`.github` repo holds only its profile). As of 2026-12-25.
+`.github` repo holds only its profile). As of 2027-01-01.
 
 ## 0. AI usage: the strictest org we contribute to
 

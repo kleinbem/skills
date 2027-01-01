@@ -13,7 +13,7 @@ Determinate Systems (137 public repos, determinate.systems). Its `.github` repo 
 `CODE_OF_CONDUCT.md`, `README.md`, `profile/README.md`, a README template and one workflow that
 regenerates the profile: no `CONTRIBUTING.md`, no `SECURITY.md`, no governance file, no org-wide
 issue or PR templates. Sources: `DeterminateSystems/.github`, each repo's own files, check runs on
-recent PRs, settings via `gh api`. As of 2026-12-22.
+recent PRs, settings via `gh api`. As of 2027-01-01.
 
 ## 0. Org-wide hard rules
 
@@ -25,8 +25,10 @@ recent PRs, settings via `gh api`. As of 2026-12-22.
   determinate-nix-action and magic-nix-cache-action show builds, tests, `zizmor` and CodeRabbit
   only. `gh api repos/DeterminateSystems/<repo>/commits/<sha>/check-runs --jq '.check_runs[] | "\(.name) \(.app.slug)"'`
 - **CodeRabbit reviews PRs** in nix-src, nix-installer and magic-nix-cache-action (check
-  `CodeRabbit`, app `coderabbitai`); not seen on determinate or determinate-nix-action. No
-  `.coderabbit.yaml` in the repos. Answer its threads (shared rule).
+  `CodeRabbit`, app `coderabbitai`). On determinate and determinate-nix-action the check is on
+  some PRs (determinate#223, #227; determinate-nix-action#94) and not on others (determinate#222,
+  determinate-nix-action#93). No `.coderabbit.yaml` in the repos. Answer its threads (shared
+  rule).
 - **Code of conduct:** `CODE_OF_CONDUCT.md` in the org `.github` repo (Contributor Covenant
   wording); conduct reports go to `support@determinate.systems`.
 
@@ -66,7 +68,7 @@ recent PRs, settings via `gh api`. As of 2026-12-22.
 | DeterminateSystems/nix-src | `nix-src-contributing` | Determinate Nix CLI (C++), fork of NixOS/nix; bug reports for `nix` under Determinate Nix |
 | DeterminateSystems/nix-installer | none yet | Rust installer; own `CONTRIBUTING.md` (non-minor changes need an issue first) and PR template |
 | DeterminateSystems/determinate | none yet | flake with the NixOS module for Determinate; no contribution files |
-| DeterminateSystems/determinate-nix-action | none yet | GitHub Action that installs Determinate Nix; kleinbem/actions `nix-setup` pins it (`v3.24.5`) |
+| DeterminateSystems/determinate-nix-action | none yet | GitHub Action that installs Determinate Nix; kleinbem/actions `nix-setup` pins it (`v3.25.0`) |
 | DeterminateSystems/nix-installer-action | none yet | GitHub Action for the installer; own `CONTRIBUTING.md` and PR template |
 | DeterminateSystems/magic-nix-cache-action | none yet | GitHub Actions cache for Nix; PR template only |
 | DeterminateSystems/flake-checker | none yet | `flake.lock` health checks (Rust); no contribution files |

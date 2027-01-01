@@ -13,9 +13,9 @@ Sources of truth: `AGENTS.md` (since 12-21), `CONTRIBUTING.md`, `SECURITY.md`, `
 `CHANGELOG.md`, `docs-site/AGENTS.md` (docs pages), `.github/CODEOWNERS`, `.github/workflows/`
 (`ci`, `dco`, `e2e`, `neutrality`, `release`, `settlement-pin`), `docs/REAL-HOST-VERIFICATION.md`.
 No PR or issue templates. The repo was `Mesh-LLM/capsules` (and `capsule-emit-mesh` before
-0.1.3); old links redirect. As of 2026-12-25: one Rust crate (`crates/evidence-plugin`, binary
+0.1.3); old links redirect. As of 2027-01-01: one Rust crate (`crates/evidence-plugin`, binary
 `capsules`) plus a pnpm web UI (`web-ui/`) and a docs site (`docs-site/`, #425); latest release
-v0.1.29 (12-25), three in December after one every few days in November.
+v0.1.33 (12-31), seven in December, four of them after 12-25.
 
 ## 0. Hard rules
 
@@ -39,10 +39,14 @@ v0.1.29 (12-25), three in December after one every few days in November.
 - Work is coordinated through issues: Ethan Zhang's agent posts "Started: …" / "Released: …"
   claims and a "How ack" plan; Steven Mih writes requirements and gates tags. Read the issue's
   last comments for a live claim before working on it, and name the issue in the PR.
-- Related trackers worth knowing (all open 12-25): #52 (depend on mesh-llm-plugin by published
-  version, not git rev; crates.io still ends at 0.78.1, waits on Mesh-LLM/mesh-llm#3150), #281
-  (host version and plugin catalog), #291 (the org's plugin CI standard, deliberately not applied
-  here).
+- **On hold since 2026-12-31:** Steven ruled "lets hold mesh till done with go work is done then
+  we port rust and other after" (relayed by Ethan's agent in #771). The agent closed #867
+  unmerged for it and stopped the `evidence-interop/3` move. Read #771 for whether the hold
+  still stands before proposing work.
+- Related trackers worth knowing (01-01): #52 (depend on mesh-llm-plugin by published
+  version, not git rev; crates.io still ends at 0.78.1, waits on Mesh-LLM/mesh-llm#3150) and
+  #291 (the org's plugin CI standard, deliberately not applied here) are open; #281 (host
+  version and plugin catalog) was closed on 12-27.
 - Outside PRs are rare: #290 (Windows `.zip`, issue #288 first) merged by Steven in 14 h;
   #285 (Steven) closed in favour of Ethan's #286; ours, #310, took 15 days (section 7).
 
@@ -76,7 +80,7 @@ v0.1.29 (12-25), three in December after one every few days in November.
 ## 3. Building and validating on NixOS
 
 - Toolchain pinned in `rust-toolchain.toml` and `ci.yml`/`release.yml` (`RUST_TOOLCHAIN`,
-  1.97.1 on 12-25; `scripts/check.sh repo` fails when they differ, #401); use it (`rustup` via
+  1.97.1 on 01-01; `scripts/check.sh repo` fails when they differ, #401); use it (`rustup` via
   `nix shell nixpkgs#rustup`), not nixpkgs' rustc: a newer compiler adds lints CI doesn't have.
 - Before every push: `scripts/check-touched.sh` (`CONTRIBUTING.md`, #530): the key scan, then
   lint, format, type check and tests of what changed since `origin/main` (`ASG_CHECK_BASE`
@@ -93,12 +97,13 @@ v0.1.29 (12-25), three in December after one every few days in November.
   since kleinbem/mesh-llm-ci#24 (11-26), so its macOS and Windows rows should work here too
   (shown for buzz-app; not yet tried on this repo).
 - `scripts/check.sh rust` runs fmt, clippy, the unit tests on all threads and the interop tests
-  in `tests/` one at a time (they share ports).
+  in `tests/` one at a time (they share ports). CI gives that step an empty `TMPDIR` and fails
+  on anything left in it (`ci.yml`, #805): a test removes what it makes.
 - Compare a failure with an unmodified `main` run on the fork before blaming the change: on
   11-18 the e2e failed on main too (History page vs `history_card/2`, #303, fix in #304).
 - Another host version for the e2e: a fork-only commit changing `MESH_LLM_VERSION` and the
   `_ASSET_*`/`_SHA256_*` pairs (the release asset's `digest`), now in `scripts/e2e-inputs.env`
-  (#401; pinned to 0.81.0 on 12-25). On 0.78.1 main itself timed out at the third
+  (#401; pinned to 0.81.0 on 01-01). On 0.78.1 main itself timed out at the third
   node's corroboration, so run main beside the change.
 
 ## 4. Commits
@@ -111,7 +116,7 @@ v0.1.29 (12-25), three in December after one every few days in November.
 ## 5. Pull request
 
 - No template. #290 used `Closes #N`, `## Original problem` and `## Fix`; Ethan's December bodies
-  mostly have no headings (24 of the last 25, 12-25). Martin's text stays in his voice: result first, why it's needed, test runs.
+  have no headings (none in the last 25, 01-01). Martin's text stays in his voice: result first, why it's needed, test runs.
 - Check runs on a PR: `ci` (plugin on linux-x86_64, linux-arm64, macos-arm64, a Windows
   subset on x86_64 and ARM64 since #470; web UI on three; six mutant shards; checks; evidence
   interop profile; settlement report; reproducible package), `dco`, `neutrality`, CodeRabbit
@@ -143,8 +148,8 @@ gh pr list -R Mesh-LLM/capsules-plugin --state merged --limit 40 --json author,m
   discussion happens in issues.
 - 2026-12-01: all 73 squash merges since 11-18 are Ethan's
   (`git log --since=2026-11-18 --format=%an origin/main | sort | uniq -c`).
-- 2026-12-25, since 12-01: 164 PRs merged, median under an hour from opening; 159 are Ethan's,
-  two i386's, two Dependabot's, one ours. Steven merged four of the last five.
+- 2027-01-01, since 12-01: 200 PRs merged, median under an hour from opening; 195 are Ethan's,
+  two i386's, two Dependabot's, one ours. All 39 since 12-25 are Ethan's, merged by himself.
 - Ours, #310 (opened 11-19, merged 12-04 by Steven): Ethan's agent reviewed and approved it on
   the PR, asked for the changelog bullet to move, and it needed several rebases because `main`
   kept touching `CHANGELOG.md`. Quote the fork CI and e2e runs in the PR: the agent checks them.

@@ -12,7 +12,7 @@ where they differ.
 
 Sources of truth: `README.md`, `AGENTS.md` (since 2026-11-18, same text as Hyprland's),
 `.github/workflows/{nix.yml,vouch-prs.yml,nix-update-inputs.yml}`, issues #426, #440, #477, #478.
-As of 2026-12-25.
+As of 2027-01-01.
 
 ## 0. Hard rules that decide the agent's role
 
@@ -23,7 +23,7 @@ As of 2026-12-25.
   PR is closed immediately by bot. `kleinbem` is vouched since 2026-11-15 (`hyprwm-org`); still discuss
   patches on related GitHub issues first.
 - **PR Titles & Commits:** `<component>: <imperative summary>` (e.g. `drm: re-read possible CRTCs when rescanning connectors`).
-  PRs are rebased, not squashed: all 54 commits 2026-11-12 to 12-25 landed without `(#N)`, contributors'
+  PRs are rebased, not squashed: all 56 commits 2026-11-12 to 12-31 landed without `(#N)`, contributors'
   commits committed by Vaxry, so each commit title must stand on its own (`drm/atomic: ...`, `renderer/sync: ...`).
 - **Code style:** Modern C++23, strict formatting matching existing backend code (`clang-format`), no tabs;
   `AGENTS.md` "Style guidelines" and "Core code guidelines" (the list is in `hyprland-contributing`).
@@ -58,6 +58,6 @@ nix develop . --command bash -c 'cmake -B build -DCMAKE_BUILD_TYPE=Release && cm
 
 2. **`drm: reconnect an output whose connector gained modes`**: retest on current `main` before proposing it.
    b17d57d (#522) already reconnects when the EDID changed; only modes that appear without an EDID change are
-   left (`DRM.cpp` has no check for that on 2026-12-25).
+   left (`DRM.cpp` has no check for that on 2027-01-01).
    - Touchpoint: `src/backend/drm/DRM.cpp` inside `CDRMBackend::recheckOutputs()`.
    - Effect: Reconnects output when `conn->status == DRM_MODE_CONNECTED && conn->output && conn->output->modes.empty() && conn->maxMode.x > 0`.

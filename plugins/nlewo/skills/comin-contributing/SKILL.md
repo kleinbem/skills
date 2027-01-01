@@ -13,7 +13,7 @@ where they differ.
 Sources of truth in the repo: `readme.md`, `docs/contribute.md` (only how to run comin locally),
 `docs/{design,howtos,features,release-notes}.md`, `.github/workflows/{go,nix}.yml`, `flake.nix`,
 `nix/{package,go-test,lint}.nix`. No `CONTRIBUTING.md`, no `AGENTS.md`, no PR or issue
-templates, no `CODEOWNERS`, no Dependabot or Renovate. As of 2026-12-25 (main `1e11d43`, latest
+templates, no `CODEOWNERS`, no Dependabot or Renovate. As of 2027-01-01 (main `6296251`, latest
 release v0.15.0 of 2026-12-15).
 
 MIT, about 1300 stars, one maintainer (`@nlewo`, Antoine Eiche) who reviews and merges
@@ -28,12 +28,12 @@ when he can't review (#216, #231).
   no disclosure (not required).
 - **No issue-first rule.** Outside contributors open PRs directly; most merged fixes had no issue.
 - **SSH signature code:** the maintainer doesn't want to maintain SSH signature verification in
-  comin. He waits for go-git's verifier plugins (go-git/x#13, still open 2026-12-25, built on
+  comin. He waits for go-git's verifier plugins (go-git/x#13, still open 2027-01-01, built on
   go-git/go-git#2235) to replace comin's own code, and left #216 (jj `change-id` fix in comin's
   code) unreviewed for that reason; it was closed 2026-12-08 ("Fixed by #249"). He said: "Once
   supported by go-git, i will however have no issue at all in bumping our go-git version". So
-  signature fixes go through go-git, and a go-git bump is welcome. #264 (open, no answer yet) moves
-  the check to OpenSSH through `git verify-commit` instead.
+  signature fixes go through go-git, and a go-git bump is welcome. #264 (open, no answer by
+  2027-01-01) moves the check to OpenSSH through `git verify-commit` instead.
 
 ## 1. Before starting
 
@@ -89,12 +89,14 @@ when he can't review (#216, #231).
 
 ## 7. What the history shows
 
-- Merge times of fork PRs (last 40 merged, 2026-12-25), hours: 4, 4, 14, 15, 24, 24, 40, 49, 57,
-  57, 66, 67, 68, 71, 104, 137, 141, 142, 170, 217, 538, 617, 658, 748, 1457 (median 68). Small
+- Merge times of fork PRs (last 40 merged, 2027-01-01), hours: 1, 2, 4, 4, 14, 15, 24, 40, 40,
+  49, 66, 67, 71, 89, 104, 137, 141, 142, 170, 217, 538, 617, 658, 877, 1457 (median 71). Small
   fixes land in days, features and Darwin changes in weeks (#243, #232, #214).
   `gh pr list -R nlewo/comin --state merged --limit 40 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
 - Closed unmerged fork PRs are rare: #221 (backlog cleanup, reopen offered), #147 (agent PR),
-  #219 (withdrawn after his review: a failed deployment needs a retry mechanism, not a redeploy).
+  #219 (withdrawn after his review: a failed deployment needs a retry mechanism, not a redeploy),
+  #246 (withdrawn by the author). Of two PRs for the same bug he closes one in favor of the one
+  he prefers, an older fork PR or his own (#271 for #236, #256 for #257).
 - Review comments are few and concrete: races, shared helpers (#243), state semantics (#250, #269),
   "could be moved out of this PR to not block it" (#199).
 - Dependency bumps are rare and manual (go.mod history: Go 1.24 in 2025-11, go-git at v5.11.0
@@ -110,10 +112,15 @@ when he can't review (#216, #231).
   affected our `testing-<host>` canaries; production commits are GitHub squashes without
   `change-id`. Ours, #241 (go-git v5.18.0, `d57893d`), fixed it without new signature code; its SSH
   fetch regression on hosts that pin only GitHub's ed25519 host key (#248) is fixed by #249, also in
-  v0.15.0. nix-config locks `1e11d43` (2026-12-22), which has both.
-- `comin` reports 0.14.0 for v0.15.0 and later (`version` in `nix/package.nix`; #265 is open).
+  v0.15.0. nix-config locks `6296251` (2026-12-31), which has both.
+- The v0.15.0 tag reports 0.14.0 (`version` in `nix/package.nix`); #265 (merged 2026-12-26) set
+  it to 0.15.0 on main.
 - Since #214 (2026-12-22, breaking, unreleased) the host config needs
-  `nixpkgs.overlays = [ comin.overlays.default ];`.
+  `nixpkgs.overlays = [ comin.overlays.default ];`. #279 (open, 2026-12-30) redoes #214
+  "without breaking changes"; it is under discussion.
+- Since #257 (2026-12-28, breaking, unreleased) `unix_socket_group` of the gRPC socket defaults
+  to `""` (no group change) instead of `"users"`: set it where a user other than root talks to
+  the agent (`docs/release-notes.md`). Our lock has it.
 - Our #243 (`comin confirmation accept --for`) merged 2026-12-21, not released yet. Martin offered
   there to try the maintainer's planned `on-calendar` confirmation mode next.
 - Clone at `~/Develop/github.com/nlewo/comin` with jj, remotes `origin` and `fork`

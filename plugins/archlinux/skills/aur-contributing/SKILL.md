@@ -13,7 +13,7 @@ Sources of truth (read the relevant ones fully before acting): ArchWiki "AUR sub
 guidelines", "Arch package guidelines", "PKGBUILD", "Creating packages", ".SRCINFO", "namcap",
 "Arch User Repository"; the developer manual's package guidelines (manual.archlinux.page:
 `package-guidelines/rust`, `/nodejs`, `/security`, `/vcs`); `man PKGBUILD`, `man makepkg`.
-As of 2026-10-22; the Rust page, archlinux.org/news and section 8 rechecked 2026-12-25 (the wiki blocks
+As of 2026-10-22; the Rust page, archlinux.org/news and section 8 rechecked 2027-01-01 (the wiki blocks
 automated fetches).
 
 The AUR has no pull requests, reviews or CI. Every pkgbase is its own git repo
@@ -112,7 +112,7 @@ directly, and "packages that violate the rules may be deleted without warning".
 - Automated updates are allowed at your own risk; they don't replace manual checks
   (license, dependencies), and malfunctioning accounts and their packages may be removed.
 
-## 7. What the history shows (2026-12-12)
+## 7. What the history shows (2026-12-12; versions and his PKGBUILD reread 2027-01-01, unchanged)
 
 - AUR `mesh-llm`, `mesh-llm-vulkan`, `mesh-llm-cuda`, `mesh-llm-rocm`: maintainer luciddream
   (George Sofianos, on GitHub and the Mesh-LLM Discord `sofiageo`, one merged
@@ -128,7 +128,9 @@ directly, and "packages that violate the rules may be deleted without warning".
   installs, with `MESH_LLM_NATIVE_RUNTIME_BUNDLE_DIR`, as the only reason to keep them.
 - Rerun: `curl -s "https://aur.archlinux.org/rpc/v5/info?arg[]=mesh-llm&arg[]=mesh-llm-cuda"`,
   `curl -s 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h=mesh-llm'`,
-  `git clone https://aur.archlinux.org/<pkg>.git` (read-only, no account needed).
+  `git clone https://aur.archlinux.org/<pkg>.git` (read-only, no account needed). Where Anubis
+  refuses these, the GitHub mirror has the files but no votes or comments:
+  `gh api -H "Accept: application/vnd.github.raw" "repos/archlinux/aur/contents/PKGBUILD?ref=<pkgbase>"`.
 
 ## 8. Our setup and current threads
 
@@ -160,7 +162,9 @@ directly, and "packages that violate the rules may be deleted without warning".
     packages every Monday (#23) and in the chroot every Wednesday (#25), `mesh-llm` and `skippy` from
     upstream `main` every night (`canary.yml`, #24).
   - On a bump: read the Skippy pin from mesh-llm's `scripts/skippy-pin.sh` and bump the three
-    Skippy pkgbases to it.
+    Skippy pkgbases to it. After 0.81.0 the script prints the commit and version resolved from
+    `Cargo.lock`: mesh-llm tracks Skippy's `main` (Mesh-LLM/mesh-llm#3410), so the pin may be a
+    commit between Skippy releases.
 - **Skippy build gotchas** (`scripts/package-native-runtime.sh --build`):
   - `WHISPER_WORKDIR` must already be a clean checkout at the pin: point it at makepkg's
     `$srcdir/whisper.cpp`. Skippy only clones from `WHISPER_UPSTREAM_URL` when `WHISPER_WORKDIR` is unset.

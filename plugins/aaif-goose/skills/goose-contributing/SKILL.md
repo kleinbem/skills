@@ -12,7 +12,7 @@ This skill holds only what is specific to goose and wins where they differ.
 
 Sources of truth in the repo: `CONTRIBUTING.md`, `AGENTS.md` (also `CLAUDE.md`), `.github/pull_request_template.md`,
 `.github/ISSUE_TEMPLATE/` (bug report, feature request) and `.github/workflows/ci.yml`. Read them before acting; this
-skill summarises them as of 2026-12-25 and adds what applies to our setup.
+skill summarises them as of 2027-01-01 and adds what applies to our setup.
 
 Local setup (kleinbem): clone `~/Develop/github.com/aaif-goose/goose` (jj, colocated), remotes `origin` = upstream and
 `fork` = `kleinbem/goose`. Branches go to `fork`; PRs go from the fork to `aaif-goose/goose:main`.
@@ -61,7 +61,7 @@ Follow `AGENTS.md`; reviewers and the AI reviewer check against it:
 
 Upstream uses Hermit (`source bin/activate-hermit`). Its prebuilt tools run on the fleet's NixOS
 since nix-ld (verified for buzz and buzz-app 2026-11-09; check `bin/cargo --version` here first).
-- Rust: the repo pins a toolchain in `rust-toolchain.toml` (1.99.0 on 2026-10-18), newer than nixpkgs' `rustc`. If
+- Rust: the repo pins a toolchain in `rust-toolchain.toml` (1.99.0 on 2027-01-01), newer than nixpkgs' `rustc`. If
   Hermit's `bin/cargo` fails, use `nix shell nixpkgs#rustup` (nixpkgs' rustup patches the toolchains it downloads),
   which follows the pin.
 Either way, Hermit pins tools, not system libraries or test settings:
@@ -92,7 +92,9 @@ Either way, Hermit pins tools, not system libraries or test settings:
 - An AI reviewer (Codex) comments on PRs. **Answer every comment**: fix it, or reply in one line why it isn't an
   issue. Unanswered AI review comments can get the PR closed.
 - Merge times for fork PRs vary from hours to months: the 76 merged 2026-12-01 to 12-24 took 0 h to 91 days, half of
-  them over nine days (2026-10-18 to 10-25: 12 merged, 1 h to 23 days).
+  them over nine days (2026-10-18 to 10-25: 12 merged, 1 h to 23 days). None was merged 2026-12-25 to 2027-01-01.
+- `stale.yml` labels a PR `stale` after 23 days without activity and closes it 7 days later; a comment or a push
+  resets the clock. It closed nine fork PRs 2026-12-26 to 2027-01-01, one before it got a review (#13870).
 
 ## 5. For nixpkgs
 
@@ -107,7 +109,8 @@ From the last 80 closed or merged pull requests from forks (2026-10, 37 merged, 
   18 added a server to the retired MCP directory. Waiting for Ready is the single most important rule.
   2026-12-01 to 12-25: 66 fork PRs closed, 25 with the notice (now marked `github-issue-manager:issue-first`), about 20
   for the retired directory; of the 76 merged ones, 74 were linked to the issue they close. A PR can also just get no
-  answer: three were closed by their authors for that (#14008, #14135, #14138).
+  answer: three were closed by their authors for that (#14008, #14135, #14138). 2026-12-25 to 2027-01-01: 28 fork PRs
+  closed, 10 with the notice, 9 for the retired directory, 9 by the stale bot (section 4).
 - **Duplicates and stale fixes get closed:** check open PRs and `main` for the same fix first (#12500 closed as a
   duplicate of #12509; #12654 "should be fixed on main now"). If a maintainer can't reproduce the problem, the
   discussion moves to the issue (#12584).

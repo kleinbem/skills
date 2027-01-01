@@ -17,9 +17,9 @@ Sources of truth in the repo: `CONTRIBUTING.md` (with the "Automation/AI policy"
 `.coderabbit.yaml`, `HACKING.md`, `maintainers/{README,backporting,release-process,security-reports}.md`,
 and the manual's `doc/manual/source/development/{contributing,testing,cxx,cli-guideline}.md`.
 Rulesets: `gh api repos/NixOS/nix/rulesets`. No `AGENTS.md`, no issue-template `config.yml`
-(blank issues allowed), no own `SECURITY.md` (the org's applies). Summary as of 2026-12-25.
+(blank issues allowed), no own `SECURITY.md` (the org's applies). Summary as of 2027-01-01.
 
-LGPL-2.1, about 18,000 stars, about 2,500 open issues and 630 open PRs, default branch `master`
+LGPL-2.1, about 18,000 stars, about 2,500 open issues and 645 open PRs, default branch `master`
 (version 2.37 in development; latest release 2.36.1 of 2026-12-13, branch `2.36-maintenance`;
 `2.34-maintenance` and `2.35-maintenance` still get backports, #17010). The Nix team
 (`@NixOS/nix-team`, nixos.org/community/teams/nix) triages on a project board in two weekly
@@ -102,7 +102,7 @@ What that means for us:
   pointless `stat` (#16744, #16734) all get questioned. Fix the cause, keep the diff small.
 - Tests with the fix (`CONTRIBUTING.md` checklist): functional `tests/functional/*.sh`, unit
   `src/*/tests` (GoogleTest), integration `tests/nixos/*`. A regression test fails on the old code.
-  Reviewers ask to split tests into their own file (#16760).
+  Reviewers ask to split tests into their own file (#16760, #17107).
 - **Release note** for user-visible or incompatible changes: a file in `doc/manual/rl-next/`
   with `synopsis:`, `issues:`, `prs:` frontmatter and a paragraph (format in
   `development/contributing.md`, "Add a release note"). Reviewers ask for one when behaviour
@@ -112,8 +112,8 @@ What that means for us:
 ## 3. Building and validating on NixOS
 
 - Versions without building: `nix shell nixpkgs#nixVersions.latest` (release,
-  2.36.1; `nixVersions.stable` is still 2.35.6 on nixpkgs `master` as of 2026-12-25),
-  `nixpkgs#nixVersions.git` (a master snapshot, `2.37pre20261220_…` as of 2026-12-25),
+  2.36.1; `nixVersions.stable` is still 2.35.6 on nixpkgs `master` as of 2027-01-01),
+  `nixpkgs#nixVersions.git` (a master snapshot, `2.37pre20261220_…` as of 2027-01-01),
   `nixpkgs#nixVersions.nix_2_34` etc. for older series. Current master exactly:
   `nix shell github:NixOS/nix` (builds from source when Hydra's `nix:master` output isn't
   substitutable; heavy, so a GitHub runner or the Orin, not the PC).
@@ -176,16 +176,16 @@ What that means for us:
 
 ## 7. What the history shows
 
-Measured 2026-12-25 (commands in `contribution-skill-authoring`, section 3):
-- Merged PRs are mostly from team branches: 8 of the last 40 came from forks. Fork PRs in the
-  last 200 merged (51, back to 2026-10-27): median about 12 hours, 1 to 473.
+Measured 2027-01-01 (commands in `contribution-skill-authoring`, section 3):
+- Merged PRs are mostly from team branches: 12 of the last 40 came from forks. Fork PRs in the
+  last 200 merged (53, back to 2026-10-29): median about 11 hours, 1 to 473.
   `gh pr list -R NixOS/nix --state merged --limit 200 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
-- Mergers of the last 40 (since 2026-12-10): xokdvium 20, Ericson2314 7, the `internal-nix-ci`
-  app 6, lisanna-dettwyler 3, edolstra 2, roberth 2.
+- Mergers of the last 40 (since 2026-12-13): xokdvium 24, Ericson2314 6, the `internal-nix-ci`
+  app 5, roberth 3, edolstra 1, lisanna-dettwyler 1.
   `gh pr list -R NixOS/nix --state merged --limit 40 --json mergedBy --jq 'group_by(.mergedBy.login)[] | "\(.[0].mergedBy.login) \(length)"'`
 - Closed fork PRs: superseded by a maintainer's own fix (#16617 → #16619, #16625, #16653 →
   #16991, #16446 → #16502), moved to a team branch (#16771), fixed upstream instead (#16614:
-  boost). Search open PRs before starting.
+  boost), withdrawn after xokdvium's objection (#17061). Search open PRs before starting.
 - Bug issues get a maintainer answer within a day or two, usually xokdvium: a workaround
   (#16737), "intended" with the reason (#16822, #16819), or confirmation with the bisected first
   bad version (#16644). Well-sourced reports with a reproducer and a root cause get fixed fast
@@ -193,8 +193,8 @@ Measured 2026-12-25 (commands in `contribution-skill-authoring`, section 3):
 - Review style: short questions and GitHub suggestions ("Can you reuse isTTY …?", "This seems
   unnecessary"); authors answer each point in one line and push (#16744, #16711).
 - `Assisted-by:` trailers are common in merged commits, from team members too (64ee1277a5,
-  f566910ee8, 9c7f0b8469): 89 of the 193 non-merge commits on `master` since 2026-12-01, mostly
-  Ericson2314 and roberth, none of xokdvium's 88 (`git log --since=<date> --no-merges
+  f566910ee8, 9c7f0b8469): 95 of the 216 non-merge commits on `master` since 2026-12-01, mostly
+  Ericson2314 and roberth, none of xokdvium's 99 (`git log --since=<date> --no-merges
   --format='%an %(trailers:key=Assisted-by,valueonly)'`).
 
 ## 8. Our setup and current threads

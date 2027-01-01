@@ -12,8 +12,8 @@ This skill holds only what is specific to Mesh-LLM/openai-endpoint-plugin and wi
 Sources of truth: `README.md` (Compatibility, Development checks, Release Archives),
 `.github/workflows/ci.yml` and `release.yml`, `docs-site/AGENTS.md` for docs pages (#7). No
 `CONTRIBUTING.md`, root `AGENTS.md`, templates, CODEOWNERS or DCO. The repo was
-`Mesh-LLM/openai-endpoint` (#4). As of 2026-12-25: one small crate (`src/lib.rs`,
-`src/endpoint_settings.rs`, `src/main.rs`, `tests/host_protocol.rs`), PR numbers up to #16,
+`Mesh-LLM/openai-endpoint` (#4). As of 2027-01-01: one small crate (`src/lib.rs`,
+`src/endpoint_settings.rs`, `src/main.rs`, `tests/host_protocol.rs`), PR numbers up to #17,
 latest release v0.3.1 (12-12); maintainers i386 and michaelneale.
 
 ## 0. Hard rules
@@ -26,9 +26,10 @@ latest release v0.3.1 (12-12); maintainers i386 and michaelneale.
 
 ## 1. Before starting
 
-- Open PRs (12-25) touch the same files: #1 (i386, multiple endpoint URLs, draft; #9 has since
+- Open PRs (01-01) touch the same files: #1 (i386, multiple endpoint URLs, draft; #9 has since
   put multiple servers on main), #2 (MahdiHedhli, bearer auth, `Cargo.toml` and `Cargo.lock`)
-  and ours, #6. Expect lock conflicts with both.
+  and ours, #6. Expect lock conflicts with both. #17 (michaelneale, 12-29) adds build-provenance
+  attestation to `release.yml` (issue #13).
 - Plugin repos across the org share the `Mesh-LLM/example-plugin` workflow standard (#5,
   branch `standardize-ci-workflows`); CI changes follow it rather than diverge.
 
@@ -82,7 +83,8 @@ latest release v0.3.1 (12-12); maintainers i386 and michaelneale.
 
 - Checks: `Rust (ubuntu-latest | ubuntu-24.04-arm | macos-15 | windows-latest |
   windows-11-arm)` (fmt, clippy, test, build each) and `E2E openai-endpoint`.
-- CodeRabbit reviews ready PRs (skips drafts); the Codex connector was installed on #2 but out
+- CodeRabbit used to review ready PRs (and skip drafts); on #17 (12-29) it skipped the
+  automatic review ("fewer than 10 stars"). The Codex connector was installed on #2 but out
   of quota. Answer every finding (#2's author listed each one with a ✅).
 - Releases: a maintainer pushes `vX.Y.Z` (older tags lack the `v`) or dispatches `release.yml`
   from `main`, which then creates the tag (#16); it builds and tests five targets and publishes
@@ -99,9 +101,9 @@ gh pr list -R Mesh-LLM/openai-endpoint-plugin --state all --limit 40 \
 
 - 2026-11-18: #3 and #5 merged by their maintainer authors within 5 h; the two outside or
   draft PRs (#1, #2) have been open since July and August without a review.
-- 2026-12-25: every PR merged since 11-29 is i386's (#7 to #9, #11, #12, #14 to #16). #1, #2 and
-  our #6 (open since 11-18, now conflicting) have had no human review. Expect a slow
-  answer to outside PRs; the org's Discord is the channel to ask in.
+- 2027-01-01: every PR merged since 11-29 is i386's (#7 to #9, #11, #12, #14 to #16), none
+  since 12-12. #1, #2, our #6 (open since 11-18, now conflicting) and #17 have had no human
+  review. Expect a slow answer to outside PRs; the org's Discord is the channel to ask in.
 
 ## 8. Our setup and current threads
 

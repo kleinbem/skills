@@ -12,10 +12,10 @@ where they differ.
 
 Sources of truth in the repo: `AGENTS.md` (for writing and shell style it defers to omacom/omarchy's
 `AGENTS.md`), `README.md`, `docs/builds.md`, `docs/upstream-sources.md`,
-`docs/rebuild-triggers.md`, `tests/pinned-sources.sh`, `tests/pgp-keys-vendored.sh`,
+`docs/rebuild-triggers.md`, `docs/kernel-modules.md`, `tests/pinned-sources.sh`, `tests/pgp-keys-vendored.sh`,
 `.github/VOUCHED.td`, `.greptile/config.json`,
 `.github/workflows/{build-pr.yml,test.yml,approve-pr.yml,auto-merge-pr.yml,check-shadowed.yml}`.
-Summary as of 2026-12-25 (`AGENTS.md` was rewritten on 2026-12-02, 856811a).
+Summary as of 2027-01-01 (`AGENTS.md` was rewritten on 2026-12-02, 856811a).
 
 ## 0. Hard rules that decide the agent's role
 
@@ -23,12 +23,17 @@ Summary as of 2026-12-25 (`AGENTS.md` was rewritten on 2026-12-02, 856811a).
   (not required).
 - **PR Titles:** Clear free-form description prefixed with the package name: `<package>: <summary>`
   (e.g., `quickshell: serialize OmarchyLoadPatch scanner access across QML threads`, #1667).
+  Many titles now put the new version after the name (`omarchy-splashd (0.1.6-1): …`, #7344;
+  `quickshell 0.3.2.r7.g2b4501a-19: …`, #7437).
 - **Commits:** Conventional git commit messages; signed commits encouraged.
 - **No unrequested third-party apps** (`AGENTS.md`).
+- **Issue first for prebuilt kernel modules:** a new signed out-of-tree kernel module follows
+  `docs/kernel-modules.md`, and a PR adding a prebuilt module needs a maintainer's approval on an
+  issue before it is opened (`AGENTS.md`, 65ab3067, 2026-12-25).
 - **Reviewers & Bots:** `Greptile Review` runs automatically on PRs. Maintainers review and approve.
-  Since 2026-12-01: 1921 PRs merged (1418 by the sync bot), 137 closed unmerged. Of the last 200
-  merged non-sync PRs, 107 came from forks (median 19 h, longest 621 h); mergers birkskyum 74,
-  maralcbr 37, dhh 31, emirb 28, kwilczynski 15.
+  Since 2026-12-01: 2495 PRs merged (1866 by the sync bot), 200 closed unmerged. Of the last 200
+  merged non-sync PRs (from 2026-12-17), 63 came from forks (median 4 h, longest 231 h); mergers
+  dhh 81, emirb 37, birkskyum 23, maralcbr 21, kwilczynski 16.
 
 ## 1. Before starting
 
@@ -36,7 +41,8 @@ Summary as of 2026-12-25 (`AGENTS.md` was rewritten on 2026-12-02, 856811a).
 - Check open PRs touching the same package directory: `gh pr list --repo omacom/omarchy-pkgs --search "quickshell"`.
 - Ensure changes maintain strict patch cleanliness: patches must apply with `--fuzz=0`.
 - quickshell's load patch: our #2588 (drop `scanDir()`) was closed 2026-12-24 for #1667, which locks
-  the scanner instead. Dropping the scan breaks the patch for external plugins. #1667 and #4802 are open.
+  the scanner instead. Dropping the scan breaks the patch for external plugins. #1667 is open
+  (2027-01-01); #4802 was closed for it on 2026-12-25.
 
 ## 2. Designing the change for PKGBUILDs
 
@@ -75,7 +81,9 @@ Summary as of 2026-12-25 (`AGENTS.md` was rewritten on 2026-12-02, 856811a).
   Builds from new/unvouched contributors (not collaborators, not listed in `.github/VOUCHED.td`)
   wait for a maintainer to apply `build-approved`, which also releases GitHub's own approval hold.
   Since #3943 (2026-11-29) the label is cleared on every new commit or reopen, so each push needs a
-  fresh approval. Push complete changes at once.
+  fresh approval. Push complete changes at once. Since #7284 (2026-12-31) the label doesn't
+  release a PR that touches `.github/` or changes 300 or more files: a maintainer approves those
+  runs by hand (`README.md`).
 - PR CI runs build tooling from `master` and takes only `pkgbuilds/` from the PR; changes to
   `build/`, `bin/` or `helpers/` are proven locally (`bin/build --package <name>`) (`AGENTS.md`).
 - Required checks: `result`, `self-tests`, `build-isolation` and `check-shadowed` (required since

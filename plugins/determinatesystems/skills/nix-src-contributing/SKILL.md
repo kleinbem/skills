@@ -18,9 +18,10 @@ Sources of truth in the repo: `README.md`, `CONTRIBUTING.md`, `AGENTS.md`,
 `.version-determinate`, `doc/manual/source/release-notes-determinate/`. Rulesets:
 `gh api repos/DeterminateSystems/nix-src/rulesets`. No `CODEOWNERS`, no `SECURITY.md`, no
 `CLAUDE.md` (renamed to `AGENTS.md`, ed54370fc), no `.coderabbit.yaml`, no issue-template
-`config.yml` (blank issues allowed). As of 2026-12-25 (`main` 9681808, latest release v3.26.0).
+`config.yml` (blank issues allowed). As of 2027-01-01 (`main` 9681808, latest release v3.26.0;
+GitHub marks it pre-release, so the "Latest" badge is on v3.25.0).
 
-LGPL-2.1, a GitHub fork of NixOS/nix, default branch `main`, about 100 stars, 45 open issues, 34
+LGPL-2.1, a GitHub fork of NixOS/nix, default branch `main`, about 100 stars, 48 open issues, 35
 open PRs. `README.md` calls it "a downstream distribution of Nix", "continuously rebased" against
 upstream. In the history upstream arrives through "Sync with upstream <version>" PRs (#792:
 2.35.6, #816: 2.36.1) and cherry-picks; the locked draft PR #165 "Upstream tracking" shows the
@@ -84,7 +85,7 @@ workflows and `release-notes-determinate/`.
   Nix was built (#818), for a stack trace on crashes (#439).
 
 **Bug report template** (`bug_report.md`, Markdown, adds label `bug`; nothing is enforced, and
-24 of the last 40 outside issues carry no label):
+25 of the last 40 outside issues carry no label):
 
 | Section | What it asks |
 |---|---|
@@ -174,7 +175,7 @@ same Checklist; read the file before using one.
   `manual` (#859's check runs). VM tests and `flake_regressions` (matrix `lazy-trees = true`,
   `lazy-trees = false`, `eval-cores = 24`) are skipped on fork PRs and run in the merge queue.
 - **Fork runs can wait for staff approval:** two `action_required` runs from one fork, on
-  2026-11-30 and 2026-12-18
+  2026-11-30 and 2026-12-18; on 2027-01-01 the one of 2026-12-18 (open PR #866) still waits
   (`gh api 'repos/DeterminateSystems/nix-src/actions/runs?status=action_required'`). Whether
   every outside contributor's runs wait is unverified.
 - Ruleset `detsys-main`: required checks `success` and `eval`, one approval, "extra approval for
@@ -185,31 +186,32 @@ same Checklist; read the file before using one.
 - Labels come from the templates (`bug`, `documentation`) or staff; no labeler workflow runs.
   `flake-regression-test` and `upload to s3` trigger extra CI on same-repo PRs only.
 - Stale: `.github/stale.yml` (probot-stale: label after 180 days, never closes); nothing carries
-  `stale` on 2026-12-22, so whether the app runs is unverified.
+  `stale` on 2027-01-01, so whether the app runs is unverified.
 
 ## 7. What the history shows
 
-Measured 2026-12-22. Staff here means `edolstra`, `cole-h`, `grahamc`, `lucperkins` (authors of
+Measured 2027-01-01. Staff here means `edolstra`, `cole-h`, `grahamc`, `lucperkins` (authors of
 same-repo PRs) and the public org members.
 
-- **Outside issues, last 40** (2026-03-12 to 2026-12-15): 15 got a staff comment; hours to the
-  first one: 0, 0, 0, 0, 1, 10, 19, 21, 82, 167, 172, 332, 421, 578, 593 (median 21). 17 are
-  closed: 15 by `edolstra`, 2 by the reporter; 16 as completed, 1 as not planned. 9 were closed
+- **Outside issues, last 40** (2026-04-16 to 2026-12-27): 12 got a staff comment; hours to the
+  first one: 0, 0, 0, 0, 1, 10, 19, 21, 82, 421, 578, 593 (median about 15). 14 are
+  closed: 12 by `edolstra`, 2 by the reporter; 13 as completed, 1 as not planned. 8 were closed
   with no staff comment at all, by the fix PR (#803 by #807 in 9 h, #776, #773 by #815, #500,
-  #412). Hours from opening to a staff close: 9 to 897, median 306 (13 days). 23 are open, 16 of
-  them without a staff comment (#857, #801, #707).
+  #447). Hours from opening to a staff close: 9 to 897, median about 307 (13 days). 26 are open,
+  20 of them without a staff comment (#857, #801, #707), among them all six opened since
+  2026-12-23.
   `gh api --paginate 'repos/DeterminateSystems/nix-src/issues?state=all&per_page=100' --jq '.[] | select(.pull_request == null) | [.number, .user.login, .state, .created_at] | @tsv'`,
   then `issues/<n>/comments` and `issues/<n>/timeline` per issue.
 - **How staff answer,** besides "try a newer version": "known issue" (#802); "intended
   behaviour" with the reason (#589); "fixed in <PR>, in the next release" (#533); months later
   "This is fixed in Determinate Nix 3.x" (#393, #383). A fix can land with no comment at all.
-- **Fork PRs:** 24 merged in the repo's history (692 merged PRs since 2025-03-05), 4 of the last
+- **Fork PRs:** 24 merged in the repo's history (696 merged PRs since 2025-03-05), 4 of the last
   40 merged. Hours to merge, all 24: 2, 5, 9, 13, 14, 16, 17, 20, 20, 23, 24, 52, 91, 117, 117,
   119, 138, 242, 287, 287, 318, 485, 626, 688 (median about 24). 15 fork PRs are open, the oldest
   from 2026-01 (#310).
   `gh pr list -R DeterminateSystems/nix-src --state merged --limit 900 --json createdAt,mergedAt,isCrossRepository --jq '[.[] | select(.isCrossRepository) | (((.mergedAt|fromdate) - (.createdAt|fromdate))/3600|floor)] | sort | join(",")'`
-- **Mergers,** last 300 merged PRs: `edolstra` 259, `cole-h` 18, the release bot 18, `grahamc`
-  5 (last 40: 35, 0, 2, 3). Human review comments are few and short (#714, #650).
+- **Mergers,** last 300 merged PRs: `edolstra` 259, `cole-h` 18, the release bot 19, `grahamc`
+  4 (last 40: 34, 0, 3, 3). Human review comments are few and short (#714, #650).
 - **Closed fork PRs** (5 in the last 200 closed): rebuilt by staff as their own PR and closed
   with thanks (#824 to #834, #764 to #847, #699 to #705), declined with the reason (#772: the
   bug is in the log consumers), opened by mistake (#828).
@@ -224,12 +226,12 @@ same-repo PRs) and the public org members.
 
 ## 8. Our setup and current threads
 
-- No fork, no clone, no PR from `kleinbem` in the org (2026-12-27). For a PR: clone to
+- No fork, no clone, no PR from `kleinbem` in the org (2027-01-01). For a PR: clone to
   `~/Develop/github.com/DeterminateSystems/nix-src` with jj, `origin` upstream, `fork` =
   `kleinbem/nix-src` (the name is free).
 - Fleet hosts run upstream Nix 2.35.6 from nixpkgs. Only CI runs Determinate Nix: kleinbem/actions
-  `nix-setup` installs it with `DeterminateSystems/determinate-nix-action`, pinned to v3.24.5.
-- **#879 (open, filed 2026-12-26, no staff answer by 2026-12-27):**
+  `nix-setup` installs it with `DeterminateSystems/determinate-nix-action`, pinned to v3.25.0.
+- **#879 (open, filed 2026-12-26, no staff answer by 2027-01-01):**
   `nix flake archive --dry-run` fails with
   `error: cannot compute store path for unlocked input '…'`. The issue text covers local git
   checkouts; our comment of 2026-12-27 adds that `path:` and remote references fail too. First

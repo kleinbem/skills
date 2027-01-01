@@ -11,7 +11,7 @@ Layer 3 of 3: read `upstream-contributing` and `alsa-project-org` first (as file
 where they differ.
 
 Sources of truth: `README.md`, `ucm2/README.md`, `DCO.txt`, `.github/workflows/{validate.yml,pr-validation.yml,label-automation.yml}`,
-recent PRs #862, #879, #914. As of 2026-12-25.
+recent PRs #862, #879, #914. As of 2027-01-01.
 
 ## 0. Hard rules that decide the agent's role
 
@@ -21,7 +21,8 @@ recent PRs #862, #879, #914. As of 2026-12-25.
   runs the org's `sob-validator` on every commit of the PR (`DCO.txt` in the repo root).
 - **How PRs land:** perexg applies the commits by hand and the PR shows as closed (`alsa-project-org`; no GitHub
   merge here since 2026-01-08), often with a follow-up fix of his own. A PR can sit for weeks (#879:
-  2026-10-13 to 12-21). Every commit lands, so squash fixups yourself (#659).
+  2026-10-13 to 12-21) or land the same day (#977, f7e6eb5, 2026-12-26). Every commit lands, so squash
+  fixups yourself (#659).
 - **PR Titles:** Clear imperative summary: `ucm2: Qualcomm: x1e80100: add Acer Aspire 16 AI, ASUS ProArt PZ13 and Surface Laptop 13 profiles`.
 
 ## 1. Before starting
@@ -30,8 +31,10 @@ recent PRs #862, #879, #914. As of 2026-12-25.
 - Verify DMI regex match strings against actual `/sys/class/dmi/id/` attributes, and keep them narrow: `Ideapad.*5.*`
   also matched the Slim 3 15Q8X10 and had to be narrowed (2d04998, #879).
 - Our #909 (Acer Aspire 16 AI, ASUS ProArt PZ13, Surface Laptop 13) is open, sign-off check green, no review
-  yet (2026-12-25). Its Aspire profile still has the old "HiFi quality Music." comment and all three
+  yet (2027-01-01). Its Aspire profile still has the old "HiFi quality Music." comment and all three
   DisplayPort/HDMI outputs on `MultiMedia1`; the ProArt profile has no DisplayPort (section 2).
+  #976 (IdeaPad 5 2-in-1) and #978 (IdeaPad Slim 3), opened 2026-12-26 and 12-27, also change
+  `x1e80100.conf`; #909 needs a rebase if one of them lands first.
 
 ## 2. Profile Structure for Qualcomm Snapdragon X Elite (x1e80100)
 

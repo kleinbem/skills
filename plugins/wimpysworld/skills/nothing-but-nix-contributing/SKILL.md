@@ -15,9 +15,9 @@ step, input and test job), `SECURITY.md`, `SUPPORT.md`, `.github/ISSUE_TEMPLATE/
 `.github/workflows/{test,debug}.yaml` (plus Tailor's `tailor-pages.yml`, `tailor-social.yml`, push to
 `main` only, and `rerun-unacquired.yml`, section 3), `.github/scripts/`, `.tailor.yml`. No PR
 template, no `CODEOWNERS`. `CONTRIBUTING.md` is Tailor's shared swatch (see `wimpysworld-org`).
-Summary as of 2026-12-25.
+Summary as of 2027-01-01.
 
-MIT, about 260 stars, one maintainer (`@flexiondotorg`) who writes most changes himself. Releases
+MIT, about 270 stars, one maintainer (`@flexiondotorg`) who writes most changes himself. Releases
 are major tags (`v11`, `v12`), pinned by SHA in our workflows.
 
 ## 0. Hard rules that decide the agent's role
@@ -94,10 +94,10 @@ Measured 2026-11-19 (`gh pr list -R wimpysworld/nothing-but-nix --state merged -
 - Outside PRs merged after 3 h to 62 days (#46 3 h, #30 69 h, #34 95 h, #53 541 h, #52 1495 h).
 - Closed unmerged: #55 (out of scope), #54 (withdrawn).
 - Bug issues get a maintainer fix and a closing comment that states what changed (#57).
-- 2026-12-25: no outside PR merged since. #72 (authenticated `rmz` download, x13-me, 2026-12-01)
-  got a review within two days and is still open. The rest are Dependabot (#70, #74) and the
-  maintainer's CI work (#75, #76). Feature issue #77 (disable the job summary, 2026-12-10) has no
-  answer yet.
+- 2027-01-01: no outside PR merged since. #72 (authenticated `rmz` download, x13-me, 2026-12-01)
+  got a review within two days, was reworked by its author on 2026-12-29 and is still open. The
+  rest are Dependabot (#70, #74, #78 open) and the maintainer's CI work (#75, #76); nothing merged
+  after 2026-12-06. Feature issue #77 (disable the job summary, 2026-12-10) has no answer yet.
 
 ## 6. Our setup and current threads
 

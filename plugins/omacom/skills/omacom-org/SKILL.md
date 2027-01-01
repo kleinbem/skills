@@ -11,7 +11,7 @@ Layer 2 of 3: read after `upstream-contributing`, before the repository skill; t
 skill wins where they differ. omacom is the organization for Omarchy Linux (Quattro generation):
 the distribution (omacom/omarchy), its package repo, ISO, Apple Silicon port and a few dozen
 Omarchy apps. Omarchy moved here from basecamp/omarchy; old basecamp URLs redirect.
-No org `.github` repo. Sources: each repo's files and recent PRs via `gh api`. As of 2026-12-25.
+No org `.github` repo. Sources: each repo's files and recent PRs via `gh api`. As of 2027-01-01.
 
 ## 0. Org-wide hard rules
 
@@ -37,8 +37,8 @@ No org `.github` repo. Sources: each repo's files and recent PRs via `gh api`. A
   own templates and docs before filing.
 - **Governance:** DHH decides and merges most of omacom/omarchy; regular contributors own areas
   (birkskyum: ARM hardware). Since late November 2026 Emir Beganović (`emirb`) also authors and merges
-  on omarchy (72 commits since 2026-12-01) and omarchy-pkgs, and maintains the Greptile configs
-  (omacom/omarchy#21048); ThePrimeagen joined on omarchy (55 commits since 2026-12-01, also merges).
+  on omarchy (120 commits in 2026-12) and omarchy-pkgs, and maintains the Greptile configs
+  (omacom/omarchy#21048); ThePrimeagen joined on omarchy (87 commits in 2026-12, also merges).
   Packages build on `pkgs.omarchy.org` from omacom/omarchy-pkgs.
 
 ## 2. Repositories
@@ -48,5 +48,5 @@ No org `.github` repo. Sources: each repo's files and recent PRs via `gh api`. A
 | omacom/omarchy | `omarchy-contributing` | The distribution: shell, configs, `bin/`, migrations; default branch `quattro` |
 | omacom/omarchy-pkgs | `omarchy-pkgs-contributing` | Arch PKGBUILD recipes, builder CI, package tooling |
 | omacom/hype | `hype-contributing` | Markdown presentations (Qt 6, QML, CLI); packaging in omarchy-pkgs |
-| omacom/omasnap | none yet | Screenshot editor; Martin's omacom/omasnap#232 open (first contact skipped the skill); omarchybot pushed a fix (a7cb81b, 2026-12-18) and holds it until a maintainer approves the workflows |
+| omacom/omasnap | none yet | Screenshot editor; Martin's omacom/omasnap#232 open (first contact skipped the skill); omarchybot pushed a fix (a7cb81b, 2026-12-18) and holds it until a maintainer approves the workflows; on 2026-12-31 it dropped its `verified` label and the branch conflicts with `main`, so it needs a rebase (2027-01-01) |
 | omacom/omarchy-iso | none yet | Installation image |

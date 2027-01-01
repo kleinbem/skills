@@ -11,7 +11,7 @@ Layer 2 of 3: read after `upstream-contributing`, before repository skills (`aqu
 `hyprland-contributing`). The repository skill wins where they differ.
 
 Sources of truth: `hyprwm/.github` (`policies/AI_USAGE.md`, `vouch/VOUCHED.td`, `vouch/VOUCHED_ISSUE.td`,
-`policies/CODE_OF_CONDUCT.md`, `discussion_moderation/`), the repos' `AGENTS.md` and workflows. As of 2026-12-25.
+`policies/CODE_OF_CONDUCT.md`, `discussion_moderation/`), the repos' `AGENTS.md` and workflows. As of 2027-01-01.
 
 ## 0. Org-wide hard rules
 
@@ -37,7 +37,7 @@ Sources of truth: `hyprwm/.github` (`policies/AI_USAGE.md`, `vouch/VOUCHED.td`, 
   `vouch/VOUCHED_ISSUE.td` (a dozen people; `kleinbem` is not) and points to Discussions; report bugs
   as a Discussion there.
 - **Discussion strikes:** Hyprland Discussions are moderated with a strike list in
-  `hyprwm/.github/discussion_moderation/` (three strikes, then a ban; dozens of strikes and two bans in 2026-12).
+  `hyprwm/.github/discussion_moderation/` (three strikes, then a ban; 60 strikes and four bans in 2026-12).
 - **Licensing:** Core ecosystem projects are licensed under BSD-3-Clause.
 
 ## 1. Org-wide facts

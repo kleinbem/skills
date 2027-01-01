@@ -16,9 +16,9 @@ Sources of truth in the repo: `AGENTS.md` (root), `mesh/AGENTS.md`, `.github/AGE
 `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/instructions/pr.instructions.md`,
 and the repo-local skills in `.agents/skills/` (e.g. `release-notes`, `manage-ci`). Read the ones
 for the touched area before acting; the project moves fast (several merges a day; 304 squash
-merges from 2026-11-01 to 12-01, 230 from 12-01 to 12-25:
+merges from 2026-11-01 to 12-01, 230 from 12-01 to 12-25, 112 from 12-25 to 2027-01-01:
 `git log --since=2026-12-01 --first-parent --format=%s origin/main | grep -c '(#[0-9]*)$'`).
-Summary as of 2026-12-25 (the clean-build list in section 1: 2026-10-31).
+Summary as of 2027-01-01 (the clean-build list in section 1: 2026-10-31).
 
 ## 0. Before the first edit (do these, in order)
 1. Read root `AGENTS.md`, `mesh/AGENTS.md` and `.github/instructions/pr.instructions.md`.
@@ -153,7 +153,7 @@ merged PRs; numbers are examples):
   short comment linking theirs, rather than rebasing on top (#2725 after i386's #2704). Verify
   first where the failure reproduces (the Orin for timing flakes; GitHub runners often don't).
 - **Stack:** test threads have 2 MiB. Since #3193 every `Test` row runs `cargo test --workspace`
-  on current stable with no `RUST_MIN_STACK` (before, the Linux job set 8 MiB, and a plain
+  on the pinned Rust (section 2) with no `RUST_MIN_STACK` (before, the Linux job set 8 MiB, and a plain
   `cargo test` on 1.98.1 overflowed `peer-ingress-2m` in `mesh-llm-host-runtime` where upstream
   didn't: a false #3074, closed). Match upstream's environment before filing. Don't propose raising the limit (or `opt-level` tricks as the
   fix); shrink the frame that grew (#1976 boxed route futures, #2690 split the CLI into
@@ -175,7 +175,8 @@ merged PRs; numbers are examples):
   native bridge, Rust, Node.js, Python, Swift and Kotlin, their tests, product docs and the website
   examples under `mesh/docs-site/content/` change together. Python is back in this repository
   under `mesh/sdk/python` (2026-11-14, `feat(mesh): move Python SDK into the main repository`),
-  so no companion PR any more; `ci.yml` doesn't run its checks, so run
+  so no companion PR any more; `ci.yml` checks only its API names
+  (`mesh/scripts/check-sdk-contract.sh`, in `just lint` since #3265), not its tests, so run
   `"$SDK_PYTHON" -I -B mesh/sdk/python/tests/test_client.py` yourself. Never hand-edit generated bindings.
 - **Claims:** title and body claim no more than the code does (#2298: "phase 1" instead of
   enforcement; #2377: "one body claim is false"). Reviewers reproduce stated test counts at the
@@ -200,7 +201,9 @@ merged PRs; numbers are examples):
     `cargo test -p <crate>` for changed crates and their dependents before the PR (`--lib` skips
     the integration and doc tests CI runs),
     `cargo clippy -p <crate> --all-targets -- -D warnings`, and `just lint` (what CI's Lint job
-    runs: `cargo fmt --all -- --check`, workspace Clippy, ShellCheck and the script tests). Code
+    runs: `cargo fmt --all -- --check`, workspace Clippy with Cargo's own warnings denied (#3412),
+    the Node SDK client checks and tests (Node.js and npm, #3265), ShellCheck and the script
+    tests). Code
     reachable from the `mesh-llm` binary also needs
     `cargo check -p mesh-llm` and `cargo clippy -p mesh-llm --all-targets -- -D warnings`.
     Format with `cargo fmt -p <crate> -- <file>` (never `cargo fmt --all -- <file>`: it loses the
@@ -224,17 +227,19 @@ merged PRs; numbers are examples):
   rustc through `sccache`; without it, run with `CARGO_BUILD_RUSTC_WRAPPER=` (empty). `just`
   recipes still require `sccache` on `PATH` (`with-lld` checks it), so add `nixpkgs#sccache
   nixpkgs#lld`, `nixpkgs#nodejs nixpkgs#pnpm` for `just mesh` (console UI) and
-  `nixpkgs#shellcheck` for `just lint`. "mold is
-  unavailable" linker-probe warnings are harmless. Note that `nixpkgs#rustc` / local `rustup`
-  `stable` can lag behind upstream CI's floating `dtolnay/rust-toolchain` `stable` (e.g.
-  `1.100.1` vs `1.101`, which added stricter Clippy rules that broke `Mesh-LLM/mesh-llm#3490`):
-  green local `cargo clippy` on an older toolchain does not guarantee `Lint` is green.
+  `nixpkgs#shellcheck nixpkgs#nodejs` for `just lint`. "mold is
+  unavailable" linker-probe warnings are harmless. Since #3413 (2026-12-29) `rust-toolchain.toml`
+  pins Rust `1.100.1` and CI installs the same version; rustup follows the file, `nixpkgs#rustc`
+  does not. A green local `cargo clippy` on another version does not guarantee `Lint` is green
+  (CI's then floating stable `1.101` broke `Mesh-LLM/mesh-llm#3490` with stricter Clippy rules).
 - Code rules for new code: no new warnings or `#[allow]`; functions under the Clippy line and
   cognitive-complexity limits; the file-size rule from section 1; no generic `utils`/`common`
   modules.
 - Run locally what the PR's CI runs (`ci.yml`, since #3193; `just test-all` = `just lint`,
   `just test-rust`, `just test-ui`), so the PR doesn't fail on something cheap:
   - `mesh-llm-cli` parser files changed: `just cli-inventory-check` (needs npm);
+  - `just test-sdk-task-routing` (#3388): the host-runtime task tests without the default ONNX
+    feature, which the Linux `Test` row runs after the workspace suite;
   - the Linux smoke needs a runtime and a GGUF: `scripts/ci-skippy-runtime.sh .deps/skippy <sha>
     skippy-runtime` builds the runtime (`scripts/fetch-skippy-runtime.sh <dir> cpu` works only when
     the pinned commit is a Skippy release), then
@@ -303,14 +308,16 @@ merged PRs; numbers are examples):
   2026-12-11) with the checkout's own setup action and `just` recipes:
   `gh workflow run check.yml -R kleinbem/mesh-llm-ci -f ref=<full sha>` (`-f lanes=rust` for Lint
   and Test only, `-f packages='…'`/`-f filter=…` to narrow the Test rows). It doesn't mirror a
-  `Skippy-Ref:` override, the `PR / …` gates or the Windows PowerShell tests (installer tray and
-  rollback, Skippy build retry; checked 2026-12-25); its Resolve summary lists `ci.yml`'s jobs, so a
+  `Skippy-Ref:` override, the `PR / …` gates, `just test-sdk-task-routing`, the Node.js 24.20.0
+  setup of `Lint` and the Windows `Test` row, or that row's extra tests (installer tray and
+  rollback, Skippy build retry, chat script, split diagnostics, Node SDK paths; checked
+  2027-01-01); its Resolve summary lists `ci.yml`'s jobs, so a
   new upstream lane shows up there. `run.yml` stays for one-off scripts on one platform. A 503 "Egress is over the account limit" from sccache is GitHub's cache
   service, not the change: rerun the failed job later. Take the full SHA from git or the API
-  (`gh pr view <N> --json headRefOid`), never type or complete it. CI runs current stable
-  (`dtolnay/rust-toolchain` stable) on every row; match it. If local `nixpkgs` / `rustup`
-  `stable` lags behind a recent upstream `Lint` log, run `check.yml -f lanes=rust` (or
-  `rustup update stable`) before opening or updating the PR.
+  (`gh pr view <N> --json headRefOid`), never type or complete it. CI runs the pinned Rust
+  `1.100.1` on every row (`rust-toolchain.toml` and `.github/actions/setup`, #3413); match it. If
+  the local `nixpkgs#rustc` is another version, run `check.yml -f lanes=rust` before opening or
+  updating the PR.
   What stays local: behaviour of a built binary and distribution-specific tests.
   Upstream lints Clippy on Linux only (`Lint` job), and main carried 44 Windows findings
   (2026-11-09, mostly the now-removed `tools/xtask` and tests; none on macOS). For a change to code
@@ -318,7 +325,7 @@ merged PRs; numbers are examples):
   `gh workflow run clippy-diff.yml -R kleinbem/mesh-llm-ci -f repo=kleinbem/mesh-llm
   -f base=<merge-base SHA> -f head=<head SHA> -f platform=windows -f packages='<changed crates, space-separated>'
   -f features=mesh-llm-system/dynamic-native-runtime,mesh-llm-skippy-adapter/dynamic-native-runtime
-  -f toolchain=<the stable version in a recent Lint log>`: it fails only on findings the change adds (#2969: base 1, head 1, 0 new).
+  -f toolchain=<the version in rust-toolchain.toml>`: it fails only on findings the change adds (#2969: base 1, head 1, 0 new).
   Pass each feature only when its crate is selected or a selected package names it as a direct
   dependency (Cargo's rule). macOS code that spawns `ps` or `sysctl` passes on
   runners and fails in the Nix darwin sandbox; prefer `libc` calls. For a process's identity use
@@ -459,13 +466,15 @@ merged PRs; numbers are examples):
 Source: `.github/AGENTS.md`, `.agents/skills/manage-ci/SKILL.md` (both short since #3193) and
 `.github/workflows/ci.yml`.
 - Since #3193 (2026-11-28) one plain workflow, `ci.yml`, runs everything on every PR, with no
-  planner: `Lint` (`just lint`, Linux), `Test (<os>)` (`just test-rust --locked --no-fail-fast` on
+  planner: `Lint` (`just lint --locked`, Linux), `Test (<os>)` (`just test-rust --locked --no-fail-fast` on
   Linux, macOS, Windows), `Console` (`just test-ui`), `Dependency advisories` (`just deny`, since
   #3271), `Public website`, `Inference smoke (CPU)` (Linux, on a runtime built from the pinned
   Skippy commit: real completion, a two-node mesh, a model split across two serving nodes (#3261),
   losing a host (#3350) and losing a split stage (#3362)) and `CPU host smoke` (macOS, Windows x64
-  and ARM64; skipped with a `Skippy-Ref:`). The Windows `Test` row also runs the installer's
-  PowerShell tests. PRs run on GitHub-hosted runners, Depot only on `main` (#3278). The five
+  and ARM64; skipped with a `Skippy-Ref:`). The Linux `Test` row also runs
+  `just test-sdk-task-routing` (#3388); the Windows row also runs PowerShell tests (installer,
+  chat script, split diagnostics; #3694) and a Node SDK path test (#3265). PRs run on
+  GitHub-hosted runners, Depot only on `main` (#3278). The five
   required checks keep their names
   (`PR / Quality|Linux|macOS|Windows|Website`) and aggregate these jobs. The old planner's
   skipped platform rows (`macOS=skipped` on #2672) can't happen any more.
@@ -515,11 +524,14 @@ Source: `.github/AGENTS.md`, `.agents/skills/manage-ci/SKILL.md` (both short sin
   He checks what CodeRabbit raises and the PR declines, and platform edge cases: Windows ACLs
   (#2684), a running executable renamed or deleted (#2673). Since 12-18 Virgile-pct approves and
   merges most of our PRs (#3442, #3456, #3457, #3489, #3490, #3599, #3614), i386 the others.
+  i386 reviews the same way, with the sequence of steps he reproduced (#3500, #3652, #3683).
 - Merge times, 2026-12-01 to 12-25: 230 PRs merged, 99 of them from forks at a median of 32 h
-  (a quarter within 8 h, a quarter over 80 h); 22 were ours. Duplicates are closed in favour of the
-  earlier PR (#3431 for #3429).
+  (a quarter within 8 h, a quarter over 80 h); 22 were ours. 12-25 to 2027-01-01: 112 merged, 67
+  from forks at a median of 21 h (a quarter within 6 h, a quarter over 35 h); 7 were ours.
+  Duplicates are closed in favour of the earlier PR (#3431 for #3429), or by their author for a
+  PR that goes further (#3689).
 - A push keeps earlier approvals: main's ruleset has `dismiss_stale_reviews_on_push: false` and
-  `require_last_push_approval: false` (checked 2026-12-25; approvals survived force-pushes on
+  `require_last_push_approval: false` (checked 2027-01-01; approvals survived force-pushes on
   #2528, #2577 and #2605; it dismissed them in #2073 and #2257, so recheck with
   `gh api repos/Mesh-LLM/mesh-llm/rules/branches/main`). On a fork PR each push still needs a
   maintainer to approve the CI run again, so push only complete changes there, and don't touch a

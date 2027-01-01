@@ -12,7 +12,7 @@ where they differ.
 
 Sources of truth: `README.md`, `AGENTS.md` (`CLAUDE.MD` repeats it), `docs/ISSUE_GUIDELINES.md`,
 `.github/pull_request_template.md`, `.github/workflows/{ci.yaml,nix-ci.yml,commit-title-check.yml,vouch-prs.yml,vouch-issues.yml}`,
-`codeowners.toml`, issues #15635, #8545, #9230 (no `CONTRIBUTING.md`; the wiki's PR guidelines). As of 2026-12-25.
+`codeowners.toml`, issues #15635, #8545, #9230 (no `CONTRIBUTING.md`; the wiki's PR guidelines). As of 2027-01-01.
 
 ## 0. Hard rules that decide the agent's role
 
@@ -25,7 +25,7 @@ Sources of truth: `README.md`, `AGENTS.md` (`CLAUDE.MD` repeats it), `docs/ISSUE
 - **Issues:** `vouch-issues.yml` closes issues from anyone not on `VOUCHED_ISSUE.td` (Martin isn't);
   bugs and proposals go to Discussions (`hyprwm-org`).
 - **Commits land one by one:** since mid-November 2026 PRs are rebased onto `main` by a maintainer
-  instead of squashed (none of the 354 commits 2026-12-01 to 12-25 carries `(#N)`), so
+  instead of squashed (none of the 363 commits in 2026-12 carries `(#N)`), so
   every commit title counts. `commit-title-check.yml` (#17006, ready PRs only since #17081) comments
   when a title isn't `area/component: description` or `area: description`: component
   (usually the first directory under `src/`) not starting with an uppercase letter, at most two

@@ -10,7 +10,7 @@ disable-model-invocation: true
 Layer 2 of 3: read after `upstream-contributing`, before repository skills (`alsa-ucm-conf-contributing`).
 The repository skill wins where they differ.
 
-Sources of truth: `alsa-project/alsa-ucm-conf` repository history, workflows and PR review threads. As of 2026-12-25.
+Sources of truth: `alsa-project/alsa-ucm-conf` repository history, workflows and PR review threads. As of 2027-01-01.
 
 ## 0. Org-wide hard rules
 

@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Layer 2 of 3: read after `upstream-contributing`, before the repository skill; the repository
 skill wins where they differ. Sources: `aaif-goose/goose` `GOVERNANCE.md`, `MAINTAINERS.md`,
-`SECURITY.md`, `README.md` (the org has no `.github` repo). As of 2026-12-25.
+`SECURITY.md`, `README.md` (the org has no `.github` repo). As of 2027-01-01.
 
 ## 0. Not Block anymore, but still in transition
 
